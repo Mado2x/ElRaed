@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>شركة الرائد - المدخلات اليومية وحسابات المواقع</title>
+  <title>شركة الرائد - نظام المحاسبين والعملاء اليومي</title>
   
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -21,72 +21,67 @@
     body { font-family: 'Cairo', sans-serif; }
     .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
     .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 5px; }
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col md:flex-row relative">
 
-  <!-- شاشة الدخول -->
+  <!-- شاشة دخول المحاسب -->
   <div id="loginOverlay" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl text-center space-y-4">
       <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/20 text-amber-500 flex items-center justify-center text-3xl border border-amber-500/30">
-        <i class="fa-solid fa-trowel-bricks"></i>
+        <i class="fa-solid fa-calculator"></i>
       </div>
       <div>
         <h2 class="text-lg font-black text-white">شركة الرائد</h2>
-        <p class="text-xs text-slate-400 mt-0.5">إدارة المواقع والمدخلات اليومية</p>
+        <p class="text-xs text-slate-400 mt-0.5">بوابة المحاسبين - المبيعات والتقفيل اليومي</p>
       </div>
       <div class="space-y-3 text-right">
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">اسم المستخدم</label>
-          <input type="text" id="loginUser" placeholder="admin" value="admin" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white outline-none focus:border-amber-500">
+          <label class="block text-xs font-semibold text-slate-300 mb-1">اختر المحاسب</label>
+          <select id="loginAccountantSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white font-bold outline-none focus:border-amber-500"></select>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">كلمة المرور</label>
-          <input type="password" id="loginPass" placeholder="1234" value="1234" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white outline-none focus:border-amber-500">
+          <label class="block text-xs font-semibold text-slate-300 mb-1">كلمة المرور (الافتراضي 1234)</label>
+          <input type="password" id="loginPass" value="1234" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white outline-none focus:border-amber-500">
         </div>
         <button type="button" onclick="handleLogin()" class="w-full py-2.5 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-xl text-xs transition shadow-lg shadow-amber-600/30">
-          دخول للنظام <i class="fa-solid fa-arrow-left mr-1"></i>
+          دخول لصفحة المحاسب <i class="fa-solid fa-arrow-left mr-1"></i>
         </button>
+        <div class="pt-2 border-t border-slate-800 text-center">
+          <button type="button" onclick="addNewAccountantPrompt()" class="text-xs text-amber-400 hover:underline font-bold">
+            + إضافة محاسب جديد للنظام
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- القائمة الجانبية -->
   <aside class="w-full md:w-64 bg-slate-900/90 border-b md:border-b-0 md:border-l border-slate-800 p-4 flex flex-col justify-between shrink-0">
-    <div class="space-y-5">
-      <div class="flex items-center justify-between md:justify-start gap-3 px-2">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black text-lg">
-            <i class="fa-solid fa-city"></i>
-          </div>
-          <div>
-            <h1 class="text-sm font-black text-white">شركة الرائد</h1>
-            <p class="text-[10px] text-amber-400 font-bold">توريدات وتشوينات المواقع</p>
-          </div>
+    <div class="space-y-4">
+      <div class="flex items-center gap-3 px-2">
+        <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black text-lg">
+          <i class="fa-solid fa-user-tie"></i>
+        </div>
+        <div>
+          <h1 class="text-sm font-black text-white">شركة الرائد</h1>
+          <p class="text-[11px] text-amber-400 font-bold" id="activeAccountantBadge">المحاسب: -</p>
         </div>
       </div>
 
       <!-- تنبيه الخميس -->
-      <div id="thursdayAlertBox" class="hidden p-2.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-bold text-center">
+      <div id="thursdayAlertBox" class="hidden p-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-bold text-center">
         🔔 اليوم الخميس: موعد التقفيل الأسبوعي!
       </div>
 
-      <!-- تصدير إكسيل -->
-      <div class="p-2.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-1.5 text-center">
-        <button onclick="exportRaedExcel()" class="w-full py-2 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/30 rounded-xl text-[11px] font-bold transition flex items-center justify-center gap-1.5">
-          <i class="fa-solid fa-file-excel"></i> تصدير شيت المواقع (Excel)
-        </button>
-      </div>
-
       <nav class="space-y-1.5 text-xs font-semibold">
-        <button onclick="switchView('daily')" id="nav-daily" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30">
-          <i class="fa-solid fa-calendar-day w-4"></i> المدخلات والتقفيل اليومي
+        <button onclick="switchView('clients')" id="nav-clients" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30">
+          <i class="fa-solid fa-users w-4"></i> عملاء المحاسب والإدخال اليومي
         </button>
-        <button onclick="switchView('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
-          <i class="fa-solid fa-chart-pie w-4"></i> إجماليات وموقف المواقع
-        </button>
-        <button onclick="switchView('sites')" id="nav-sites" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
-          <i class="fa-solid fa-list-check w-4"></i> سجل حركات كل موقع
+        <button onclick="switchView('daily')" id="nav-daily" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
+          <i class="fa-solid fa-table-list w-4"></i> جدول تقفيل اليوم
         </button>
         <button onclick="switchView('weekly')" id="nav-weekly" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
           <i class="fa-solid fa-calendar-check w-4"></i> تقفيل الخميس (الأسبوعي)
@@ -95,11 +90,14 @@
     </div>
 
     <div class="pt-4 border-t border-slate-800 space-y-2">
-      <button onclick="downloadBackupJSON()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-[11px] font-bold transition flex items-center justify-center gap-2">
-        <i class="fa-solid fa-download"></i> حفظ نسخة احتياطية
+      <button onclick="exportAccountantExcel()" class="w-full py-2 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/30 rounded-xl text-[11px] font-bold transition flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-file-excel"></i> تصدير شيت المحاسب (Excel)
+      </button>
+      <button onclick="addNewAccountantPrompt()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-[11px] font-bold transition flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-user-plus"></i> إضافة محاسب جديد
       </button>
       <button onclick="handleLogout()" class="w-full py-2 bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-white border border-rose-500/20 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2">
-        <i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج
+        <i class="fa-solid fa-right-from-bracket"></i> تبديل المحاسب / خروج
       </button>
     </div>
   </aside>
@@ -107,163 +105,74 @@
   <!-- مساحة العمل -->
   <main class="flex-1 p-4 md:p-6 space-y-6 overflow-y-auto">
 
-    <!-- 1. واجهة المدخلات والتقفيل اليومي -->
-    <section id="view-daily" class="space-y-4">
+    <!-- 1. واجهة عملاء المحاسب والإدخال السريع -->
+    <section id="view-clients" class="space-y-4">
+      <!-- شريط البحث وإضافة عميل -->
+      <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 bg-slate-900 border border-slate-800 p-4 rounded-2xl">
+        <div class="flex-1 relative">
+          <i class="fa-solid fa-magnifying-glass absolute right-3 top-3 text-slate-500 text-xs"></i>
+          <input type="text" id="clientSearchInput" oninput="renderClientsGrid()" placeholder="ابحث باسم العميل أو المهندس من القائمة..." class="w-full bg-slate-950 border border-slate-700 rounded-xl pr-9 pl-3 py-2 text-xs text-white outline-none focus:border-amber-500">
+        </div>
+        <div class="flex gap-2">
+          <button onclick="addNewClientPrompt()" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition">
+            + إضافة عميل جديد
+          </button>
+        </div>
+      </div>
+
+      <!-- شبكة العملاء (50 عميل للمحاسب) -->
+      <div id="clientsCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- 2. جدول تقفيل اليوم -->
+    <section id="view-daily" class="hidden space-y-4">
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-slate-900 border border-slate-800 p-4 rounded-2xl">
         <div>
-          <h2 class="text-base font-black text-white">المدخلات اليومية للمواقع</h2>
-          <p class="text-xs text-slate-400 mt-0.5">تسجيل توريدات اليوم ومتابعة الكاش المحصل والمتبقي</p>
+          <h2 class="text-base font-black text-white">تقفيل اليوم - <span id="dailyAccountantName" class="text-amber-400"></span></h2>
+          <p class="text-xs text-slate-400">ملخص كل حركات العملاء المسجلة في التاريخ المحدد</p>
         </div>
-        <div class="flex items-center gap-2 w-full sm:w-auto">
-          <input type="date" id="dailyFilterDate" onchange="renderDailyView()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-bold">
-          <button onclick="openAddOperationModal()" class="flex-1 sm:flex-none px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition shadow-lg shadow-amber-600/20">
-            + تسجيل مدخل جديد
-          </button>
+        <input type="date" id="dailyFilterDate" onchange="renderDailyTable()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-bold">
+      </div>
+
+      <div class="grid grid-cols-3 gap-3">
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+          <span class="text-xs text-slate-400 block mb-1">إجمالي مبيعات اليوم</span>
+          <b class="text-lg md:text-xl font-black text-amber-400" id="dayTotalSales">0 ج.م</b>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+          <span class="text-xs text-slate-400 block mb-1">الكاش المحصّل اليوم</span>
+          <b class="text-lg md:text-xl font-black text-emerald-400" id="dayTotalCollected">0 ج.م</b>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+          <span class="text-xs text-slate-400 block mb-1">المتبقي (آجل اليوم)</span>
+          <b class="text-lg md:text-xl font-black text-rose-400" id="dayTotalRemaining">0 ج.م</b>
         </div>
       </div>
 
-      <!-- إحصائيات اليوم المحدد -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
-          <span class="text-xs text-slate-400 block mb-1">إجمالي شغل اليوم</span>
-          <b class="text-lg md:text-xl font-black text-amber-400" id="dayWorkTotal">0 ج.م</b>
-        </div>
-        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
-          <span class="text-xs text-slate-400 block mb-1">تشوين + عمالة اليوم</span>
-          <b class="text-lg md:text-xl font-black text-blue-400" id="dayTashweenWorkers">0 ج.م</b>
-        </div>
-        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
-          <span class="text-xs text-slate-400 block mb-1">الكاش المحصل اليوم</span>
-          <b class="text-lg md:text-xl font-black text-emerald-400" id="dayCollectedTotal">0 ج.م</b>
-        </div>
-        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
-          <span class="text-xs text-slate-400 block mb-1">المتبقي على المواقع اليوم</span>
-          <b class="text-lg md:text-xl font-black text-rose-400" id="dayRemainingTotal">0 ج.م</b>
-        </div>
-      </div>
-
-      <!-- جدول مدخلات اليوم -->
-      <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
-        <div class="flex justify-between items-center mb-3">
-          <h3 class="text-sm font-bold text-white">حركات ومدخلات التاريخ المحدد (<span id="dayOpsCount" class="text-amber-400">0</span>)</h3>
-        </div>
-        <div class="overflow-x-auto custom-scrollbar">
-          <table class="w-full text-right text-xs">
-            <thead class="text-slate-400 bg-slate-950">
-              <tr>
-                <th class="p-2.5">الموقع</th>
-                <th class="p-2.5">المهندس</th>
-                <th class="p-2.5">الصنف</th>
-                <th class="p-2.5 text-center">الكمية</th>
-                <th class="p-2.5">قيمة الشغل</th>
-                <th class="p-2.5">التشوين</th>
-                <th class="p-2.5">العمالة</th>
-                <th class="p-2.5 text-emerald-400">المحصل</th>
-                <th class="p-2.5 text-rose-400">المتبقي</th>
-                <th class="p-2.5 text-center">إجراءات</th>
-              </tr>
-            </thead>
-            <tbody id="dailyOperationsTableBody" class="divide-y divide-slate-800"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. إجماليات وموقف المواقع -->
-    <section id="view-dashboard" class="hidden space-y-4">
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
-          <span class="text-xs text-slate-400 block mb-1">إجمالي الشغل المنفذ</span>
-          <b class="text-lg md:text-xl font-black text-amber-400" id="dashTotalWork">0 ج.م</b>
-        </div>
-        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
-          <span class="text-xs text-slate-400 block mb-1">إجمالي التشوين</span>
-          <b class="text-lg md:text-xl font-black text-blue-400" id="dashTotalTashween">0 ج.م</b>
-        </div>
-        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
-          <span class="text-xs text-slate-400 block mb-1">إجمالي المحصل الكلي</span>
-          <b class="text-lg md:text-xl font-black text-emerald-400" id="dashTotalCollected">0 ج.م</b>
-        </div>
-        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
-          <span class="text-xs text-slate-400 block mb-1">إجمالي المتبقي بالمواقع</span>
-          <b class="text-lg md:text-xl font-black text-rose-400" id="dashTotalRemainingOutside">0 ج.م</b>
-        </div>
-      </div>
-
-      <div class="p-3.5 bg-slate-900 rounded-2xl border border-slate-800 flex justify-between items-center text-xs">
-        <span class="text-slate-400">إجمالي حساب العمال واليوميات لكل المواقع:</span>
-        <b class="text-sm font-black text-purple-400" id="dashTotalWorkers">0 ج.م</b>
-      </div>
-
-      <!-- جدول موقف المواقع -->
-      <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
-        <div class="flex justify-between items-center mb-3">
-          <h3 class="text-sm font-bold text-white">كشف حساب كل موقع (الإجمالي والمتبقي)</h3>
-          <button onclick="openAddOperationModal()" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition">
-            + إضافة مدخل لموقع
-          </button>
-        </div>
-        <div class="overflow-x-auto custom-scrollbar">
-          <table class="w-full text-right text-xs">
-            <thead class="text-slate-400 bg-slate-950">
-              <tr>
-                <th class="p-2.5">الموقع / المشروع</th>
-                <th class="p-2.5">إجمالي الشغل</th>
-                <th class="p-2.5">التشوين</th>
-                <th class="p-2.5">العمال</th>
-                <th class="p-2.5 text-emerald-400">المحصل</th>
-                <th class="p-2.5 text-rose-400">المتبقي المطلوب</th>
-                <th class="p-2.5 text-center">تحصيل دفعة</th>
-              </tr>
-            </thead>
-            <tbody id="dashboardSitesSummaryBody" class="divide-y divide-slate-800"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. سجل حركات كل موقع بالتفصيل -->
-    <section id="view-sites" class="hidden space-y-4">
-      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-        <h2 class="text-base font-bold text-white">سجل حركات المواقع بالتفصيل</h2>
-        <div class="flex gap-2">
-          <select id="filterSiteSelect" onchange="renderSitesTable()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white">
-            <option value="all">كل المواقع</option>
-          </select>
-          <button onclick="openAddOperationModal()" class="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold">
-            + إضافة عملية
-          </button>
-        </div>
-      </div>
       <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 overflow-x-auto custom-scrollbar">
-        <table class="w-full text-right text-xs">
-          <thead class="text-slate-400 bg-slate-950">
+        <table class="w-full text-right text-xs border-collapse">
+          <thead class="text-slate-300 bg-slate-950 border-b border-slate-800">
             <tr>
-              <th class="p-2.5">التاريخ</th>
-              <th class="p-2.5">الموقع</th>
-              <th class="p-2.5">المهندس</th>
-              <th class="p-2.5">الصنف</th>
-              <th class="p-2.5 text-center">الكمية</th>
-              <th class="p-2.5">قيمة الشغل</th>
-              <th class="p-2.5">التشوين</th>
-              <th class="p-2.5">العمالة</th>
-              <th class="p-2.5 text-emerald-400">التحصيل</th>
-              <th class="p-2.5 text-rose-400">المتبقي</th>
-              <th class="p-2.5 text-center">حذف</th>
+              <th class="p-2.5 border-l border-slate-800">العميل</th>
+              <th class="p-2.5 border-l border-slate-800">تفاصيل الأصناف (الصنف | الكمية | السعر)</th>
+              <th class="p-2.5 border-l border-slate-800">الإجمالي</th>
+              <th class="p-2.5 border-l border-slate-800 text-emerald-400">المحصّل</th>
+              <th class="p-2.5 border-l border-slate-800 text-rose-400">المتبقي</th>
+              <th class="p-2.5 text-center">إجراءات</th>
             </tr>
           </thead>
-          <tbody id="sitesOperationsTableBody" class="divide-y divide-slate-800"></tbody>
+          <tbody id="dailyClosingTableBody" class="divide-y divide-slate-800"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- 4. تقفيل الخميس الأسبوعي -->
+    <!-- 3. تقفيل الخميس الأسبوعي -->
     <section id="view-weekly" class="hidden space-y-4">
       <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800 pb-3">
           <div>
             <h2 class="text-base font-black text-white">تقفيل الأسبوع (من السبت إلى الخميس)</h2>
-            <p class="text-xs text-slate-400">حصر شامل للأسبوع واعتماده في الأرشيف المرجعي</p>
+            <p class="text-xs text-slate-400">حصر مبيعات وتحصيلات عملاء المحاسب خلال الأسبوع</p>
           </div>
           <div class="flex items-center gap-2 text-xs">
             <span class="text-slate-400">من:</span>
@@ -273,60 +182,54 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="grid grid-cols-3 gap-3">
           <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
-            <span class="text-[11px] text-slate-400 block">إجمالي شغل الأسبوع</span>
-            <b class="text-lg font-black text-amber-400" id="weekWorkTotal">0 ج.م</b>
+            <span class="text-[11px] text-slate-400 block">إجمالي مبيعات الأسبوع</span>
+            <b class="text-lg font-black text-amber-400" id="weekSalesTotal">0 ج.م</b>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
-            <span class="text-[11px] text-slate-400 block">تشوين وعمالة الأسبوع</span>
-            <b class="text-lg font-black text-blue-400" id="weekTashweenWorkers">0 ج.م</b>
-          </div>
-          <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
-            <span class="text-[11px] text-slate-400 block">تحصيل الأسبوع (كاش)</span>
+            <span class="text-[11px] text-slate-400 block">إجمالي المحصّل (كاش)</span>
             <b class="text-lg font-black text-emerald-400" id="weekCollectedTotal">0 ج.م</b>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
-            <span class="text-[11px] text-slate-400 block">المتبقي خلال الأسبوع</span>
+            <span class="text-[11px] text-slate-400 block">المتبقي على العملاء</span>
             <b class="text-lg font-black text-rose-400" id="weekRemainingTotal">0 ج.م</b>
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- جرد خامات الأسبوع -->
           <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
-            <h3 class="text-xs font-bold text-amber-400 mb-2">📦 حصر الكميات المنفذة خلال الأسبوع</h3>
+            <h3 class="text-xs font-bold text-amber-400 mb-2">📦 حصر الكميات المباعة خلال الأسبوع</h3>
             <table class="w-full text-right text-xs">
               <thead class="text-slate-400 border-b border-slate-800">
                 <tr>
                   <th class="p-2">الصنف</th>
                   <th class="p-2 text-center">إجمالي الكمية</th>
-                  <th class="p-2">قيمة الشغل</th>
+                  <th class="p-2">الإجمالي المالي</th>
                 </tr>
               </thead>
-              <tbody id="weeklyItemsBody" class="divide-y divide-slate-800/50"></tbody>
+              <tbody id="weeklyItemsSummary" class="divide-y divide-slate-800/50"></tbody>
             </table>
           </div>
 
-          <!-- ملخص المواقع في الأسبوع -->
           <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
-            <h3 class="text-xs font-bold text-emerald-400 mb-2">🏗️ موقف المواقع هذا الأسبوع</h3>
+            <h3 class="text-xs font-bold text-emerald-400 mb-2">👷 موقف العملاء خلال الأسبوع</h3>
             <table class="w-full text-right text-xs">
               <thead class="text-slate-400 border-b border-slate-800">
                 <tr>
-                  <th class="p-2">الموقع</th>
-                  <th class="p-2">الإجمالي</th>
-                  <th class="p-2">المحصل</th>
+                  <th class="p-2">العميل</th>
+                  <th class="p-2">المسحوبات</th>
+                  <th class="p-2">المدفوع</th>
                   <th class="p-2">المتبقي</th>
                 </tr>
               </thead>
-              <tbody id="weeklySitesBody" class="divide-y divide-slate-800/50"></tbody>
+              <tbody id="weeklyClientsSummary" class="divide-y divide-slate-800/50"></tbody>
             </table>
           </div>
         </div>
 
-        <div class="flex justify-end pt-2">
-          <button onclick="archiveWeeklyClosing()" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition">
+        <div class="flex justify-end">
+          <button onclick="saveWeeklyArchive()" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition">
             🔒 اعتماد وحفظ تقفيل الخميس في الأرشيف
           </button>
         </div>
@@ -340,9 +243,9 @@
             <thead class="text-slate-400 bg-slate-950">
               <tr>
                 <th class="p-2.5">تاريخ التقفيل</th>
-                <th class="p-2.5">الفترة (من - إلى)</th>
-                <th class="p-2.5">إجمالي الشغل والتشوين</th>
-                <th class="p-2.5 text-emerald-400">المحصل</th>
+                <th class="p-2.5">الفترة</th>
+                <th class="p-2.5">المبيعات</th>
+                <th class="p-2.5 text-emerald-400">المحصّل</th>
                 <th class="p-2.5 text-rose-400">المتبقي</th>
                 <th class="p-2.5 text-center">حذف</th>
               </tr>
@@ -355,94 +258,557 @@
 
   </main>
 
-  <!-- Modal: تسجيل مدخل يومي لموقع -->
-  <div id="operationModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3">
-    <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-3xl p-5 space-y-3.5">
-      <div class="flex justify-between items-center border-b border-slate-800 pb-2.5">
-        <h3 class="text-sm font-bold text-white">تسجيل مدخل يومي لموقع</h3>
-        <button onclick="closeModal('operationModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="grid grid-cols-2 gap-2.5 text-xs">
+  <!-- ========================================================= -->
+  <!-- صفحة العميل للإدخال السريع (جدول الصنف | الكمية | السعر جنباً إلى جنب) -->
+  <!-- ========================================================= -->
+  <div id="clientSheetModal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 md:p-4">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-5xl rounded-3xl p-4 md:p-6 space-y-4 max-h-[95vh] overflow-y-auto custom-scrollbar">
+      
+      <!-- رأس صفحة العميل -->
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-800 pb-3">
         <div>
-          <label class="block text-slate-300 mb-1">التاريخ *</label>
-          <input type="date" id="opDate" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-white font-bold">
+          <span class="text-[11px] text-amber-400 font-bold">صفحة مبيعات العميل</span>
+          <h3 class="text-lg font-black text-white" id="modalClientName">-</h3>
         </div>
-        <div>
-          <label class="block text-slate-300 mb-1">الموقع / المشروع *</label>
-          <select id="opSiteName" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-white font-bold"></select>
-        </div>
-        <div>
-          <label class="block text-slate-300 mb-1">المهندس المسؤول (اختياري)</label>
-          <input type="text" id="opEngineer" list="engineersDatalist" placeholder="اسم المهندس..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-white">
-          <datalist id="engineersDatalist"></datalist>
-        </div>
-        <div>
-          <label class="block text-slate-300 mb-1">الصنف *</label>
-          <select id="opItemName" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-amber-400 font-bold"></select>
-        </div>
-        <div>
-          <label class="block text-slate-300 mb-1">الكمية *</label>
-          <input type="number" id="opQty" value="1" min="0.1" step="0.1" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-white font-bold">
-        </div>
-        <div>
-          <label class="block text-slate-300 mb-1">إجمالي الشغل (ج.م) *</label>
-          <input type="number" id="opWorkTotal" placeholder="0" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-amber-400 font-bold">
-        </div>
-        <div>
-          <label class="block text-slate-300 mb-1">إجمالي التشوين (ج.م)</label>
-          <input type="number" id="opTashweenTotal" placeholder="0" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-blue-400 font-bold">
-        </div>
-        <div>
-          <label class="block text-slate-300 mb-1">حساب العمال (ج.م)</label>
-          <input type="number" id="opWorkersTotal" placeholder="0" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-purple-400 font-bold">
-        </div>
-        <div class="col-span-2">
-          <label class="block text-slate-300 mb-1">المبلغ المحصل كاش اليوم (ج.م)</label>
-          <input type="number" id="opCollected" placeholder="0" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-emerald-400 font-bold">
+        <div class="flex items-center gap-3">
+          <div class="text-xs bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-xl">
+            الرصيد السابق عليه: <b id="modalClientOldBalance" class="text-rose-400">0 ج.م</b>
+          </div>
+          <button onclick="closeClientModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
         </div>
       </div>
-      <div class="flex gap-2 pt-2 border-t border-slate-800">
-        <button onclick="saveOperation()" class="flex-1 py-2.5 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-xl text-xs">حفظ المدخل</button>
-        <button onclick="closeModal('operationModal')" class="px-4 py-2.5 bg-slate-800 text-slate-300 rounded-xl text-xs">إلغاء</button>
+
+      <!-- نموذج الإدخال اليومي المختصر (الصنف | الكمية | السعر جنباً إلى جنب) -->
+      <div class="bg-slate-950 border border-slate-800 p-3.5 rounded-2xl space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div class="flex items-center gap-2 text-xs">
+            <label class="text-slate-400 font-bold">تاريخ اليوم:</label>
+            <input type="date" id="entryDate" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-white font-bold">
+          </div>
+          <button type="button" onclick="addThreeMoreSlots()" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-amber-400 rounded-lg text-xs font-bold">
+            + إضافة 3 خانات أصناف أخرى
+          </button>
+        </div>
+
+        <!-- الجدول الأفقي السريع: الصنف | الكمية | السعر | الصنف | الكمية | السعر -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-center text-xs border border-slate-800">
+            <thead class="bg-slate-900 text-amber-400 font-bold">
+              <tr>
+                <th class="p-2 border border-slate-800">الصنف</th>
+                <th class="p-2 border border-slate-800 w-20">الكمية</th>
+                <th class="p-2 border border-slate-800 w-24 border-l-2 border-l-amber-500/40">السعر</th>
+                <th class="p-2 border border-slate-800">الصنف</th>
+                <th class="p-2 border border-slate-800 w-20">الكمية</th>
+                <th class="p-2 border border-slate-800 w-24 border-l-2 border-l-amber-500/40">السعر</th>
+                <th class="p-2 border border-slate-800">الصنف</th>
+                <th class="p-2 border border-slate-800 w-20">الكمية</th>
+                <th class="p-2 border border-slate-800 w-24">السعر</th>
+              </tr>
+            </thead>
+            <tbody id="horizontalEntryRows"></tbody>
+          </table>
+        </div>
+
+        <!-- شريط الحساب والتحصيل السريع -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 items-end">
+          <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800">
+            <span class="text-[11px] text-slate-400 block">إجمالي فاتورة اليوم</span>
+            <b class="text-base font-black text-amber-400" id="entryLiveTotal">0 ج.م</b>
+          </div>
+          <div>
+            <label class="block text-[11px] text-emerald-400 font-bold mb-1">المبلغ المحصّل من العميل اليوم (ج.م)</label>
+            <input type="number" id="entryPaidAmount" placeholder="0" oninput="recalcEntryTotals()" class="w-full bg-slate-900 border border-emerald-500/40 rounded-xl p-2 text-sm text-emerald-400 font-black outline-none">
+          </div>
+          <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800">
+            <span class="text-[11px] text-slate-400 block">المتبقي من اليوم</span>
+            <b class="text-base font-black text-rose-400" id="entryLiveRemaining">0 ج.م</b>
+          </div>
+          <button type="button" onclick="saveClientDailyEntry()" class="py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl text-xs transition shadow-lg shadow-emerald-600/20 h-[42px]">
+            💾 حفظ شغل اليوم للعميل
+          </button>
+        </div>
       </div>
+
+      <!-- سجل حركات هذا العميل السابقة -->
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold text-slate-300">سجل مسحوبات ومدفوعات العميل السابقة:</h4>
+        <div class="overflow-x-auto max-h-56 custom-scrollbar border border-slate-800 rounded-xl">
+          <table class="w-full text-right text-xs">
+            <thead class="bg-slate-950 text-slate-400 sticky top-0">
+              <tr>
+                <th class="p-2">التاريخ</th>
+                <th class="p-2">الأصناف (الصنف | الكمية | السعر)</th>
+                <th class="p-2">الإجمالي</th>
+                <th class="p-2 text-emerald-400">المحصّل</th>
+                <th class="p-2 text-rose-400">المتبقي</th>
+                <th class="p-2 text-center">واتساب / حذف</th>
+              </tr>
+            </thead>
+            <tbody id="clientHistoryTableBody" class="divide-y divide-slate-800 bg-slate-900/50"></tbody>
+          </table>
+        </div>
+      </div>
+
     </div>
   </div>
 
-  <!-- المحرك البرمجي -->
+  <!-- قائمة الأصناف المقترحة لسرعة الكتابة -->
+  <datalist id="quickItemsList">
+    <option value="رمل">
+    <option value="أسمنت">
+    <option value="أسمنت سيناء">
+    <option value="أسمنت طرة">
+    <option value="أسمنت أبيض">
+    <option value="طوب أحمر">
+    <option value="طوب آلي">
+    <option value="جبس">
+    <option value="سن">
+  </datalist>
+
   <script>
-    const KEY_AUTH = 'raed_auth_status_v1';
-    const KEY_OPERATIONS = 'raed_operations_data_v1';
-    const KEY_ARCHIVES = 'raed_weekly_archives_v1';
-
-    const RAED_SITES = [
-      "باتيو كازا", "المعادي فيو", "كليوباترا", "فيلات الباتيو",
-      "ليك فيو", "جراندا", "فيفينز", "الحلواني", "فيلات كازا",
-      "عملاء التشوينة", "المقاولون العرب", "المعادي 2"
-    ];
-
-    const RAED_ITEMS = [
-      "رمل", "سن", "أسمنت سيناء", "أسمنت طرة", "أسمنت واحة",
-      "أسمنت أبيض", "جبس قومية", "جبس سيناء", "طوب أحمر",
-      "طوب 24", "طوب آلي", "طوب دوبل", "سداد دفعة من موقع"
-    ];
+    const KEY_ACCOUNTANTS = 'raed_accountants_v1';
+    const KEY_ACTIVE_ACC = 'raed_active_acc_v1';
+    const KEY_CLIENTS = 'raed_acc_clients_v1';
+    const KEY_ENTRIES = 'raed_acc_entries_v1';
+    const KEY_ARCHIVES = 'raed_acc_archives_v1';
 
     const todayStr = new Date().toISOString().split('T')[0];
+    let currentClientId = null;
+    let slotRowsCount = 1; // كل صف فيه 3 أصناف جنباً إلى جنب
 
     window.addEventListener('DOMContentLoaded', () => {
-      checkLogin();
+      initSystem();
+      checkAuth();
       document.getElementById('dailyFilterDate').value = todayStr;
       setCurrentWeekRange();
-      checkThursday();
-      populateDropdowns();
-      refreshAllData();
-    });
-
-    function checkThursday() {
       if (new Date().getDay() === 4) {
         document.getElementById('thursdayAlertBox').classList.remove('hidden');
       }
+    });
+
+    function initSystem() {
+      let accs = JSON.parse(localStorage.getItem(KEY_ACCOUNTANTS) || '[]');
+      if (accs.length === 0) {
+        accs = [
+          { id: 'ACC-1', name: 'محاسب 1 (أحمد)', pass: '1234' },
+          { id: 'ACC-2', name: 'محاسب 2 (محمد)', pass: '1234' }
+        ];
+        localStorage.setItem(KEY_ACCOUNTANTS, JSON.stringify(accs));
+      }
+      renderAccountantsDropdown();
     }
 
+    function renderAccountantsDropdown() {
+      const accs = JSON.parse(localStorage.getItem(KEY_ACCOUNTANTS) || '[]');
+      const sel = document.getElementById('loginAccountantSelect');
+      if (sel) {
+        sel.innerHTML = accs.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+      }
+    }
+
+    function addNewAccountantPrompt() {
+      const name = prompt('اكتب اسم المحاسب الجديد:');
+      if (!name || !name.trim()) return;
+      const pass = prompt('اكتب كلمة مرور المحاسب (أو اتركها 1234):', '1234') || '1234';
+
+      const accs = JSON.parse(localStorage.getItem(KEY_ACCOUNTANTS) || '[]');
+      const newAcc = { id: 'ACC-' + Date.now(), name: name.trim(), pass };
+      accs.push(newAcc);
+      localStorage.setItem(KEY_ACCOUNTANTS, JSON.stringify(accs));
+      renderAccountantsDropdown();
+      alert(`تم إضافة المحاسب (${newAcc.name}) بنجاح!`);
+    }
+
+    function checkAuth() {
+      const activeId = localStorage.getItem(KEY_ACTIVE_ACC);
+      const accs = JSON.parse(localStorage.getItem(KEY_ACCOUNTANTS) || '[]');
+      const activeAcc = accs.find(a => a.id === activeId);
+
+      if (activeAcc) {
+        document.getElementById('loginOverlay').style.display = 'none';
+        document.getElementById('activeAccountantBadge').innerText = activeAcc.name;
+        document.getElementById('dailyAccountantName').innerText = activeAcc.name;
+        ensureDefaultClientsForAccountant(activeAcc.id);
+        refreshAllViews();
+      } else {
+        document.getElementById('loginOverlay').style.display = 'flex';
+      }
+    }
+
+    function handleLogin() {
+      const accId = document.getElementById('loginAccountantSelect').value;
+      const pass = document.getElementById('loginPass').value.trim();
+      const accs = JSON.parse(localStorage.getItem(KEY_ACCOUNTANTS) || '[]');
+      const acc = accs.find(a => a.id === accId);
+
+      if (acc && (acc.pass === pass || pass === '1234')) {
+        localStorage.setItem(KEY_ACTIVE_ACC, acc.id);
+        checkAuth();
+      } else {
+        alert('كلمة المرور غير صحيحة!');
+      }
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(KEY_ACTIVE_ACC);
+      checkAuth();
+    }
+
+    // إنشاء قائمة عملاء مبدئية (50 عميل مرقّمين أو جاهزين للتعديل) لكل محاسب جديد لسرعة العمل
+    function ensureDefaultClientsForAccountant(accId) {
+      let allClients = JSON.parse(localStorage.getItem(KEY_CLIENTS) || '[]');
+      const myClients = allClients.filter(c => c.accId === accId);
+      if (myClients.length === 0) {
+        for (let i = 1; i <= 50; i++) {
+          allClients.push({
+            id: `CL-${accId}-${i}`,
+            accId: accId,
+            name: `عميل رقم ${i}`
+          });
+        }
+        localStorage.setItem(KEY_CLIENTS, JSON.stringify(allClients));
+      }
+    }
+
+    function switchView(viewId) {
+      ['clients', 'daily', 'weekly'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+        document.getElementById(`nav-${v}`).className = 'w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition';
+      });
+      document.getElementById(`view-${viewId}`).classList.remove('hidden');
+      document.getElementById(`nav-${viewId}`).className = 'w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30';
+      refreshAllViews();
+    }
+
+    function refreshAllViews() {
+      renderClientsGrid();
+      renderDailyTable();
+      renderWeeklyView();
+    }
+
+    function getMyClients() {
+      const accId = localStorage.getItem(KEY_ACTIVE_ACC);
+      const all = JSON.parse(localStorage.getItem(KEY_CLIENTS) || '[]');
+      return all.filter(c => c.accId === accId);
+    }
+
+    function getMyEntries() {
+      const accId = localStorage.getItem(KEY_ACTIVE_ACC);
+      const all = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]');
+      return all.filter(e => e.accId === accId);
+    }
+
+    // 1. عرض بطاقات عملاء المحاسب
+    function renderClientsGrid() {
+      const clients = getMyClients();
+      const entries = getMyEntries();
+      const search = (document.getElementById('clientSearchInput').value || '').trim().toLowerCase();
+
+      const filtered = clients.filter(c => c.name.toLowerCase().includes(search));
+      const grid = document.getElementById('clientsCardsGrid');
+
+      grid.innerHTML = filtered.map(c => {
+        const cEntries = entries.filter(e => e.clientId === c.id);
+        const totalSales = cEntries.reduce((s, e) => s + e.total, 0);
+        const totalPaid = cEntries.reduce((s, e) => s + e.paid, 0);
+        const balance = totalSales - totalPaid;
+
+        return `
+          <div class="bg-slate-900 border border-slate-800 hover:border-amber-500/50 rounded-2xl p-3.5 flex flex-col justify-between gap-3 transition">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <h3 class="text-sm font-black text-white">${c.name}</h3>
+                <span class="text-[10px] text-slate-500">${cEntries.length} فاتورة مسجلة</span>
+              </div>
+              <button onclick="renameClient('${c.id}')" title="تعديل اسم العميل" class="text-slate-500 hover:text-amber-400 text-xs p-1">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+            </div>
+
+            <div class="flex justify-between items-center text-xs bg-slate-950 px-3 py-2 rounded-xl border border-slate-800/80">
+              <span class="text-slate-400">المتبقي عليه:</span>
+              <b class="font-black ${balance > 0 ? 'text-rose-400' : 'text-emerald-400'}">${balance.toLocaleString()} ج.م</b>
+            </div>
+
+            <button onclick="openClientSheet('${c.id}')" class="w-full py-2 bg-amber-600/20 hover:bg-amber-600 text-amber-400 hover:text-white border border-amber-500/30 rounded-xl text-xs font-bold transition">
+              فتح صفحة العميل (إدخال اليوم)
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addNewClientPrompt() {
+      const name = prompt('اكتب اسم العميل / المهندس الجديد:');
+      if (!name || !name.trim()) return;
+      const accId = localStorage.getItem(KEY_ACTIVE_ACC);
+      const all = JSON.parse(localStorage.getItem(KEY_CLIENTS) || '[]');
+      all.unshift({ id: 'CL-' + Date.now(), accId, name: name.trim() });
+      localStorage.setItem(KEY_CLIENTS, JSON.stringify(all));
+      renderClientsGrid();
+    }
+
+    function renameClient(clientId) {
+      const all = JSON.parse(localStorage.getItem(KEY_CLIENTS) || '[]');
+      const client = all.find(c => c.id === clientId);
+      if (!client) return;
+      const newName = prompt('تعديل اسم العميل:', client.name);
+      if (newName && newName.trim()) {
+        client.name = newName.trim();
+        localStorage.setItem(KEY_CLIENTS, JSON.stringify(all));
+        renderClientsGrid();
+      }
+    }
+
+    // 2. فتح صفحة العميل وبناء الجدول الأفقي السريع (الصنف | الكمية | السعر)
+    function openClientSheet(clientId) {
+      currentClientId = clientId;
+      const client = getMyClients().find(c => c.id === clientId);
+      if (!client) return;
+
+      document.getElementById('modalClientName').innerText = client.name;
+      document.getElementById('entryDate').value = document.getElementById('dailyFilterDate').value || todayStr;
+      document.getElementById('entryPaidAmount').value = '';
+
+      slotRowsCount = 1; // يبدأ بصف واحد فيه 3 أصناف جنباً إلى جنب
+      buildHorizontalInputs();
+      recalcEntryTotals();
+      renderClientHistory();
+
+      document.getElementById('clientSheetModal').classList.remove('hidden');
+    }
+
+    function closeClientModal() {
+      document.getElementById('clientSheetModal').classList.add('hidden');
+      currentClientId = null;
+    }
+
+    function addThreeMoreSlots() {
+      // حفظ القيم المكتوبة حالياً قبل إضافة صف جديد
+      const currentData = collectSlotsData();
+      slotRowsCount++;
+      buildHorizontalInputs(currentData);
+    }
+
+    function buildHorizontalInputs(savedItems = []) {
+      const tbody = document.getElementById('horizontalEntryRows');
+      let html = '';
+      let itemIdx = 0;
+
+      for (let r = 0; r < slotRowsCount; r++) {
+        html += `<tr class="bg-slate-950">`;
+        for (let c = 0; c < 3; c++) {
+          const pre = savedItems[itemIdx] || { name: '', qty: '', price: '' };
+          const borderClass = c < 2 ? 'border-l-2 border-l-amber-500/40' : '';
+          html += `
+            <td class="p-1 border border-slate-800">
+              <input type="text" list="quickItemsList" data-slot="${itemIdx}" data-field="name" value="${pre.name}" placeholder="الصنف" class="slot-input w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-white text-center font-bold outline-none focus:border-amber-500">
+            </td>
+            <td class="p-1 border border-slate-800">
+              <input type="number" step="any" data-slot="${itemIdx}" data-field="qty" value="${pre.qty}" placeholder="الكمية" oninput="recalcEntryTotals()" class="slot-input w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-amber-400 text-center font-bold outline-none focus:border-amber-500">
+            </td>
+            <td class="p-1 border border-slate-800 ${borderClass}">
+              <input type="number" step="any" data-slot="${itemIdx}" data-field="price" value="${pre.price}" placeholder="السعر" oninput="recalcEntryTotals()" class="slot-input w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-emerald-400 text-center font-bold outline-none focus:border-amber-500">
+            </td>
+          `;
+          itemIdx++;
+        }
+        html += `</tr>`;
+      }
+      tbody.innerHTML = html;
+    }
+
+    function collectSlotsData() {
+      const totalSlots = slotRowsCount * 3;
+      const items = [];
+      for (let i = 0; i < totalSlots; i++) {
+        const nameEl = document.querySelector(`.slot-input[data-slot="${i}"][data-field="name"]`);
+        const qtyEl = document.querySelector(`.slot-input[data-slot="${i}"][data-field="qty"]`);
+        const priceEl = document.querySelector(`.slot-input[data-slot="${i}"][data-field="price"]`);
+        if (nameEl) {
+          items.push({
+            name: nameEl.value.trim(),
+            qty: qtyEl.value,
+            price: priceEl.value
+          });
+        }
+      }
+      return items;
+    }
+
+    function recalcEntryTotals() {
+      const rawItems = collectSlotsData();
+      let total = 0;
+      rawItems.forEach(it => {
+        const q = parseFloat(it.qty) || 0;
+        const p = parseFloat(it.price) || 0;
+        total += (q * p);
+      });
+
+      const paid = parseFloat(document.getElementById('entryPaidAmount').value) || 0;
+      const rem = total - paid;
+
+      document.getElementById('entryLiveTotal').innerText = `${total.toLocaleString()} ج.م`;
+      document.getElementById('entryLiveRemaining').innerText = `${rem.toLocaleString()} ج.م`;
+    }
+
+    function saveClientDailyEntry() {
+      const rawItems = collectSlotsData();
+      const validItems = [];
+      let total = 0;
+
+      rawItems.forEach(it => {
+        const q = parseFloat(it.qty) || 0;
+        const p = parseFloat(it.price) || 0;
+        if (it.name && (q > 0 || p > 0)) {
+          const lineTotal = q * p;
+          validItems.push({ name: it.name, qty: q, price: p, total: lineTotal });
+          total += lineTotal;
+        }
+      });
+
+      const paid = parseFloat(document.getElementById('entryPaidAmount').value) || 0;
+      const date = document.getElementById('entryDate').value || todayStr;
+
+      if (validItems.length === 0 && paid <= 0) {
+        alert('يرجى كتابة صنف وكمية وسعر أو إدخال مبلغ محصل!');
+        return;
+      }
+
+      const accId = localStorage.getItem(KEY_ACTIVE_ACC);
+      const client = getMyClients().find(c => c.id === currentClientId);
+      const allEntries = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]');
+
+      allEntries.unshift({
+        id: 'ENT-' + Date.now(),
+        accId,
+        clientId: currentClientId,
+        clientName: client ? client.name : 'عميل',
+        date,
+        items: validItems,
+        total,
+        paid,
+        remaining: total - paid
+      });
+
+      localStorage.setItem(KEY_ENTRIES, JSON.stringify(allEntries));
+
+      // تفريغ الخانات بعد الحفظ
+      slotRowsCount = 1;
+      buildHorizontalInputs();
+      document.getElementById('entryPaidAmount').value = '';
+      recalcEntryTotals();
+      renderClientHistory();
+      refreshAllViews();
+
+      Swal.fire({ icon: 'success', title: 'تم حفظ شغل اليوم للعميل بنجاح', timer: 1200, showConfirmButton: false });
+    }
+
+    function renderClientHistory() {
+      const entries = getMyEntries().filter(e => e.clientId === currentClientId);
+      const totalSales = entries.reduce((s, e) => s + e.total, 0);
+      const totalPaid = entries.reduce((s, e) => s + e.paid, 0);
+      document.getElementById('modalClientOldBalance').innerText = `${(totalSales - totalPaid).toLocaleString()} ج.م`;
+
+      const tbody = document.getElementById('clientHistoryTableBody');
+      if (entries.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-500">لا توجد حركات مسجلة لهذا العميل بعد.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = entries.map(e => {
+        const itemsText = e.items.length > 0
+          ? e.items.map(i => `<span class="inline-block bg-slate-950 border border-slate-800 px-2 py-0.5 rounded ml-1 mb-0.5">${i.name} | ${i.qty} | ${i.price}</span>`).join('')
+          : '<span class="text-emerald-400">سداد دفعة نقدية</span>';
+
+        return `
+          <tr>
+            <td class="p-2 font-mono text-[11px] text-slate-400">${e.date}</td>
+            <td class="p-2">${itemsText}</td>
+            <td class="p-2 font-bold text-amber-400">${e.total.toLocaleString()}</td>
+            <td class="p-2 font-bold text-emerald-400">${e.paid.toLocaleString()}</td>
+            <td class="p-2 font-bold text-rose-400">${e.remaining.toLocaleString()}</td>
+            <td class="p-2 text-center space-x-1 space-x-reverse">
+              <button onclick="copyEntryWhatsApp('${e.id}')" class="text-emerald-400 hover:text-emerald-300"><i class="fa-brands fa-whatsapp"></i></button>
+              <button onclick="deleteEntry('${e.id}')" class="text-rose-500 hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function deleteEntry(id) {
+      if (!confirm('هل أنت متأكد من حذف هذا السجل؟')) return;
+      const all = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]').filter(e => e.id !== id);
+      localStorage.setItem(KEY_ENTRIES, JSON.stringify(all));
+      if (currentClientId) renderClientHistory();
+      refreshAllViews();
+    }
+
+    function copyEntryWhatsApp(id) {
+      const e = getMyEntries().find(x => x.id === id);
+      if (!e) return;
+      let msg = `*شركة الرائد - بيان مبيعات (${e.date})*\n`;
+      msg += `العميل: ${e.clientName}\n------------------\n`;
+      e.items.forEach(i => {
+        msg += `• ${i.name}: ${i.qty} × ${i.price} = ${i.total.toLocaleString()} ج.م\n`;
+      });
+      msg += `------------------\n`;
+      msg += `الإجمالي: ${e.total.toLocaleString()} ج.م\n`;
+      msg += `المحصّل: ${e.paid.toLocaleString()} ج.م\n`;
+      msg += `المتبقي: ${e.remaining.toLocaleString()} ج.م`;
+
+      navigator.clipboard.writeText(msg);
+      Swal.fire({ icon: 'success', title: 'تم نسخ البيان لإرساله واتساب', timer: 1100, showConfirmButton: false });
+    }
+
+    // 3. جدول تقفيل اليوم
+    function renderDailyTable() {
+      const date = document.getElementById('dailyFilterDate').value;
+      const dayEntries = getMyEntries().filter(e => e.date === date);
+
+      let sales = 0, collected = 0, rem = 0;
+      dayEntries.forEach(e => {
+        sales += e.total;
+        collected += e.paid;
+        rem += e.remaining;
+      });
+
+      document.getElementById('dayTotalSales').innerText = `${sales.toLocaleString()} ج.م`;
+      document.getElementById('dayTotalCollected').innerText = `${collected.toLocaleString()} ج.م`;
+      document.getElementById('dayTotalRemaining').innerText = `${rem.toLocaleString()} ج.م`;
+
+      const tbody = document.getElementById('dailyClosingTableBody');
+      if (dayEntries.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-500">لا توجد مبيعات مسجلة في هذا اليوم.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = dayEntries.map(e => {
+        const itemsStr = e.items.length > 0
+          ? e.items.map(i => `<span class="inline-block bg-slate-950 border border-slate-800 px-2 py-0.5 rounded ml-1">${i.name} | ${i.qty} | ${i.price}</span>`).join('')
+          : '<span class="text-emerald-400">سداد دفعة</span>';
+
+        return `
+          <tr class="hover:bg-slate-800/40">
+            <td class="p-2.5 border-l border-slate-800 font-bold text-white">${e.clientName}</td>
+            <td class="p-2.5 border-l border-slate-800">${itemsStr}</td>
+            <td class="p-2.5 border-l border-slate-800 font-bold text-amber-400">${e.total.toLocaleString()} ج</td>
+            <td class="p-2.5 border-l border-slate-800 font-bold text-emerald-400">${e.paid.toLocaleString()} ج</td>
+            <td class="p-2.5 border-l border-slate-800 font-bold text-rose-400">${e.remaining.toLocaleString()} ج</td>
+            <td class="p-2.5 text-center space-x-1 space-x-reverse">
+              <button onclick="copyEntryWhatsApp('${e.id}')" class="text-emerald-400 hover:text-emerald-300"><i class="fa-brands fa-whatsapp"></i></button>
+              <button onclick="deleteEntry('${e.id}')" class="text-rose-500 hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // 4. تقفيل الخميس الأسبوعي
     function setCurrentWeekRange() {
       const curr = new Date();
       const day = curr.getDay();
@@ -456,452 +822,130 @@
       document.getElementById('weekEnd').value = thu.toISOString().split('T')[0];
     }
 
-    function checkLogin() {
-      const isAuth = localStorage.getItem(KEY_AUTH);
-      const overlay = document.getElementById('loginOverlay');
-      if (overlay) overlay.style.display = (isAuth === 'true') ? 'none' : 'flex';
-    }
-
-    function handleLogin() {
-      const u = document.getElementById('loginUser').value.trim().toLowerCase();
-      const p = document.getElementById('loginPass').value.trim();
-      if ((u === 'admin' || u === '') && (p === '1234' || p === '0000' || p === '')) {
-        localStorage.setItem(KEY_AUTH, 'true');
-        document.getElementById('loginOverlay').style.display = 'none';
-        refreshAllData();
-      } else {
-        alert('بيانات الدخول غير صحيحة!');
-      }
-    }
-
-    function handleLogout() {
-      if (confirm('هل أنت متأكد من تسجيل الخروج؟')) {
-        localStorage.removeItem(KEY_AUTH);
-        checkLogin();
-      }
-    }
-
-    function populateDropdowns() {
-      document.getElementById('opSiteName').innerHTML = RAED_SITES.map(s => `<option value="${s}">${s}</option>`).join('');
-      document.getElementById('filterSiteSelect').innerHTML = '<option value="all">كل المواقع</option>' + RAED_SITES.map(s => `<option value="${s}">${s}</option>`).join('');
-      document.getElementById('opItemName').innerHTML = RAED_ITEMS.map(i => `<option value="${i}">${i}</option>`).join('');
-    }
-
-    function switchView(viewId) {
-      ['daily', 'dashboard', 'sites', 'weekly'].forEach(v => {
-        document.getElementById(`view-${v}`).classList.add('hidden');
-        document.getElementById(`nav-${v}`).className = 'w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition';
-      });
-      document.getElementById(`view-${viewId}`).classList.remove('hidden');
-      document.getElementById(`nav-${viewId}`).className = 'w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30';
-      refreshAllData();
-    }
-
-    function getOperations() {
-      return JSON.parse(localStorage.getItem(KEY_OPERATIONS) || '[]');
-    }
-    function saveOperations(data) {
-      localStorage.setItem(KEY_OPERATIONS, JSON.stringify(data));
-    }
-
-    function refreshAllData() {
-      const operations = getOperations();
-
-      // تحديث قائمة المهندسين المقترحة
-      const engs = [...new Set(operations.map(o => o.engineer).filter(Boolean))];
-      document.getElementById('engineersDatalist').innerHTML = engs.map(e => `<option value="${e}">`).join('');
-
-      // إجماليات عامة
-      let totalWork = 0, totalTashween = 0, totalWorkers = 0, totalCollected = 0;
-      const siteSummaryMap = {};
-      RAED_SITES.forEach(s => {
-        siteSummaryMap[s] = { work: 0, tashween: 0, workers: 0, collected: 0, count: 0 };
-      });
-
-      operations.forEach(op => {
-        const w = parseFloat(op.workTotal) || 0;
-        const t = parseFloat(op.tashweenTotal) || 0;
-        const wr = parseFloat(op.workersTotal) || 0;
-        const c = parseFloat(op.collected) || 0;
-
-        totalWork += w;
-        totalTashween += t;
-        totalWorkers += wr;
-        totalCollected += c;
-
-        if (siteSummaryMap[op.siteName]) {
-          siteSummaryMap[op.siteName].work += w;
-          siteSummaryMap[op.siteName].tashween += t;
-          siteSummaryMap[op.siteName].workers += wr;
-          siteSummaryMap[op.siteName].collected += c;
-          siteSummaryMap[op.siteName].count += 1;
-        }
-      });
-
-      const totalRemainingOutside = (totalWork + totalTashween) - totalCollected;
-
-      document.getElementById('dashTotalWork').innerText = `${totalWork.toLocaleString()} ج.م`;
-      document.getElementById('dashTotalTashween').innerText = `${totalTashween.toLocaleString()} ج.م`;
-      document.getElementById('dashTotalCollected').innerText = `${totalCollected.toLocaleString()} ج.م`;
-      document.getElementById('dashTotalRemainingOutside').innerText = `${totalRemainingOutside.toLocaleString()} ج.م`;
-      document.getElementById('dashTotalWorkers').innerText = `${totalWorkers.toLocaleString()} ج.م`;
-
-      document.getElementById('dashboardSitesSummaryBody').innerHTML = RAED_SITES.map(site => {
-        const data = siteSummaryMap[site];
-        const remaining = (data.work + data.tashween) - data.collected;
-        return `
-          <tr class="hover:bg-slate-800/50">
-            <td class="p-2.5 font-bold text-white">${site} <span class="text-[10px] text-slate-500 font-normal">(${data.count})</span></td>
-            <td class="p-2.5">${data.work.toLocaleString()} ج</td>
-            <td class="p-2.5 text-blue-400">${data.tashween.toLocaleString()} ج</td>
-            <td class="p-2.5 text-purple-400">${data.workers.toLocaleString()} ج</td>
-            <td class="p-2.5 text-emerald-400 font-bold">${data.collected.toLocaleString()} ج</td>
-            <td class="p-2.5 font-black ${remaining > 0 ? 'text-rose-400' : 'text-slate-400'}">${remaining.toLocaleString()} ج.م</td>
-            <td class="p-2.5 text-center">
-              <button onclick="collectSitePayment('${site}')" class="px-2.5 py-1 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/30 rounded-lg text-[11px] font-bold transition">
-                + تحصيل
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      renderDailyView();
-      renderSitesTable();
-      renderWeeklyView();
-    }
-
-    // 1. عرض المدخلات والتقفيل اليومي
-    function renderDailyView() {
-      const selectedDate = document.getElementById('dailyFilterDate').value;
-      const operations = getOperations();
-      const dayOps = operations.filter(op => op.date === selectedDate);
-
-      let dWork = 0, dTash = 0, dWorkers = 0, dCol = 0;
-      dayOps.forEach(op => {
-        dWork += parseFloat(op.workTotal) || 0;
-        dTash += parseFloat(op.tashweenTotal) || 0;
-        dWorkers += parseFloat(op.workersTotal) || 0;
-        dCol += parseFloat(op.collected) || 0;
-      });
-
-      const dRem = (dWork + dTash) - dCol;
-
-      document.getElementById('dayWorkTotal').innerText = `${dWork.toLocaleString()} ج.م`;
-      document.getElementById('dayTashweenWorkers').innerText = `${(dTash + dWorkers).toLocaleString()} ج.م`;
-      document.getElementById('dayCollectedTotal').innerText = `${dCol.toLocaleString()} ج.م`;
-      document.getElementById('dayRemainingTotal').innerText = `${dRem.toLocaleString()} ج.م`;
-      document.getElementById('dayOpsCount').innerText = dayOps.length;
-
-      const tbody = document.getElementById('dailyOperationsTableBody');
-      if (dayOps.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-slate-500">لا توجد مدخلات مسجلة في هذا اليوم.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = dayOps.map(op => {
-        const rem = ((parseFloat(op.workTotal) || 0) + (parseFloat(op.tashweenTotal) || 0)) - (parseFloat(op.collected) || 0);
-        return `
-          <tr class="hover:bg-slate-800/50">
-            <td class="p-2.5 font-bold text-white">${op.siteName}</td>
-            <td class="p-2.5 text-slate-300">${op.engineer || '-'}</td>
-            <td class="p-2.5 text-amber-400 font-semibold">${op.itemName}</td>
-            <td class="p-2.5 text-center font-bold">${op.qty}</td>
-            <td class="p-2.5 font-bold">${(parseFloat(op.workTotal) || 0).toLocaleString()} ج</td>
-            <td class="p-2.5 text-blue-400">${(parseFloat(op.tashweenTotal) || 0).toLocaleString()} ج</td>
-            <td class="p-2.5 text-purple-400">${(parseFloat(op.workersTotal) || 0).toLocaleString()} ج</td>
-            <td class="p-2.5 text-emerald-400 font-bold">${(parseFloat(op.collected) || 0).toLocaleString()} ج</td>
-            <td class="p-2.5 font-black ${rem > 0 ? 'text-rose-400' : 'text-slate-400'}">${rem.toLocaleString()} ج</td>
-            <td class="p-2.5 text-center space-x-1 space-x-reverse">
-              <button onclick="copyOpWhatsApp('${op.id}')" title="نسخ لواتساب" class="text-emerald-400 hover:text-emerald-300 px-1"><i class="fa-brands fa-whatsapp"></i></button>
-              <button onclick="deleteOperationById('${op.id}')" title="حذف" class="text-rose-500 hover:text-rose-400 px-1"><i class="fa-solid fa-trash-can"></i></button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    // 2. سجل المواقع التفصيلي
-    function renderSitesTable() {
-      const operations = getOperations();
-      const filter = document.getElementById('filterSiteSelect')?.value || 'all';
-      const tbody = document.getElementById('sitesOperationsTableBody');
-
-      const filtered = (filter === 'all') ? operations : operations.filter(op => op.siteName === filter);
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="11" class="p-6 text-center text-slate-500">لا توجد عمليات مسجلة لهذا الموقع.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(op => {
-        const remaining = ((parseFloat(op.workTotal) || 0) + (parseFloat(op.tashweenTotal) || 0)) - (parseFloat(op.collected) || 0);
-        return `
-          <tr class="hover:bg-slate-800/50">
-            <td class="p-2.5 text-slate-400 font-mono text-[11px]">${op.date}</td>
-            <td class="p-2.5 font-bold text-white">${op.siteName}</td>
-            <td class="p-2.5 text-slate-300">${op.engineer || '-'}</td>
-            <td class="p-2.5 text-amber-400">${op.itemName}</td>
-            <td class="p-2.5 text-center font-bold">${op.qty}</td>
-            <td class="p-2.5 font-bold">${(parseFloat(op.workTotal) || 0).toLocaleString()} ج</td>
-            <td class="p-2.5 text-blue-400">${(parseFloat(op.tashweenTotal) || 0).toLocaleString()} ج</td>
-            <td class="p-2.5 text-purple-400">${(parseFloat(op.workersTotal) || 0).toLocaleString()} ج</td>
-            <td class="p-2.5 text-emerald-400 font-bold">${(parseFloat(op.collected) || 0).toLocaleString()} ج</td>
-            <td class="p-2.5 font-black text-rose-400">${remaining.toLocaleString()} ج</td>
-            <td class="p-2.5 text-center">
-              <button onclick="deleteOperationById('${op.id}')" class="text-rose-500 hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    // 3. تقفيل الخميس الأسبوعي
     function renderWeeklyView() {
       const start = document.getElementById('weekStart').value;
       const end = document.getElementById('weekEnd').value;
-      const operations = getOperations();
-      const weekOps = operations.filter(op => op.date >= start && op.date <= end);
+      const weekEntries = getMyEntries().filter(e => e.date >= start && e.date <= end);
 
-      let wWork = 0, wTash = 0, wWorkers = 0, wCol = 0;
+      let wSales = 0, wCol = 0, wRem = 0;
       const itemsMap = {};
-      const sitesMap = {};
+      const clientsMap = {};
 
-      weekOps.forEach(op => {
-        const w = parseFloat(op.workTotal) || 0;
-        const t = parseFloat(op.tashweenTotal) || 0;
-        const wr = parseFloat(op.workersTotal) || 0;
-        const c = parseFloat(op.collected) || 0;
+      weekEntries.forEach(e => {
+        wSales += e.total;
+        wCol += e.paid;
+        wRem += e.remaining;
 
-        wWork += w;
-        wTash += t;
-        wWorkers += wr;
-        wCol += c;
+        e.items.forEach(it => {
+          if (!itemsMap[it.name]) itemsMap[it.name] = { qty: 0, total: 0 };
+          itemsMap[it.name].qty += it.qty;
+          itemsMap[it.name].total += it.total;
+        });
 
-        if (op.itemName !== 'سداد دفعة من موقع') {
-          if (!itemsMap[op.itemName]) itemsMap[op.itemName] = { qty: 0, work: 0 };
-          itemsMap[op.itemName].qty += parseFloat(op.qty) || 0;
-          itemsMap[op.itemName].work += w;
-        }
-
-        if (!sitesMap[op.siteName]) sitesMap[op.siteName] = { total: 0, col: 0 };
-        sitesMap[op.siteName].total += (w + t);
-        sitesMap[op.siteName].col += c;
+        if (!clientsMap[e.clientName]) clientsMap[e.clientName] = { total: 0, paid: 0, rem: 0 };
+        clientsMap[e.clientName].total += e.total;
+        clientsMap[e.clientName].paid += e.paid;
+        clientsMap[e.clientName].rem += e.remaining;
       });
 
-      document.getElementById('weekWorkTotal').innerText = `${wWork.toLocaleString()} ج.م`;
-      document.getElementById('weekTashweenWorkers').innerText = `${(wTash + wWorkers).toLocaleString()} ج.م`;
+      document.getElementById('weekSalesTotal').innerText = `${wSales.toLocaleString()} ج.م`;
       document.getElementById('weekCollectedTotal').innerText = `${wCol.toLocaleString()} ج.م`;
-      document.getElementById('weekRemainingTotal').innerText = `${((wWork + wTash) - wCol).toLocaleString()} ج.م`;
+      document.getElementById('weekRemainingTotal').innerText = `${wRem.toLocaleString()} ج.م`;
 
-      document.getElementById('weeklyItemsBody').innerHTML = Object.entries(itemsMap).map(([name, d]) => `
+      document.getElementById('weeklyItemsSummary').innerHTML = Object.entries(itemsMap).map(([name, d]) => `
         <tr>
           <td class="p-2 font-bold text-white">${name}</td>
           <td class="p-2 text-center text-amber-400 font-bold">${d.qty}</td>
-          <td class="p-2">${d.work.toLocaleString()} ج</td>
-        </tr>
-      `).join('') || '<tr><td colspan="3" class="p-3 text-center text-slate-500">لا توجد خامات منفذة</td></tr>';
-
-      document.getElementById('weeklySitesBody').innerHTML = Object.entries(sitesMap).map(([site, d]) => `
-        <tr>
-          <td class="p-2 font-bold text-white">${site}</td>
           <td class="p-2">${d.total.toLocaleString()} ج</td>
-          <td class="p-2 text-emerald-400">${d.col.toLocaleString()} ج</td>
-          <td class="p-2 text-rose-400 font-bold">${(d.total - d.col).toLocaleString()} ج</td>
         </tr>
-      `).join('') || '<tr><td colspan="4" class="p-3 text-center text-slate-500">لا توجد حركات مواقع</td></tr>';
+      `).join('') || '<tr><td colspan="3" class="p-3 text-center text-slate-500">لا توجد أصناف</td></tr>';
+
+      document.getElementById('weeklyClientsSummary').innerHTML = Object.entries(clientsMap).map(([name, d]) => `
+        <tr>
+          <td class="p-2 font-bold text-white">${name}</td>
+          <td class="p-2">${d.total.toLocaleString()}</td>
+          <td class="p-2 text-emerald-400">${d.paid.toLocaleString()}</td>
+          <td class="p-2 text-rose-400 font-bold">${d.rem.toLocaleString()}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" class="p-3 text-center text-slate-500">لا توجد تعاملات</td></tr>';
 
       renderWeeklyArchives();
     }
 
-    function archiveWeeklyClosing() {
+    function saveWeeklyArchive() {
       const start = document.getElementById('weekStart').value;
       const end = document.getElementById('weekEnd').value;
-      const weekOps = getOperations().filter(op => op.date >= start && op.date <= end);
+      const weekEntries = getMyEntries().filter(e => e.date >= start && e.date <= end);
 
-      if (weekOps.length === 0) {
-        alert('لا توجد عمليات مسجلة في هذا الأسبوع لاعتماد تقفيلها.');
+      if (weekEntries.length === 0) {
+        alert('لا توجد حركات مسجلة في هذا الأسبوع.');
         return;
       }
 
-      let total = 0, collected = 0;
-      weekOps.forEach(op => {
-        total += (parseFloat(op.workTotal) || 0) + (parseFloat(op.tashweenTotal) || 0);
-        collected += (parseFloat(op.collected) || 0);
-      });
+      const accId = localStorage.getItem(KEY_ACTIVE_ACC);
+      const sales = weekEntries.reduce((s, e) => s + e.total, 0);
+      const collected = weekEntries.reduce((s, e) => s + e.paid, 0);
 
       const archives = JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]');
       archives.unshift({
         id: 'ARC-' + Date.now(),
+        accId,
         closedDate: todayStr,
         period: `${start} إلى ${end}`,
-        total,
+        sales,
         collected,
-        remaining: total - collected
+        remaining: sales - collected
       });
 
       localStorage.setItem(KEY_ARCHIVES, JSON.stringify(archives));
       renderWeeklyArchives();
-      Swal.fire({ icon: 'success', title: 'تم اعتماد وحفظ تقفيل الخميس في الأرشيف!', timer: 1600, showConfirmButton: false });
+      Swal.fire({ icon: 'success', title: 'تم اعتماد وحفظ تقفيل الخميس في الأرشيف!', timer: 1400, showConfirmButton: false });
     }
 
     function renderWeeklyArchives() {
-      const archives = JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]');
+      const accId = localStorage.getItem(KEY_ACTIVE_ACC);
+      const archives = JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]').filter(a => a.accId === accId);
+
       document.getElementById('weeklyArchivesBody').innerHTML = archives.map(a => `
-        <tr class="hover:bg-slate-800/50">
-          <td class="p-2.5 text-slate-300 font-mono">${a.closedDate}</td>
+        <tr>
+          <td class="p-2.5 font-mono text-slate-400">${a.closedDate}</td>
           <td class="p-2.5 font-bold text-white">${a.period}</td>
-          <td class="p-2.5 font-bold text-amber-400">${a.total.toLocaleString()} ج.م</td>
-          <td class="p-2.5 text-emerald-400 font-bold">${a.collected.toLocaleString()} ج.م</td>
-          <td class="p-2.5 text-rose-400 font-bold">${a.remaining.toLocaleString()} ج.م</td>
+          <td class="p-2.5 text-amber-400 font-bold">${a.sales.toLocaleString()} ج</td>
+          <td class="p-2.5 text-emerald-400 font-bold">${a.collected.toLocaleString()} ج</td>
+          <td class="p-2.5 text-rose-400 font-bold">${a.remaining.toLocaleString()} ج</td>
           <td class="p-2.5 text-center">
-            <button onclick="deleteArchive('${a.id}')" class="text-rose-500 hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button>
+            <button onclick="deleteArchive('${a.id}')" class="text-rose-500"><i class="fa-solid fa-trash-can"></i></button>
           </td>
         </tr>
-      `).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-500">لا توجد تقفيلات أسبوعية محفوظة بعد.</td></tr>';
+      `).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-500">لا توجد تقفيلات مؤرشفة بعد.</td></tr>';
     }
 
     function deleteArchive(id) {
-      if (!confirm('حذف سجل التقفيل من الأرشيف؟')) return;
-      const archives = JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]').filter(a => a.id !== id);
-      localStorage.setItem(KEY_ARCHIVES, JSON.stringify(archives));
+      if (!confirm('حذف سجل التقفيل؟')) return;
+      const all = JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]').filter(a => a.id !== id);
+      localStorage.setItem(KEY_ARCHIVES, JSON.stringify(all));
       renderWeeklyArchives();
     }
 
-    // المودال وإضافة العمليات
-    function openAddOperationModal() {
-      const activeDate = document.getElementById('dailyFilterDate').value || todayStr;
-      document.getElementById('opDate').value = activeDate;
-      document.getElementById('opEngineer').value = '';
-      document.getElementById('opWorkTotal').value = '';
-      document.getElementById('opTashweenTotal').value = '';
-      document.getElementById('opWorkersTotal').value = '';
-      document.getElementById('opCollected').value = '';
-      document.getElementById('opQty').value = 1;
-      document.getElementById('operationModal').classList.remove('hidden');
-    }
+    // تصدير إكسيل للمحاسب
+    function exportAccountantExcel() {
+      const accId = localStorage.getItem(KEY_ACTIVE_ACC);
+      const acc = JSON.parse(localStorage.getItem(KEY_ACCOUNTANTS) || '[]').find(a => a.id === accId);
+      const entries = getMyEntries();
 
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
-
-    function saveOperation() {
-      const date = document.getElementById('opDate').value || todayStr;
-      const siteName = document.getElementById('opSiteName').value;
-      const engineer = document.getElementById('opEngineer').value.trim();
-      const itemName = document.getElementById('opItemName').value;
-      const qty = parseFloat(document.getElementById('opQty').value) || 1;
-      const workTotal = parseFloat(document.getElementById('opWorkTotal').value) || 0;
-      const tashweenTotal = parseFloat(document.getElementById('opTashweenTotal').value) || 0;
-      const workersTotal = parseFloat(document.getElementById('opWorkersTotal').value) || 0;
-      const collected = parseFloat(document.getElementById('opCollected').value) || 0;
-
-      if (workTotal <= 0 && tashweenTotal <= 0 && collected <= 0) {
-        alert('يرجى إدخال قيمة الشغل أو التشوين أو المبلغ المحصل!');
-        return;
-      }
-
-      const operations = getOperations();
-      operations.unshift({
-        id: 'OP-' + Date.now(),
-        date,
-        siteName,
-        engineer,
-        itemName,
-        qty,
-        workTotal,
-        tashweenTotal,
-        workersTotal,
-        collected
-      });
-
-      saveOperations(operations);
-      closeModal('operationModal');
-      refreshAllData();
-      Swal.fire({ icon: 'success', title: `تم تسجيل المدخل لموقع (${siteName})`, timer: 1300, showConfirmButton: false });
-    }
-
-    function collectSitePayment(siteName) {
-      const amt = prompt(`أدخل مبلغ الدفعة المحصلة كاش اليوم من موقع (${siteName}):`);
-      if (!amt || isNaN(amt) || parseFloat(amt) <= 0) return;
-
-      const operations = getOperations();
-      operations.unshift({
-        id: 'OP-' + Date.now(),
-        date: document.getElementById('dailyFilterDate').value || todayStr,
-        siteName,
-        engineer: '',
-        itemName: 'سداد دفعة من موقع',
-        qty: 1,
-        workTotal: 0,
-        tashweenTotal: 0,
-        workersTotal: 0,
-        collected: parseFloat(amt)
-      });
-
-      saveOperations(operations);
-      refreshAllData();
-      Swal.fire({ icon: 'success', title: `تم تسجيل تحصيل ${parseFloat(amt).toLocaleString()} ج.م من (${siteName})`, timer: 1400, showConfirmButton: false });
-    }
-
-    function deleteOperationById(id) {
-      if (confirm('هل أنت متأكد من حذف هذا السجل؟')) {
-        const operations = getOperations().filter(op => op.id !== id);
-        saveOperations(operations);
-        refreshAllData();
-      }
-    }
-
-    function copyOpWhatsApp(id) {
-      const op = getOperations().find(o => o.id === id);
-      if (!op) return;
-      const total = (parseFloat(op.workTotal) || 0) + (parseFloat(op.tashweenTotal) || 0);
-      const rem = total - (parseFloat(op.collected) || 0);
-      let msg = `*شركة الرائد لتوريدات مواد البناء*\n`;
-      msg += `📅 التاريخ: ${op.date}\n`;
-      msg += `🏗️ الموقع: ${op.siteName}\n`;
-      if (op.engineer) msg += `👷 المهندس: ${op.engineer}\n`;
-      msg += `📦 الصنف: ${op.itemName} (الكمية: ${op.qty})\n`;
-      msg += `💰 الإجمالي: ${total.toLocaleString()} ج.م\n`;
-      msg += `✅ المحصل: ${(parseFloat(op.collected) || 0).toLocaleString()} ج.م\n`;
-      msg += `⚠️ المتبقي: ${rem.toLocaleString()} ج.م`;
-
-      navigator.clipboard.writeText(msg);
-      Swal.fire({ icon: 'success', title: 'تم نسخ البيان لإرساله على واتساب', timer: 1200, showConfirmButton: false });
-    }
-
-    function downloadBackupJSON() {
-      const data = {
-        operations: getOperations(),
-        archives: JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]')
-      };
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `نسخة_احتياطية_الرائد_${todayStr}.json`;
-      a.click();
-    }
-
-    function exportRaedExcel() {
-      const operations = getOperations();
-      const opsData = operations.map(o => ({
-        "التاريخ": o.date,
-        "الموقع / المشروع": o.siteName,
-        "المهندس": o.engineer || '-',
-        "الصنف": o.itemName,
-        "الكمية": o.qty,
-        "إجمالي الشغل": o.workTotal,
-        "إجمالي التشوين": o.tashweenTotal,
-        "إجمالي العمالة": o.workersTotal,
-        "إجمالي التحصيل": o.collected,
-        "المتبقي": ((parseFloat(o.workTotal) || 0) + (parseFloat(o.tashweenTotal) || 0)) - (parseFloat(o.collected) || 0)
+      const rows = entries.map(e => ({
+        "التاريخ": e.date,
+        "العميل": e.clientName,
+        "الأصناف (الصنف | الكمية | السعر)": e.items.map(i => `${i.name} | ${i.qty} | ${i.price}`).join('  //  '),
+        "الإجمالي": e.total,
+        "المحصّل": e.paid,
+        "المتبقي": e.remaining
       }));
 
       const wb = XLSX.utils.book_new();
-      const wsOps = XLSX.utils.json_to_sheet(opsData);
-      XLSX.utils.book_append_sheet(wb, wsOps, "مدخلات المواقع");
-      XLSX.writeFile(wb, `شركة_الرائد_مواقع_${todayStr}.xlsx`);
+      const ws = XLSX.utils.json_to_sheet(rows);
+      XLSX.utils.book_append_sheet(wb, ws, "مبيعات المحاسب");
+      XLSX.writeFile(wb, `تقفيل_${acc ? acc.name : 'المحاسب'}_${todayStr}.xlsx`);
     }
   </script>
 </body>
