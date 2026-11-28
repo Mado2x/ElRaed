@@ -134,30 +134,30 @@
       </div>
 
       <div class="grid grid-cols-3 gap-3">
-        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-center">
           <span class="text-xs text-slate-400 block mb-1">إجمالي مبيعات اليوم</span>
-          <b class="text-lg md:text-xl font-black text-amber-400" id="dayTotalSales">0 ج.م</b>
+          <b class="text-base md:text-xl font-black text-amber-400" id="dayTotalSales">0 ج.م</b>
         </div>
-        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-center">
           <span class="text-xs text-slate-400 block mb-1">الكاش المحصّل اليوم</span>
-          <b class="text-lg md:text-xl font-black text-emerald-400" id="dayTotalCollected">0 ج.م</b>
+          <b class="text-base md:text-xl font-black text-emerald-400" id="dayTotalCollected">0 ج.م</b>
         </div>
-        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-center">
           <span class="text-xs text-slate-400 block mb-1">المتبقي (آجل اليوم)</span>
-          <b class="text-lg md:text-xl font-black text-rose-400" id="dayTotalRemaining">0 ج.م</b>
+          <b class="text-base md:text-xl font-black text-rose-400" id="dayTotalRemaining">0 ج.م</b>
         </div>
       </div>
 
-      <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 overflow-x-auto custom-scrollbar">
-        <table class="w-full text-right text-xs border-collapse">
+      <div class="p-3 md:p-4 rounded-2xl bg-slate-900 border border-slate-800 overflow-x-auto custom-scrollbar">
+        <table class="w-full text-right text-xs border-collapse min-w-[680px]">
           <thead class="text-slate-300 bg-slate-950 border-b border-slate-800">
             <tr>
-              <th class="p-2.5 border-l border-slate-800">العميل</th>
-              <th class="p-2.5 border-l border-slate-800">تفاصيل الأصناف والعمال</th>
-              <th class="p-2.5 border-l border-slate-800">الإجمالي</th>
-              <th class="p-2.5 border-l border-slate-800 text-emerald-400">المحصّل</th>
-              <th class="p-2.5 border-l border-slate-800 text-rose-400">المتبقي</th>
-              <th class="p-2.5 text-center">إجراءات</th>
+              <th class="p-2.5 border-l border-slate-800 whitespace-nowrap">العميل</th>
+              <th class="p-2.5 border-l border-slate-800">تفاصيل الأصناف والعمال (أفقي)</th>
+              <th class="p-2.5 border-l border-slate-800 whitespace-nowrap">الإجمالي</th>
+              <th class="p-2.5 border-l border-slate-800 text-emerald-400 whitespace-nowrap">المحصّل</th>
+              <th class="p-2.5 border-l border-slate-800 text-rose-400 whitespace-nowrap">المتبقي</th>
+              <th class="p-2.5 text-center whitespace-nowrap">واتساب / حذف</th>
             </tr>
           </thead>
           <tbody id="dailyClosingTableBody" class="divide-y divide-slate-800"></tbody>
@@ -181,18 +181,18 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-3">
+        <div class="grid grid-cols-3 gap-3 text-center">
           <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
             <span class="text-[11px] text-slate-400 block">إجمالي مبيعات الأسبوع</span>
-            <b class="text-lg font-black text-amber-400" id="weekSalesTotal">0 ج.م</b>
+            <b class="text-base md:text-lg font-black text-amber-400" id="weekSalesTotal">0 ج.م</b>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
             <span class="text-[11px] text-slate-400 block">إجمالي المحصّل (كاش)</span>
-            <b class="text-lg font-black text-emerald-400" id="weekCollectedTotal">0 ج.م</b>
+            <b class="text-base md:text-lg font-black text-emerald-400" id="weekCollectedTotal">0 ج.م</b>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
             <span class="text-[11px] text-slate-400 block">المتبقي على العملاء</span>
-            <b class="text-lg font-black text-rose-400" id="weekRemainingTotal">0 ج.م</b>
+            <b class="text-base md:text-lg font-black text-rose-400" id="weekRemainingTotal">0 ج.م</b>
           </div>
         </div>
 
@@ -258,7 +258,7 @@
   </main>
 
   <!-- ========================================================= -->
-  <!-- صفحة العميل للإدخال اليومي (جدول رأسي من 1 إلى 14 + 15 العمال + 16 من العمال) -->
+  <!-- صفحة العميل للإدخال اليومي (من 1 إلى 14 + 15 العمال مبلغ فقط + 16 من العمال مبلغ فقط) -->
   <!-- ========================================================= -->
   <div id="clientSheetModal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 md:p-4">
     <div class="bg-slate-900 border border-slate-700 w-full max-w-3xl rounded-3xl p-4 md:p-6 space-y-4 max-h-[95vh] overflow-y-auto custom-scrollbar">
@@ -305,29 +305,21 @@
             </thead>
             <tbody id="verticalEntryRows" class="divide-y divide-slate-800"></tbody>
             <tfoot class="bg-slate-900/90 font-bold border-t-2 border-slate-700">
-              <!-- بند 15: العمال -->
+              <!-- بند 15: العمال (المبلغ فقط) -->
               <tr class="bg-purple-950/20">
                 <td class="p-2 border-l border-slate-800 text-purple-400">15</td>
-                <td class="p-2 border-l border-slate-800 text-right pr-3 text-purple-300 font-bold">العمال</td>
-                <td class="p-1.5 border-l border-slate-800">
-                  <input type="number" step="any" id="workersQty" placeholder="العدد" oninput="recalcVerticalTotals()" class="w-full bg-slate-950 border border-slate-700 rounded p-1.5 text-center text-white outline-none focus:border-purple-500">
+                <td colspan="3" class="p-2 border-l border-slate-800 text-right pr-3 text-purple-300 font-bold">العمال</td>
+                <td class="p-1.5">
+                  <input type="number" step="any" id="workersAmount" placeholder="المبلغ" oninput="recalcVerticalTotals()" class="w-full bg-slate-950 border border-purple-500/40 rounded p-1.5 text-center text-purple-300 font-black outline-none focus:border-purple-500">
                 </td>
-                <td class="p-1.5 border-l border-slate-800">
-                  <input type="number" step="any" id="workersPrice" placeholder="اليومية/المبلغ" oninput="recalcVerticalTotals()" class="w-full bg-slate-950 border border-slate-700 rounded p-1.5 text-center text-white outline-none focus:border-purple-500">
-                </td>
-                <td class="p-2 text-purple-400 font-black" id="workersTotalDisplay">0</td>
               </tr>
-              <!-- بند 16: من العمال -->
+              <!-- بند 16: من العمال (المبلغ فقط) -->
               <tr class="bg-blue-950/20">
                 <td class="p-2 border-l border-slate-800 text-blue-400">16</td>
-                <td class="p-2 border-l border-slate-800 text-right pr-3 text-blue-300 font-bold">من العمال</td>
-                <td class="p-1.5 border-l border-slate-800">
-                  <input type="number" step="any" id="fromWorkersQty" placeholder="العدد" oninput="recalcVerticalTotals()" class="w-full bg-slate-950 border border-slate-700 rounded p-1.5 text-center text-white outline-none focus:border-blue-500">
+                <td colspan="3" class="p-2 border-l border-slate-800 text-right pr-3 text-blue-300 font-bold">من العمال</td>
+                <td class="p-1.5">
+                  <input type="number" step="any" id="fromWorkersAmount" placeholder="المبلغ" oninput="recalcVerticalTotals()" class="w-full bg-slate-950 border border-blue-500/40 rounded p-1.5 text-center text-blue-300 font-black outline-none focus:border-blue-500">
                 </td>
-                <td class="p-1.5 border-l border-slate-800">
-                  <input type="number" step="any" id="fromWorkersPrice" placeholder="القيمة" oninput="recalcVerticalTotals()" class="w-full bg-slate-950 border border-slate-700 rounded p-1.5 text-center text-white outline-none focus:border-blue-500">
-                </td>
-                <td class="p-2 text-blue-400 font-black" id="fromWorkersTotalDisplay">0</td>
               </tr>
               <!-- صف الإجمالي النهائي -->
               <tr class="bg-slate-950 text-sm">
@@ -357,16 +349,16 @@
       <!-- سجل حركات هذا العميل السابقة -->
       <div class="space-y-2">
         <h4 class="text-xs font-bold text-slate-300">سجل كشوفات العميل السابقة:</h4>
-        <div class="overflow-x-auto max-h-56 custom-scrollbar border border-slate-800 rounded-xl">
-          <table class="w-full text-right text-xs">
+        <div class="overflow-x-auto max-h-60 custom-scrollbar border border-slate-800 rounded-xl">
+          <table class="w-full text-right text-xs min-w-[600px]">
             <thead class="bg-slate-950 text-slate-400 sticky top-0">
               <tr>
-                <th class="p-2">التاريخ</th>
-                <th class="p-2">الأصناف والعمال</th>
-                <th class="p-2">الإجمالي</th>
-                <th class="p-2 text-emerald-400">المحصّل</th>
-                <th class="p-2 text-rose-400">المتبقي</th>
-                <th class="p-2 text-center">واتساب / حذف</th>
+                <th class="p-2 whitespace-nowrap">التاريخ</th>
+                <th class="p-2">الأصناف والعمال (أفقي)</th>
+                <th class="p-2 whitespace-nowrap">الإجمالي</th>
+                <th class="p-2 text-emerald-400 whitespace-nowrap">المحصّل</th>
+                <th class="p-2 text-rose-400 whitespace-nowrap">المتبقي</th>
+                <th class="p-2 text-center whitespace-nowrap">واتساب / حذف</th>
               </tr>
             </thead>
             <tbody id="clientHistoryTableBody" class="divide-y divide-slate-800 bg-slate-900/50"></tbody>
@@ -399,7 +391,7 @@
 
     const todayStr = new Date().toISOString().split('T')[0];
     let currentClientId = null;
-    let itemRowsCount = 14; // يبدأ بـ 14 بند تحت بعض كما طلبت
+    let itemRowsCount = 14;
 
     window.addEventListener('DOMContentLoaded', () => {
       initSystem();
@@ -522,6 +514,28 @@
       return all.filter(e => e.accId === accId);
     }
 
+    // تنسيق عرض البنود أفقياً في سطر واحد لكل بند بدون تكسير
+    function formatItemsHorizontalHTML(items) {
+      if (!items || items.length === 0) {
+        return '<span class="text-emerald-400 font-bold whitespace-nowrap">سداد دفعة نقدية</span>';
+      }
+      return `<div class="flex flex-wrap gap-1.5 items-center">` + items.map(i => {
+        if (i.isFixedAmount || i.name === 'العمال' || i.name === 'من العمال') {
+          const badgeColor = i.name === 'العمال' ? 'border-purple-500/40 text-purple-300' : 'border-blue-500/40 text-blue-300';
+          return `<span class="inline-flex items-center gap-1 bg-slate-950 border ${badgeColor} px-2.5 py-1 rounded-lg whitespace-nowrap font-bold">
+            <span>${i.name}:</span>
+            <span class="text-white">${Number(i.total).toLocaleString()}</span>
+          </span>`;
+        }
+        return `<span class="inline-flex items-center gap-1 bg-slate-950 border border-slate-800 px-2.5 py-1 rounded-lg whitespace-nowrap">
+          <strong class="text-amber-400">${i.name}:</strong>
+          <span class="text-slate-200">${i.qty} × ${Number(i.price).toLocaleString()}</span>
+          <span class="text-slate-500">=</span>
+          <strong class="text-emerald-400">${Number(i.total).toLocaleString()}</strong>
+        </span>`;
+      }).join('') + `</div>`;
+    }
+
     // 1. عرض بطاقات عملاء المحاسب
     function renderClientsGrid() {
       const clients = getMyClients();
@@ -584,7 +598,7 @@
       }
     }
 
-    // 2. فتح صفحة العميل وبناء الجدول الرأسي (من 1 إلى 14 + 15 العمال + 16 من العمال)
+    // 2. فتح صفحة العميل وبناء الجدول
     function openClientSheet(clientId) {
       currentClientId = clientId;
       const client = getMyClients().find(c => c.id === clientId);
@@ -593,10 +607,8 @@
       document.getElementById('modalClientName').innerText = client.name;
       document.getElementById('entryDate').value = document.getElementById('dailyFilterDate').value || todayStr;
       document.getElementById('entryPaidAmount').value = '';
-      document.getElementById('workersQty').value = '';
-      document.getElementById('workersPrice').value = '';
-      document.getElementById('fromWorkersQty').value = '';
-      document.getElementById('fromWorkersPrice').value = '';
+      document.getElementById('workersAmount').value = '';
+      document.getElementById('fromWorkersAmount').value = '';
 
       itemRowsCount = 14;
       buildVerticalInputs();
@@ -660,18 +672,6 @@
       return items;
     }
 
-    function calcSpecialRow(qtyId, priceId) {
-      const qVal = document.getElementById(qtyId).value;
-      const pVal = document.getElementById(priceId).value;
-      const q = parseFloat(qVal);
-      const p = parseFloat(pVal);
-      // إذا كتب السعر فقط بدون عدد نعتبر العدد 1 تلقائياً
-      if (!isNaN(p) && p > 0) {
-        return (!isNaN(q) && q > 0) ? (q * p) : p;
-      }
-      return 0;
-    }
-
     function recalcVerticalTotals() {
       let grandTotal = 0;
 
@@ -688,15 +688,13 @@
         grandTotal += rowTotal;
       }
 
-      // 15 العمال
-      const workersTotal = calcSpecialRow('workersQty', 'workersPrice');
-      document.getElementById('workersTotalDisplay').innerText = workersTotal > 0 ? workersTotal.toLocaleString() : '0';
-      grandTotal += workersTotal;
+      // 15 العمال (مبلغ فقط)
+      const workersAmt = parseFloat(document.getElementById('workersAmount').value) || 0;
+      grandTotal += workersAmt;
 
-      // 16 من العمال
-      const fromWorkersTotal = calcSpecialRow('fromWorkersQty', 'fromWorkersPrice');
-      document.getElementById('fromWorkersTotalDisplay').innerText = fromWorkersTotal > 0 ? fromWorkersTotal.toLocaleString() : '0';
-      grandTotal += fromWorkersTotal;
+      // 16 من العمال (مبلغ فقط)
+      const fromWorkersAmt = parseFloat(document.getElementById('fromWorkersAmount').value) || 0;
+      grandTotal += fromWorkersAmt;
 
       const paid = parseFloat(document.getElementById('entryPaidAmount').value) || 0;
       const rem = grandTotal - paid;
@@ -715,27 +713,23 @@
         const p = parseFloat(it.price) || 0;
         if (it.name && (q > 0 || p > 0)) {
           const lineTotal = q * p;
-          validItems.push({ name: it.name, qty: q, price: p, total: lineTotal });
+          validItems.push({ name: it.name, qty: q, price: p, total: lineTotal, isFixedAmount: false });
           grandTotal += lineTotal;
         }
       });
 
-      // إضافة بند 15 العمال إذا كان له قيمة
-      const workersTotal = calcSpecialRow('workersQty', 'workersPrice');
-      if (workersTotal > 0) {
-        const wq = parseFloat(document.getElementById('workersQty').value) || 1;
-        const wp = parseFloat(document.getElementById('workersPrice').value) || workersTotal;
-        validItems.push({ name: 'العمال', qty: wq, price: wp, total: workersTotal });
-        grandTotal += workersTotal;
+      // بند 15 العمال (مبلغ فقط)
+      const workersAmt = parseFloat(document.getElementById('workersAmount').value) || 0;
+      if (workersAmt > 0) {
+        validItems.push({ name: 'العمال', qty: 1, price: workersAmt, total: workersAmt, isFixedAmount: true });
+        grandTotal += workersAmt;
       }
 
-      // إضافة بند 16 من العمال إذا كان له قيمة
-      const fromWorkersTotal = calcSpecialRow('fromWorkersQty', 'fromWorkersPrice');
-      if (fromWorkersTotal > 0) {
-        const fwq = parseFloat(document.getElementById('fromWorkersQty').value) || 1;
-        const fwp = parseFloat(document.getElementById('fromWorkersPrice').value) || fromWorkersTotal;
-        validItems.push({ name: 'من العمال', qty: fwq, price: fwp, total: fromWorkersTotal });
-        grandTotal += fromWorkersTotal;
+      // بند 16 من العمال (مبلغ فقط)
+      const fromWorkersAmt = parseFloat(document.getElementById('fromWorkersAmount').value) || 0;
+      if (fromWorkersAmt > 0) {
+        validItems.push({ name: 'من العمال', qty: 1, price: fromWorkersAmt, total: fromWorkersAmt, isFixedAmount: true });
+        grandTotal += fromWorkersAmt;
       }
 
       const paid = parseFloat(document.getElementById('entryPaidAmount').value) || 0;
@@ -767,10 +761,8 @@
       // تفريغ الخانات بعد الحفظ
       itemRowsCount = 14;
       buildVerticalInputs();
-      document.getElementById('workersQty').value = '';
-      document.getElementById('workersPrice').value = '';
-      document.getElementById('fromWorkersQty').value = '';
-      document.getElementById('fromWorkersPrice').value = '';
+      document.getElementById('workersAmount').value = '';
+      document.getElementById('fromWorkersAmount').value = '';
       document.getElementById('entryPaidAmount').value = '';
       recalcVerticalTotals();
       renderClientHistory();
@@ -791,25 +783,25 @@
         return;
       }
 
-      tbody.innerHTML = entries.map(e => {
-        const itemsText = e.items.length > 0
-          ? e.items.map(i => `<span class="inline-block bg-slate-950 border border-slate-800 px-2 py-0.5 rounded ml-1 mb-0.5">${i.name}: ${i.qty} × ${i.price} = <b>${i.total.toLocaleString()}</b></span>`).join('')
-          : '<span class="text-emerald-400">سداد دفعة نقدية</span>';
-
-        return `
-          <tr>
-            <td class="p-2 font-mono text-[11px] text-slate-400">${e.date}</td>
-            <td class="p-2">${itemsText}</td>
-            <td class="p-2 font-bold text-amber-400">${e.total.toLocaleString()}</td>
-            <td class="p-2 font-bold text-emerald-400">${e.paid.toLocaleString()}</td>
-            <td class="p-2 font-bold text-rose-400">${e.remaining.toLocaleString()}</td>
-            <td class="p-2 text-center space-x-1 space-x-reverse">
-              <button onclick="copyEntryWhatsApp('${e.id}')" class="text-emerald-400 hover:text-emerald-300"><i class="fa-brands fa-whatsapp"></i></button>
-              <button onclick="deleteEntry('${e.id}')" class="text-rose-500 hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button>
-            </td>
-          </tr>
-        `;
-      }).join('');
+      tbody.innerHTML = entries.map(e => `
+        <tr>
+          <td class="p-2 font-mono text-[11px] text-slate-400 whitespace-nowrap">${e.date}</td>
+          <td class="p-2">${formatItemsHorizontalHTML(e.items)}</td>
+          <td class="p-2 font-bold text-amber-400 whitespace-nowrap">${e.total.toLocaleString()} ج</td>
+          <td class="p-2 font-bold text-emerald-400 whitespace-nowrap">${e.paid.toLocaleString()} ج</td>
+          <td class="p-2 font-bold text-rose-400 whitespace-nowrap">${e.remaining.toLocaleString()} ج</td>
+          <td class="p-2 text-center whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5">
+              <button onclick="sendWhatsAppDirect('${e.id}')" title="إرسال واتساب مباشر" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold flex items-center gap-1">
+                <i class="fa-brands fa-whatsapp"></i> إرسال
+              </button>
+              <button onclick="deleteEntry('${e.id}')" title="حذف" class="p-1.5 text-rose-500 hover:text-rose-400">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
     }
 
     function deleteEntry(id) {
@@ -820,21 +812,36 @@
       refreshAllViews();
     }
 
-    function copyEntryWhatsApp(id) {
+    // بناء نص الفاتورة وإرساله مباشرة للواتساب
+    function buildWhatsAppMessage(e) {
+      let msg = `*شركة الرائد لتوريدات مواد البناء*\n`;
+      msg += `📅 التاريخ: ${e.date}\n`;
+      msg += `👷 العميل: ${e.clientName}\n`;
+      msg += `──────────────\n`;
+      if (e.items && e.items.length > 0) {
+        e.items.forEach((i, idx) => {
+          if (i.isFixedAmount || i.name === 'العمال' || i.name === 'من العمال') {
+            msg += `${idx + 1}. ${i.name}: ${Number(i.total).toLocaleString()} ج.م\n`;
+          } else {
+            msg += `${idx + 1}. ${i.name}: ${i.qty} × ${Number(i.price).toLocaleString()} = ${Number(i.total).toLocaleString()} ج.م\n`;
+          }
+        });
+      } else {
+        msg += `• سداد دفعة نقدية\n`;
+      }
+      msg += `──────────────\n`;
+      msg += `💰 *الإجمالي الكلي:* ${e.total.toLocaleString()} ج.م\n`;
+      msg += `✅ *المحصّل اليوم:* ${e.paid.toLocaleString()} ج.م\n`;
+      msg += `⚠️ *المتبقي:* ${e.remaining.toLocaleString()} ج.م`;
+      return msg;
+    }
+
+    function sendWhatsAppDirect(id) {
       const e = getMyEntries().find(x => x.id === id);
       if (!e) return;
-      let msg = `*شركة الرائد - كشف حساب (${e.date})*\n`;
-      msg += `العميل: ${e.clientName}\n------------------\n`;
-      e.items.forEach((i, idx) => {
-        msg += `${idx + 1}. ${i.name}: ${i.qty} × ${i.price} = ${i.total.toLocaleString()} ج.م\n`;
-      });
-      msg += `------------------\n`;
-      msg += `الإجمالي الكلي: ${e.total.toLocaleString()} ج.م\n`;
-      msg += `المحصّل: ${e.paid.toLocaleString()} ج.م\n`;
-      msg += `المتبقي: ${e.remaining.toLocaleString()} ج.م`;
-
-      navigator.clipboard.writeText(msg);
-      Swal.fire({ icon: 'success', title: 'تم نسخ الكشف لإرساله واتساب', timer: 1100, showConfirmButton: false });
+      const msg = buildWhatsAppMessage(e);
+      const encoded = encodeURIComponent(msg);
+      window.open(`https://wa.me/?text=${encoded}`, '_blank');
     }
 
     // 3. جدول تقفيل اليوم
@@ -859,25 +866,25 @@
         return;
       }
 
-      tbody.innerHTML = dayEntries.map(e => {
-        const itemsStr = e.items.length > 0
-          ? e.items.map(i => `<span class="inline-block bg-slate-950 border border-slate-800 px-2 py-0.5 rounded ml-1 mb-0.5">${i.name}: ${i.qty} × ${i.price} = ${i.total.toLocaleString()}</span>`).join('')
-          : '<span class="text-emerald-400">سداد دفعة</span>';
-
-        return `
-          <tr class="hover:bg-slate-800/40">
-            <td class="p-2.5 border-l border-slate-800 font-bold text-white">${e.clientName}</td>
-            <td class="p-2.5 border-l border-slate-800">${itemsStr}</td>
-            <td class="p-2.5 border-l border-slate-800 font-bold text-amber-400">${e.total.toLocaleString()} ج</td>
-            <td class="p-2.5 border-l border-slate-800 font-bold text-emerald-400">${e.paid.toLocaleString()} ج</td>
-            <td class="p-2.5 border-l border-slate-800 font-bold text-rose-400">${e.remaining.toLocaleString()} ج</td>
-            <td class="p-2.5 text-center space-x-1 space-x-reverse">
-              <button onclick="copyEntryWhatsApp('${e.id}')" class="text-emerald-400 hover:text-emerald-300"><i class="fa-brands fa-whatsapp"></i></button>
-              <button onclick="deleteEntry('${e.id}')" class="text-rose-500 hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button>
-            </td>
-          </tr>
-        `;
-      }).join('');
+      tbody.innerHTML = dayEntries.map(e => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="p-2.5 border-l border-slate-800 font-bold text-white whitespace-nowrap">${e.clientName}</td>
+          <td class="p-2.5 border-l border-slate-800">${formatItemsHorizontalHTML(e.items)}</td>
+          <td class="p-2.5 border-l border-slate-800 font-bold text-amber-400 whitespace-nowrap">${e.total.toLocaleString()} ج.م</td>
+          <td class="p-2.5 border-l border-slate-800 font-bold text-emerald-400 whitespace-nowrap">${e.paid.toLocaleString()} ج.م</td>
+          <td class="p-2.5 border-l border-slate-800 font-bold text-rose-400 whitespace-nowrap">${e.remaining.toLocaleString()} ج.م</td>
+          <td class="p-2.5 text-center whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5">
+              <button onclick="sendWhatsAppDirect('${e.id}')" title="تصدير للواتساب مباشر" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold inline-flex items-center gap-1 transition">
+                <i class="fa-brands fa-whatsapp"></i> واتساب
+              </button>
+              <button onclick="deleteEntry('${e.id}')" title="حذف" class="p-1.5 text-rose-500 hover:text-rose-400">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
     }
 
     // 4. تقفيل الخميس الأسبوعي
@@ -909,7 +916,7 @@
         wRem += e.remaining;
 
         e.items.forEach(it => {
-          if (!itemsMap[it.name]) itemsMap[it.name] = { qty: 0, total: 0 };
+          if (!itemsMap[it.name]) itemsMap[it.name] = { qty: 0, total: 0, isFixed: it.isFixedAmount || it.name === 'العمال' || it.name === 'من العمال' };
           itemsMap[it.name].qty += it.qty;
           itemsMap[it.name].total += it.total;
         });
@@ -927,7 +934,7 @@
       document.getElementById('weeklyItemsSummary').innerHTML = Object.entries(itemsMap).map(([name, d]) => `
         <tr>
           <td class="p-2 font-bold text-white">${name}</td>
-          <td class="p-2 text-center text-amber-400 font-bold">${d.qty}</td>
+          <td class="p-2 text-center text-amber-400 font-bold">${d.isFixed ? '-' : d.qty}</td>
           <td class="p-2">${d.total.toLocaleString()} ج</td>
         </tr>
       `).join('') || '<tr><td colspan="3" class="p-3 text-center text-slate-500">لا توجد بنود</td></tr>';
@@ -1007,7 +1014,7 @@
       const rows = entries.map(e => ({
         "التاريخ": e.date,
         "العميل": e.clientName,
-        "الأصناف والعمال": e.items.map(i => `${i.name} (${i.qty} × ${i.price} = ${i.total})`).join('  |  '),
+        "الأصناف والعمال": e.items.map(i => (i.isFixedAmount || i.name === 'العمال' || i.name === 'من العمال') ? `${i.name}: ${i.total}` : `${i.name}: ${i.qty} × ${i.price} = ${i.total}`).join('  |  '),
         "الإجمالي": e.total,
         "المحصّل": e.paid,
         "المتبقي": e.remaining
