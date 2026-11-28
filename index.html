@@ -96,6 +96,15 @@
       <button onclick="exportAccountantExcel()" class="w-full py-2 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/30 rounded-xl text-[11px] font-bold transition flex items-center justify-center gap-1.5">
         <i class="fa-solid fa-file-excel"></i> تصدير شيت المحاسب (Excel)
       </button>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button onclick="downloadFullBackup()" class="py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-[10px] font-bold transition flex items-center justify-center gap-1">
+          <i class="fa-solid fa-download"></i> حفظ نسخة
+        </button>
+        <label class="py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-[10px] font-bold transition flex items-center justify-center gap-1 cursor-pointer">
+          <i class="fa-solid fa-upload"></i> استرجاع
+          <input type="file" accept=".json" class="hidden" onchange="restoreFullBackup(event)">
+        </label>
+      </div>
       <button onclick="addNewAccountantPrompt()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-[11px] font-bold transition flex items-center justify-center gap-1.5">
         <i class="fa-solid fa-user-plus"></i> إضافة محاسب جديد
       </button>
@@ -178,7 +187,7 @@
         </div>
       </div>
 
-      <!-- ملخص أرصدة العملاء النشطين (الذين عليهم مديونيات أو لهم تعاملات) -->
+      <!-- ملخص أرصدة العملاء النشطين -->
       <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
         <div class="flex justify-between items-center">
           <h3 class="text-sm font-bold text-white">ملخص حسابات العملاء (المسحوبات والمتبقي)</h3>
@@ -485,7 +494,6 @@
     const KEY_ARCHIVES = 'raed_acc_archives_v1';
     const KEY_ITEMS_CATALOG = 'raed_items_catalog_v1';
 
-    // مفاتيح حفظ الحالة عند عمل Refresh
     const KEY_LAST_VIEW = 'raed_last_view_v1';
     const KEY_LAST_OPEN_CLIENT = 'raed_last_open_client_v1';
 
@@ -524,6 +532,21 @@
     });
 
     function initSystem() {
+      // دمج واسترجاع أي بيانات قديمة من النسخة v1 تلقائياً لمنع فقدانها
+      const oldEntriesV1 = JSON.parse(localStorage.getItem('raed_acc_entries_v1') || '[]');
+      const currentEntriesV2 = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]');
+      if (oldEntriesV1.length > 0) {
+        const existingIds = new Set(currentEntriesV2.map(e => e.id));
+        const merged = [...currentEntriesV2];
+        oldEntriesV1.forEach(oldItem => {
+          if (!existingIds.has(oldItem.id)) {
+            merged.push(oldItem);
+          }
+        });
+        localStorage.setItem(KEY_ENTRIES, JSON.stringify(merged));
+        localStorage.removeItem('raed_acc_entries_v1');
+      }
+
       let accs = JSON.parse(localStorage.getItem(KEY_ACCOUNTANTS) || '[]');
       if (accs.length === 0) {
         accs = [
@@ -601,11 +624,9 @@
         document.getElementById('dailyAccountantName').innerText = activeAcc.name;
         ensureDefaultClientsForAccountant(activeAcc.id);
 
-        // استعادة آخر صفحة كان واقف عليها المحاسب قبل الـ Refresh
         const savedView = localStorage.getItem(KEY_LAST_VIEW) || 'dashboard';
         switchView(savedView, false);
 
-        // إذا كان فاتح كشف عميل معين قبل الـ Refresh، يفتحه تلقائياً
         const savedClient = localStorage.getItem(KEY_LAST_OPEN_CLIENT);
         if (savedClient && getMyClients().some(c => c.id === savedClient)) {
           openClientSheet(savedClient);
@@ -727,7 +748,6 @@
       document.getElementById('dashTodayCash').innerText = `${todayCash.toLocaleString()} ج.م`;
       document.getElementById('dashClientsCount').innerText = clients.length;
 
-      // عرض العملاء الذين لديهم تعاملات أو رصيد في جدول الرئيسية
       const activeClientsRows = [];
       clients.forEach(c => {
         const cEntries = entries.filter(e => e.clientId === c.id);
@@ -763,7 +783,7 @@
       `).join('');
     }
 
-    // 2. عرض بطاقات عملاء المحاسب مع زر (تحصيل) مباشر من الخارج
+    // 2. عرض بطاقات عملاء المحاسب
     function renderClientsGrid() {
       const clients = getMyClients();
       const entries = getMyEntries();
@@ -808,7 +828,6 @@
       }).join('');
     }
 
-    // زر تحصيل دفعة نقدية مباشرة من العميل (من الخارج)
     function quickCollectPayment(clientId) {
       const client = getMyClients().find(c => c.id === clientId);
       if (!client) return;
@@ -903,7 +922,7 @@
       }
     }
 
-    // 3. فتح صفحة العميل وحفظ حالتها عند الـ Refresh
+    // 3. فتح صفحة العميل
     function openClientSheet(clientId) {
       currentClientId = clientId;
       localStorage.setItem(KEY_LAST_OPEN_CLIENT, clientId);
@@ -1367,6 +1386,45 @@
       const all = JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]').filter(a => a.id !== id);
       localStorage.setItem(KEY_ARCHIVES, JSON.stringify(all));
       renderWeeklyArchives();
+    }
+
+    // 6. النسخ الاحتياطي الكامل (JSON) وتصدير الإكسيل
+    function downloadFullBackup() {
+      const backupData = {
+        accountants: JSON.parse(localStorage.getItem(KEY_ACCOUNTANTS) || '[]'),
+        clients: JSON.parse(localStorage.getItem(KEY_CLIENTS) || '[]'),
+        entries: JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]'),
+        archives: JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]'),
+        catalog: JSON.parse(localStorage.getItem(KEY_ITEMS_CATALOG) || '[]')
+      };
+      const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `نسخة_احتياطية_شركة_الرائد_${todayStr}.json`;
+      a.click();
+    }
+
+    function restoreFullBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.entries) localStorage.setItem(KEY_ENTRIES, JSON.stringify(data.entries));
+          if (data.clients) localStorage.setItem(KEY_CLIENTS, JSON.stringify(data.clients));
+          if (data.accountants) localStorage.setItem(KEY_ACCOUNTANTS, JSON.stringify(data.accountants));
+          if (data.archives) localStorage.setItem(KEY_ARCHIVES, JSON.stringify(data.archives));
+          if (data.catalog) localStorage.setItem(KEY_ITEMS_CATALOG, JSON.stringify(data.catalog));
+          renderAccountantsDropdown();
+          refreshAllViews();
+          Swal.fire({ icon: 'success', title: 'تم استرجاع النسخة الاحتياطية بنجاح!', timer: 1500, showConfirmButton: false });
+        } catch (err) {
+          alert('ملف النسخة الاحتياطية غير صالح.');
+        }
+      };
+      reader.readAsText(file);
     }
 
     function exportAccountantExcel() {
