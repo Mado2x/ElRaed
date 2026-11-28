@@ -179,7 +179,7 @@
         <div onclick="switchView('weekly')" class="cursor-pointer p-4 rounded-2xl bg-slate-900 hover:bg-slate-800/80 border border-slate-800 hover:border-purple-500/40 transition flex items-center justify-between">
           <div>
             <h3 class="text-sm font-black text-white">تقفيل الخميس الأسبوعي</h3>
-            <p class="text-[11px] text-slate-400 mt-0.5">جرد كميات الأسبوع واعتماد التقفيل</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">جرد كميات الأسبوع وإرساله للحسابات</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center text-base">
             <i class="fa-solid fa-calendar-check"></i>
@@ -332,8 +332,12 @@
           </div>
         </div>
 
-        <div class="flex justify-end">
-          <button onclick="saveWeeklyArchive()" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition">
+        <!-- أزرار اعتماد التقفيل وإرساله للحسابات -->
+        <div class="flex flex-wrap justify-end gap-2.5 pt-2">
+          <button onclick="sendWeeklyClosingToAccounts()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-black transition shadow-lg shadow-emerald-600/20 flex items-center gap-1.5">
+            <i class="fa-brands fa-whatsapp text-sm"></i> إرسال التقفيل الأسبوعي للحسابات
+          </button>
+          <button onclick="saveWeeklyArchive()" class="px-4 py-2.5 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition">
             🔒 اعتماد وحفظ تقفيل الخميس في الأرشيف
           </button>
         </div>
@@ -351,7 +355,7 @@
                 <th class="p-2.5">المبيعات</th>
                 <th class="p-2.5 text-emerald-400">المحصّل</th>
                 <th class="p-2.5 text-rose-400">المتبقي</th>
-                <th class="p-2.5 text-center">حذف</th>
+                <th class="p-2.5 text-center">إجراءات</th>
               </tr>
             </thead>
             <tbody id="weeklyArchivesBody" class="divide-y divide-slate-800"></tbody>
@@ -532,7 +536,6 @@
     });
 
     function initSystem() {
-      // دمج واسترجاع أي بيانات قديمة من النسخة v1 تلقائياً لمنع فقدانها
       const oldEntriesV1 = JSON.parse(localStorage.getItem('raed_acc_entries_v1') || '[]');
       const currentEntriesV2 = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]');
       if (oldEntriesV1.length > 0) {
@@ -1269,7 +1272,7 @@
       `).join('');
     }
 
-    // 5. تقفيل الخميس الأسبوعي
+    // 5. تقفيل الخميس الأسبوعي وإرساله للحسابات
     function setCurrentWeekRange() {
       const curr = new Date();
       const day = curr.getDay();
@@ -1333,6 +1336,72 @@
       renderWeeklyArchives();
     }
 
+    // إرسال التقفيل الأسبوعي مباشرة للحسابات عبر واتساب
+    function sendWeeklyClosingToAccounts() {
+      const start = document.getElementById('weekStart').value;
+      const end = document.getElementById('weekEnd').value;
+      const weekEntries = getMyEntries().filter(e => e.date >= start && e.date <= end);
+
+      if (weekEntries.length === 0) {
+        alert('لا توجد حركات مسجلة في هذا الأسبوع لإرسالها.');
+        return;
+      }
+
+      const accId = localStorage.getItem(KEY_ACTIVE_ACC);
+      const acc = JSON.parse(localStorage.getItem(KEY_ACCOUNTANTS) || '[]').find(a => a.id === accId);
+
+      let wSales = 0, wCol = 0, wRem = 0;
+      const itemsMap = {};
+      const clientsMap = {};
+
+      weekEntries.forEach(e => {
+        wSales += e.total;
+        wCol += e.paid;
+        wRem += e.remaining;
+
+        e.items.forEach(it => {
+          if (!itemsMap[it.name]) {
+            itemsMap[it.name] = { qty: 0, total: 0, isFixed: it.isFixedAmount || it.name === 'العمال' || it.name === 'من العمال' };
+          }
+          itemsMap[it.name].qty += it.qty;
+          itemsMap[it.name].total += it.total;
+        });
+
+        if (!clientsMap[e.clientName]) clientsMap[e.clientName] = { total: 0, paid: 0, rem: 0 };
+        clientsMap[e.clientName].total += e.total;
+        clientsMap[e.clientName].paid += e.paid;
+        clientsMap[e.clientName].rem += e.remaining;
+      });
+
+      let msg = `*شركة الرائد - التقفيل الأسبوعي للحسابات* 📊\n`;
+      msg += `👤 المحاسب: ${acc ? acc.name : '-'}\n`;
+      msg += `📅 الفترة: من ${start} إلى ${end}\n`;
+      msg += `══════════════════\n`;
+      msg += `💰 *إجمالي مبيعات الأسبوع:* ${wSales.toLocaleString()} ج.م\n`;
+      msg += `✅ *إجمالي المحصّل (كاش):* ${wCol.toLocaleString()} ج.م\n`;
+      msg += `⚠️ *المتبقي على العملاء:* ${wRem.toLocaleString()} ج.م\n`;
+      msg += `══════════════════\n`;
+
+      if (Object.keys(itemsMap).length > 0) {
+        msg += `📦 *حصر الكميات والبنود المنفذة:*\n`;
+        Object.entries(itemsMap).forEach(([name, d]) => {
+          if (d.isFixed) {
+            msg += `• ${name}: ${d.total.toLocaleString()} ج.م\n`;
+          } else {
+            msg += `• ${name}: (${d.qty}) = ${d.total.toLocaleString()} ج.م\n`;
+          }
+        });
+        msg += `──────────────────\n`;
+      }
+
+      msg += `👷 *ملخص حسابات العملاء:*\n`;
+      Object.entries(clientsMap).forEach(([name, d]) => {
+        msg += `• *${name}:* شغل ${d.total.toLocaleString()} | مدفوع ${d.paid.toLocaleString()} | متبقي ${d.rem.toLocaleString()}\n`;
+      });
+
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
     function saveWeeklyArchive() {
       const start = document.getElementById('weekStart').value;
       const end = document.getElementById('weekEnd').value;
@@ -1374,11 +1443,24 @@
           <td class="p-2.5 text-amber-400 font-bold">${a.sales.toLocaleString()} ج</td>
           <td class="p-2.5 text-emerald-400 font-bold">${a.collected.toLocaleString()} ج</td>
           <td class="p-2.5 text-rose-400 font-bold">${a.remaining.toLocaleString()} ج</td>
-          <td class="p-2.5 text-center">
-            <button onclick="deleteArchive('${a.id}')" class="text-rose-500"><i class="fa-solid fa-trash-can"></i></button>
+          <td class="p-2.5 text-center space-x-1 space-x-reverse">
+            <button onclick="resendArchivedWeekly('${a.id}')" title="إرسال للحسابات واتساب" class="text-emerald-400 hover:text-emerald-300 px-1"><i class="fa-brands fa-whatsapp"></i></button>
+            <button onclick="deleteArchive('${a.id}')" title="حذف" class="text-rose-500 hover:text-rose-400 px-1"><i class="fa-solid fa-trash-can"></i></button>
           </td>
         </tr>
       `).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-500">لا توجد تقفيلات مؤرشفة بعد.</td></tr>';
+    }
+
+    function resendArchivedWeekly(arcId) {
+      const arc = JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]').find(a => a.id === arcId);
+      if (!arc) return;
+      const parts = arc.period.split(' إلى ');
+      if (parts.length === 2) {
+        document.getElementById('weekStart').value = parts[0];
+        document.getElementById('weekEnd').value = parts[1];
+        renderWeeklyView();
+        sendWeeklyClosingToAccounts();
+      }
     }
 
     function deleteArchive(id) {
