@@ -792,7 +792,7 @@
           <td class="p-2 font-bold text-rose-400 whitespace-nowrap">${e.remaining.toLocaleString()} ج</td>
           <td class="p-2 text-center whitespace-nowrap">
             <div class="inline-flex items-center gap-1.5">
-              <button onclick="sendWhatsAppDirect('${e.id}')" title="إرسال واتساب مباشر" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold flex items-center gap-1">
+              <button onclick="openWhatsAppChoice('${e.id}')" title="إرسال واتساب" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold flex items-center gap-1">
                 <i class="fa-brands fa-whatsapp"></i> إرسال
               </button>
               <button onclick="deleteEntry('${e.id}')" title="حذف" class="p-1.5 text-rose-500 hover:text-rose-400">
@@ -812,23 +812,51 @@
       refreshAllViews();
     }
 
-    // بناء نص الفاتورة وإرساله مباشرة للواتساب
-    function buildWhatsAppMessage(e) {
+    // =========================================================
+    // بناء رسالتين مختلفتين: 1. للعميل (دمج من العمال مع العمال) | 2. للحسابات (مفصلة)
+    // =========================================================
+    function buildWhatsAppMessage(e, mode) {
       let msg = `*شركة الرائد لتوريدات مواد البناء*\n`;
+      if (mode === 'accounts') {
+        msg += `📋 *(نسخة الحسابات)*\n`;
+      }
       msg += `📅 التاريخ: ${e.date}\n`;
       msg += `👷 العميل: ${e.clientName}\n`;
       msg += `──────────────\n`;
+
       if (e.items && e.items.length > 0) {
-        e.items.forEach((i, idx) => {
-          if (i.isFixedAmount || i.name === 'العمال' || i.name === 'من العمال') {
-            msg += `${idx + 1}. ${i.name}: ${Number(i.total).toLocaleString()} ج.م\n`;
-          } else {
-            msg += `${idx + 1}. ${i.name}: ${i.qty} × ${Number(i.price).toLocaleString()} = ${Number(i.total).toLocaleString()} ج.م\n`;
+        if (mode === 'client') {
+          // للعميل: ندمج قيمة "من العمال" مع "العمال" في بند واحد باسم "العمال"
+          let combinedWorkersTotal = 0;
+          let lineIdx = 1;
+
+          e.items.forEach(i => {
+            if (i.name === 'العمال' || i.name === 'من العمال') {
+              combinedWorkersTotal += Number(i.total) || 0;
+            } else if (i.isFixedAmount) {
+              msg += `${lineIdx++}. ${i.name}: ${Number(i.total).toLocaleString()} ج.م\n`;
+            } else {
+              msg += `${lineIdx++}. ${i.name}: ${i.qty} × ${Number(i.price).toLocaleString()} = ${Number(i.total).toLocaleString()} ج.م\n`;
+            }
+          });
+
+          if (combinedWorkersTotal > 0) {
+            msg += `${lineIdx++}. العمال: ${combinedWorkersTotal.toLocaleString()} ج.م\n`;
           }
-        });
+        } else {
+          // للحسابات: يظهر العمال ومن العمال كل بند منفصل كما هو
+          e.items.forEach((i, idx) => {
+            if (i.isFixedAmount || i.name === 'العمال' || i.name === 'من العمال') {
+              msg += `${idx + 1}. ${i.name}: ${Number(i.total).toLocaleString()} ج.م\n`;
+            } else {
+              msg += `${idx + 1}. ${i.name}: ${i.qty} × ${Number(i.price).toLocaleString()} = ${Number(i.total).toLocaleString()} ج.م\n`;
+            }
+          });
+        }
       } else {
         msg += `• سداد دفعة نقدية\n`;
       }
+
       msg += `──────────────\n`;
       msg += `💰 *الإجمالي الكلي:* ${e.total.toLocaleString()} ج.م\n`;
       msg += `✅ *المحصّل اليوم:* ${e.paid.toLocaleString()} ج.م\n`;
@@ -836,12 +864,32 @@
       return msg;
     }
 
-    function sendWhatsAppDirect(id) {
+    function openWhatsAppChoice(id) {
       const e = getMyEntries().find(x => x.id === id);
       if (!e) return;
-      const msg = buildWhatsAppMessage(e);
-      const encoded = encodeURIComponent(msg);
-      window.open(`https://wa.me/?text=${encoded}`, '_blank');
+
+      Swal.fire({
+        title: 'اختر جهة إرسال الفاتورة',
+        text: `العميل: ${e.clientName} | الإجمالي: ${e.total.toLocaleString()} ج.م`,
+        background: '#0f172a',
+        color: '#f8fafc',
+        showDenyButton: true,
+        showCancelButton: true,
+        confirmButtonText: '<i class="fa-brands fa-whatsapp"></i> إرسال للعميل',
+        denyButtonText: '<i class="fa-solid fa-file-invoice-dollar"></i> إرسال للحسابات',
+        cancelButtonText: 'إلغاء',
+        confirmButtonColor: '#10b981',
+        denyButtonColor: '#3b82f6',
+        cancelButtonColor: '#475569'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          const msg = buildWhatsAppMessage(e, 'client');
+          window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+        } else if (result.isDenied) {
+          const msg = buildWhatsAppMessage(e, 'accounts');
+          window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+      });
     }
 
     // 3. جدول تقفيل اليوم
@@ -875,7 +923,7 @@
           <td class="p-2.5 border-l border-slate-800 font-bold text-rose-400 whitespace-nowrap">${e.remaining.toLocaleString()} ج.م</td>
           <td class="p-2.5 text-center whitespace-nowrap">
             <div class="inline-flex items-center gap-1.5">
-              <button onclick="sendWhatsAppDirect('${e.id}')" title="تصدير للواتساب مباشر" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold inline-flex items-center gap-1 transition">
+              <button onclick="openWhatsAppChoice('${e.id}')" title="إرسال واتساب (للعميل أو للحسابات)" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold inline-flex items-center gap-1 transition">
                 <i class="fa-brands fa-whatsapp"></i> واتساب
               </button>
               <button onclick="deleteEntry('${e.id}')" title="حذف" class="p-1.5 text-rose-500 hover:text-rose-400">
