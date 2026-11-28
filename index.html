@@ -78,7 +78,7 @@
 
       <nav class="space-y-1.5 text-xs font-semibold">
         <button onclick="switchView('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30">
-          <i class="fa-solid fa-chart-pie w-4"></i> الرئيسية والإجماليات
+          <i class="fa-solid fa-chart-pie w-4"></i> الرئيسية (إجماليات الأسبوع)
         </button>
         <button onclick="switchView('clients')" id="nav-clients" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition">
           <i class="fa-solid fa-users w-4"></i> قائمة العملاء (الإدخال والتحصيل)
@@ -117,12 +117,12 @@
   <!-- مساحة العمل -->
   <main class="flex-1 p-4 md:p-6 space-y-6 overflow-y-auto">
 
-    <!-- 1. الصفحة الرئيسية: القوائم والإجماليات -->
+    <!-- 1. الصفحة الرئيسية: إجماليات الأسبوع الحالي فقط -->
     <section id="view-dashboard" class="space-y-5">
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-slate-900 border border-slate-800 p-4 rounded-2xl">
         <div>
-          <h2 class="text-base font-black text-white">لوحة الإجماليات والموقف العام</h2>
-          <p class="text-xs text-slate-400 mt-0.5">ملخص الحسابات الإجمالية والوصول السريع للقوائم</p>
+          <h2 class="text-base font-black text-white">لوحة إجماليات الأسبوع الحالي</h2>
+          <p class="text-xs text-amber-400 font-bold mt-0.5" id="dashWeekPeriodLabel">فترة الأسبوع: من السبت إلى الخميس</p>
         </div>
         <div class="flex gap-2">
           <button onclick="switchView('clients')" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition">
@@ -134,18 +134,18 @@
         </div>
       </div>
 
-      <!-- كروت الإجماليات العامة للمحاسب -->
+      <!-- كروت إجماليات الأسبوع الحالي فقط -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
-          <span class="text-xs text-slate-400 block mb-1">إجمالي المبيعات الكلية</span>
+          <span class="text-xs text-slate-400 block mb-1">إجمالي مبيعات الأسبوع</span>
           <b class="text-lg md:text-xl font-black text-amber-400" id="dashAllSales">0 ج.م</b>
         </div>
         <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
-          <span class="text-xs text-slate-400 block mb-1">إجمالي المحصّل الكلي</span>
+          <span class="text-xs text-slate-400 block mb-1">إجمالي المحصّل بالأسبوع</span>
           <b class="text-lg md:text-xl font-black text-emerald-400" id="dashAllCollected">0 ج.م</b>
         </div>
         <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
-          <span class="text-xs text-slate-400 block mb-1">إجمالي المتبقي بالخارج</span>
+          <span class="text-xs text-slate-400 block mb-1">المتبقي خلال الأسبوع</span>
           <b class="text-lg md:text-xl font-black text-rose-400" id="dashAllRemaining">0 ج.م</b>
         </div>
         <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
@@ -187,10 +187,10 @@
         </div>
       </div>
 
-      <!-- ملخص أرصدة العملاء النشطين -->
+      <!-- ملخص حسابات العملاء خلال هذا الأسبوع فقط -->
       <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
         <div class="flex justify-between items-center">
-          <h3 class="text-sm font-bold text-white">ملخص حسابات العملاء (المسحوبات والمتبقي)</h3>
+          <h3 class="text-sm font-bold text-white">ملخص حسابات العملاء (خلال هذا الأسبوع فقط)</h3>
           <button onclick="switchView('clients')" class="text-xs text-amber-400 hover:underline font-bold">عرض كل العملاء ←</button>
         </div>
         <div class="overflow-x-auto custom-scrollbar">
@@ -198,9 +198,9 @@
             <thead class="bg-slate-950 text-slate-400 border-b border-slate-800">
               <tr>
                 <th class="p-2.5">اسم العميل</th>
-                <th class="p-2.5">إجمالي المسحوبات</th>
-                <th class="p-2.5 text-emerald-400">إجمالي المدفوع</th>
-                <th class="p-2.5 text-rose-400">المتبقي عليه</th>
+                <th class="p-2.5">مسحوبات الأسبوع</th>
+                <th class="p-2.5 text-emerald-400">مدفوع الأسبوع</th>
+                <th class="p-2.5 text-rose-400">متبقي الأسبوع</th>
                 <th class="p-2.5 text-center">إجراء سريع</th>
               </tr>
             </thead>
@@ -714,6 +714,22 @@
       return all.filter(e => e.accId === accId);
     }
 
+    // حساب بداية ونهاية الأسبوع الحالي (السبت إلى الخميس)
+    function getCurrentWeekBounds() {
+      const curr = new Date();
+      const day = curr.getDay(); // 0=Sun, ..., 6=Sat
+      const diffToSat = (day === 6) ? 0 : (day + 1);
+      const sat = new Date(curr);
+      sat.setDate(curr.getDate() - diffToSat);
+      const thu = new Date(sat);
+      thu.setDate(sat.getDate() + 5);
+
+      return {
+        start: sat.toISOString().split('T')[0],
+        end: thu.toISOString().split('T')[0]
+      };
+    }
+
     function formatItemsHorizontalHTML(items) {
       if (!items || items.length === 0) {
         return '<span class="inline-flex items-center gap-1 bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 px-2.5 py-1 rounded-lg font-bold whitespace-nowrap">💵 تحصيل دفعة نقدية من الحساب</span>';
@@ -735,40 +751,47 @@
       }).join('') + `</div>`;
     }
 
-    // 1. الصفحة الرئيسية: الإجماليات وموقف العملاء
+    // 1. الصفحة الرئيسية: إجماليات الأسبوع الحالي فقط
     function renderDashboardView() {
       const clients = getMyClients();
       const entries = getMyEntries();
+      const weekBounds = getCurrentWeekBounds();
 
-      const allSales = entries.reduce((s, e) => s + e.total, 0);
-      const allCollected = entries.reduce((s, e) => s + e.paid, 0);
-      const allRemaining = allSales - allCollected;
+      document.getElementById('dashWeekPeriodLabel').innerText = `فترة الأسبوع الحالي: من ${weekBounds.start} إلى ${weekBounds.end}`;
+
+      // فلترة الحركات الخاصة بالأسبوع الحالي فقط
+      const weekEntries = entries.filter(e => e.date >= weekBounds.start && e.date <= weekBounds.end);
+
+      const weekSales = weekEntries.reduce((s, e) => s + e.total, 0);
+      const weekCollected = weekEntries.reduce((s, e) => s + e.paid, 0);
+      const weekRemaining = weekSales - weekCollected;
       const todayCash = entries.filter(e => e.date === todayStr).reduce((s, e) => s + e.paid, 0);
 
-      document.getElementById('dashAllSales').innerText = `${allSales.toLocaleString()} ج.م`;
-      document.getElementById('dashAllCollected').innerText = `${allCollected.toLocaleString()} ج.م`;
-      document.getElementById('dashAllRemaining').innerText = `${allRemaining.toLocaleString()} ج.م`;
+      document.getElementById('dashAllSales').innerText = `${weekSales.toLocaleString()} ج.م`;
+      document.getElementById('dashAllCollected').innerText = `${weekCollected.toLocaleString()} ج.م`;
+      document.getElementById('dashAllRemaining').innerText = `${weekRemaining.toLocaleString()} ج.م`;
       document.getElementById('dashTodayCash').innerText = `${todayCash.toLocaleString()} ج.م`;
       document.getElementById('dashClientsCount').innerText = clients.length;
 
-      const activeClientsRows = [];
+      // عرض العملاء الذين تعاملوا خلال الأسبوع الحالي فقط
+      const activeWeekClientsRows = [];
       clients.forEach(c => {
-        const cEntries = entries.filter(e => e.clientId === c.id);
-        if (cEntries.length > 0) {
-          const sales = cEntries.reduce((s, e) => s + e.total, 0);
-          const paid = cEntries.reduce((s, e) => s + e.paid, 0);
+        const cWeekEntries = weekEntries.filter(e => e.clientId === c.id);
+        if (cWeekEntries.length > 0) {
+          const sales = cWeekEntries.reduce((s, e) => s + e.total, 0);
+          const paid = cWeekEntries.reduce((s, e) => s + e.paid, 0);
           const rem = sales - paid;
-          activeClientsRows.push({ id: c.id, name: c.name, sales, paid, rem });
+          activeWeekClientsRows.push({ id: c.id, name: c.name, sales, paid, rem });
         }
       });
 
       const tbody = document.getElementById('dashboardBalancesBody');
-      if (activeClientsRows.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="p-5 text-center text-slate-500">لا توجد تعاملات مسجلة للعملاء بعد. اضغط على "قائمة العملاء" لبدء الإدخال.</td></tr>';
+      if (activeWeekClientsRows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-5 text-center text-slate-500">لا توجد تعاملات مسجلة للعملاء خلال هذا الأسبوع بعد.</td></tr>';
         return;
       }
 
-      tbody.innerHTML = activeClientsRows.map(c => `
+      tbody.innerHTML = activeWeekClientsRows.map(c => `
         <tr class="hover:bg-slate-800/40">
           <td class="p-2.5 font-bold text-white">${c.name}</td>
           <td class="p-2.5 text-amber-400 font-bold">${c.sales.toLocaleString()} ج.م</td>
@@ -1274,16 +1297,9 @@
 
     // 5. تقفيل الخميس الأسبوعي وإرساله للحسابات
     function setCurrentWeekRange() {
-      const curr = new Date();
-      const day = curr.getDay();
-      const diffToSat = (day === 6) ? 0 : (day + 1);
-      const sat = new Date(curr);
-      sat.setDate(curr.getDate() - diffToSat);
-      const thu = new Date(sat);
-      thu.setDate(sat.getDate() + 5);
-
-      document.getElementById('weekStart').value = sat.toISOString().split('T')[0];
-      document.getElementById('weekEnd').value = thu.toISOString().split('T')[0];
+      const bounds = getCurrentWeekBounds();
+      document.getElementById('weekStart').value = bounds.start;
+      document.getElementById('weekEnd').value = bounds.end;
     }
 
     function renderWeeklyView() {
@@ -1336,7 +1352,6 @@
       renderWeeklyArchives();
     }
 
-    // إرسال التقفيل الأسبوعي مباشرة للحسابات عبر واتساب
     function sendWeeklyClosingToAccounts() {
       const start = document.getElementById('weekStart').value;
       const end = document.getElementById('weekEnd').value;
