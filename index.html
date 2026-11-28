@@ -258,10 +258,10 @@
   </main>
 
   <!-- ========================================================= -->
-  <!-- صفحة العميل للإدخال اليومي (من 1 إلى 14 + 15 العمال مبلغ فقط + 16 من العمال مبلغ فقط) -->
+  <!-- صفحة العميل للإدخال اليومي (قائمة اختيارات للأصناف من 1 إلى 14 + 15 العمال + 16 من العمال) -->
   <!-- ========================================================= -->
-  <div id="clientSheetModal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 md:p-4">
-    <div class="bg-slate-900 border border-slate-700 w-full max-w-3xl rounded-3xl p-4 md:p-6 space-y-4 max-h-[95vh] overflow-y-auto custom-scrollbar">
+  <div id="clientSheetModal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-1.5 md:p-4">
+    <div class="bg-slate-900 border border-slate-700 w-full max-w-3xl rounded-3xl p-3.5 md:p-6 space-y-4 max-h-[96vh] overflow-y-auto custom-scrollbar">
       
       <!-- رأس صفحة العميل -->
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-800 pb-3">
@@ -280,27 +280,32 @@
       </div>
 
       <!-- نموذج الإدخال اليومي الرأسي -->
-      <div class="bg-slate-950 border border-slate-800 p-3.5 rounded-2xl space-y-3">
+      <div class="bg-slate-950 border border-slate-800 p-2.5 md:p-3.5 rounded-2xl space-y-3">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <div class="flex items-center gap-2 text-xs">
             <label class="text-slate-400 font-bold">التاريخ:</label>
             <input type="date" id="entryDate" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-white font-bold">
           </div>
-          <button type="button" onclick="addMoreItemRow()" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-amber-400 rounded-lg text-xs font-bold">
-            + إضافة صنف إضافي
-          </button>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="addNewCatalogItemPrompt()" class="px-2.5 py-1 bg-amber-600/20 hover:bg-amber-600 text-amber-400 hover:text-white border border-amber-500/30 rounded-lg text-[11px] font-bold transition">
+              + صنف جديد للقائمة
+            </button>
+            <button type="button" onclick="addMoreItemRow()" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-[11px] font-bold">
+              + سطر إضافي
+            </button>
+          </div>
         </div>
 
-        <!-- الجدول الرأسي: الصنف | الكمية | السعر | الإجمالي -->
+        <!-- الجدول الرأسي: الصنف (قائمة اختيارات) | الكمية | السعر | الإجمالي -->
         <div class="overflow-x-auto border border-slate-800 rounded-xl">
           <table class="w-full text-center text-xs border-collapse">
             <thead class="bg-slate-900 text-amber-400 font-bold border-b border-slate-800">
               <tr>
-                <th class="p-2 border-l border-slate-800 w-10">م</th>
-                <th class="p-2 border-l border-slate-800">الصنف</th>
-                <th class="p-2 border-l border-slate-800 w-24">الكمية</th>
-                <th class="p-2 border-l border-slate-800 w-28">السعر</th>
-                <th class="p-2 w-32">الإجمالي</th>
+                <th class="p-2 border-l border-slate-800 w-8">م</th>
+                <th class="p-2 border-l border-slate-800 min-w-[130px]">الصنف (اختر)</th>
+                <th class="p-2 border-l border-slate-800 w-20">الكمية</th>
+                <th class="p-2 border-l border-slate-800 w-24">السعر</th>
+                <th class="p-2 w-24">الإجمالي</th>
               </tr>
             </thead>
             <tbody id="verticalEntryRows" class="divide-y divide-slate-800"></tbody>
@@ -324,7 +329,7 @@
               <!-- صف الإجمالي النهائي -->
               <tr class="bg-slate-950 text-sm">
                 <td colspan="4" class="p-2.5 border-l border-slate-800 text-right pr-4 text-white font-black">الإجمالي الكلي</td>
-                <td class="p-2.5 text-amber-400 font-black text-base" id="entryLiveTotal">0 ج.م</td>
+                <td class="p-2.5 text-amber-400 font-black text-base whitespace-nowrap" id="entryLiveTotal">0 ج.م</td>
               </tr>
             </tfoot>
           </table>
@@ -369,25 +374,33 @@
     </div>
   </div>
 
-  <!-- قائمة الأصناف المقترحة لسرعة الكتابة -->
-  <datalist id="quickItemsList">
-    <option value="رمل">
-    <option value="أسمنت">
-    <option value="أسمنت سيناء">
-    <option value="أسمنت طرة">
-    <option value="أسمنت أبيض">
-    <option value="طوب أحمر">
-    <option value="طوب آلي">
-    <option value="جبس">
-    <option value="سن">
-  </datalist>
-
   <script>
     const KEY_ACCOUNTANTS = 'raed_accountants_v1';
     const KEY_ACTIVE_ACC = 'raed_active_acc_v1';
     const KEY_CLIENTS = 'raed_acc_clients_v1';
     const KEY_ENTRIES = 'raed_acc_entries_v2';
     const KEY_ARCHIVES = 'raed_acc_archives_v1';
+    const KEY_ITEMS_CATALOG = 'raed_items_catalog_v1';
+
+    const DEFAULT_ITEMS_CATALOG = [
+      "رمل",
+      "رتش",
+      "سن",
+      "أسمنت",
+      "أسمنت سيناء",
+      "أسمنت طرة",
+      "أسمنت واحة",
+      "أسمنت أبيض",
+      "جبس",
+      "جبس قومية",
+      "جبس سيناء",
+      "طوب أحمر",
+      "طوب 24",
+      "طوب آلي",
+      "طوب دوبل 20",
+      "طوب دوبل 24",
+      "مشال / نقل"
+    ];
 
     const todayStr = new Date().toISOString().split('T')[0];
     let currentClientId = null;
@@ -412,7 +425,43 @@
         ];
         localStorage.setItem(KEY_ACCOUNTANTS, JSON.stringify(accs));
       }
+
+      const savedCatalog = localStorage.getItem(KEY_ITEMS_CATALOG);
+      if (!savedCatalog) {
+        localStorage.setItem(KEY_ITEMS_CATALOG, JSON.stringify(DEFAULT_ITEMS_CATALOG));
+      } else {
+        // تحديث "طوب دوبل" إلى "طوب دوبل 20" و "طوب دوبل 24" في القائمة المحفوظة
+        let cat = JSON.parse(savedCatalog);
+        const oldIdx = cat.indexOf("طوب دوبل");
+        if (oldIdx !== -1) {
+          cat.splice(oldIdx, 1, "طوب دوبل 20", "طوب دوبل 24");
+          localStorage.setItem(KEY_ITEMS_CATALOG, JSON.stringify(cat));
+        } else {
+          if (!cat.includes("طوب دوبل 20")) cat.push("طوب دوبل 20");
+          if (!cat.includes("طوب دوبل 24")) cat.push("طوب دوبل 24");
+          localStorage.setItem(KEY_ITEMS_CATALOG, JSON.stringify(cat));
+        }
+      }
+
       renderAccountantsDropdown();
+    }
+
+    function getItemsCatalog() {
+      return JSON.parse(localStorage.getItem(KEY_ITEMS_CATALOG) || JSON.stringify(DEFAULT_ITEMS_CATALOG));
+    }
+
+    function addNewCatalogItemPrompt() {
+      const newItem = prompt('اكتب اسم الصنف الجديد لإضافته في قائمة الاختيارات:');
+      if (!newItem || !newItem.trim()) return;
+      const catalog = getItemsCatalog();
+      if (!catalog.includes(newItem.trim())) {
+        catalog.push(newItem.trim());
+        localStorage.setItem(KEY_ITEMS_CATALOG, JSON.stringify(catalog));
+      }
+      const currentData = collectVerticalItemsData();
+      buildVerticalInputs(currentData);
+      recalcVerticalTotals();
+      Swal.fire({ icon: 'success', title: `تمت إضافة (${newItem.trim()}) لقائمة الأصناف`, timer: 1100, showConfirmButton: false });
     }
 
     function renderAccountantsDropdown() {
@@ -514,7 +563,6 @@
       return all.filter(e => e.accId === accId);
     }
 
-    // تنسيق عرض البنود أفقياً في سطر واحد لكل بند بدون تكسير
     function formatItemsHorizontalHTML(items) {
       if (!items || items.length === 0) {
         return '<span class="text-emerald-400 font-bold whitespace-nowrap">سداد دفعة نقدية</span>';
@@ -598,7 +646,7 @@
       }
     }
 
-    // 2. فتح صفحة العميل وبناء الجدول
+    // 2. فتح صفحة العميل وبناء الجدول بقائمة منسدلة للأصناف
     function openClientSheet(clientId) {
       currentClientId = clientId;
       const client = getMyClients().find(c => c.id === clientId);
@@ -632,23 +680,36 @@
 
     function buildVerticalInputs(savedItems = []) {
       const tbody = document.getElementById('verticalEntryRows');
+      const catalog = getItemsCatalog();
       let html = '';
 
       for (let i = 0; i < itemRowsCount; i++) {
         const pre = savedItems[i] || { name: '', qty: '', price: '' };
+
+        let optionsHtml = `<option value="">-- اختر الصنف --</option>`;
+        catalog.forEach(item => {
+          const selected = (pre.name === item) ? 'selected' : '';
+          optionsHtml += `<option value="${item}" ${selected}>${item}</option>`;
+        });
+        if (pre.name && !catalog.includes(pre.name)) {
+          optionsHtml += `<option value="${pre.name}" selected>${pre.name}</option>`;
+        }
+
         html += `
           <tr class="bg-slate-950 hover:bg-slate-900/60">
             <td class="p-1.5 border-l border-slate-800 text-slate-500 font-bold">${i + 1}</td>
             <td class="p-1 border-l border-slate-800">
-              <input type="text" list="quickItemsList" data-row="${i}" data-field="name" value="${pre.name}" placeholder="اسم الصنف..." class="v-input w-full bg-slate-900 border border-slate-800 rounded p-1.5 text-white text-right pr-2 font-bold outline-none focus:border-amber-500">
+              <select data-row="${i}" data-field="name" class="v-input w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-white font-bold outline-none focus:border-amber-500 text-right">
+                ${optionsHtml}
+              </select>
             </td>
             <td class="p-1 border-l border-slate-800">
-              <input type="number" step="any" data-row="${i}" data-field="qty" value="${pre.qty}" placeholder="0" oninput="recalcVerticalTotals()" class="v-input w-full bg-slate-900 border border-slate-800 rounded p-1.5 text-amber-400 text-center font-bold outline-none focus:border-amber-500">
+              <input type="number" step="any" data-row="${i}" data-field="qty" value="${pre.qty}" placeholder="0" oninput="recalcVerticalTotals()" class="v-input w-full bg-slate-900 border border-slate-800 rounded-lg p-1.5 text-amber-400 text-center font-bold outline-none focus:border-amber-500">
             </td>
             <td class="p-1 border-l border-slate-800">
-              <input type="number" step="any" data-row="${i}" data-field="price" value="${pre.price}" placeholder="0" oninput="recalcVerticalTotals()" class="v-input w-full bg-slate-900 border border-slate-800 rounded p-1.5 text-emerald-400 text-center font-bold outline-none focus:border-amber-500">
+              <input type="number" step="any" data-row="${i}" data-field="price" value="${pre.price}" placeholder="0" oninput="recalcVerticalTotals()" class="v-input w-full bg-slate-900 border border-slate-800 rounded-lg p-1.5 text-emerald-400 text-center font-bold outline-none focus:border-amber-500">
             </td>
-            <td class="p-1.5 font-black text-slate-200" id="rowTotal-${i}">0</td>
+            <td class="p-1.5 font-black text-slate-200 whitespace-nowrap" id="rowTotal-${i}">0</td>
           </tr>
         `;
       }
@@ -688,11 +749,9 @@
         grandTotal += rowTotal;
       }
 
-      // 15 العمال (مبلغ فقط)
       const workersAmt = parseFloat(document.getElementById('workersAmount').value) || 0;
       grandTotal += workersAmt;
 
-      // 16 من العمال (مبلغ فقط)
       const fromWorkersAmt = parseFloat(document.getElementById('fromWorkersAmount').value) || 0;
       grandTotal += fromWorkersAmt;
 
@@ -718,14 +777,12 @@
         }
       });
 
-      // بند 15 العمال (مبلغ فقط)
       const workersAmt = parseFloat(document.getElementById('workersAmount').value) || 0;
       if (workersAmt > 0) {
         validItems.push({ name: 'العمال', qty: 1, price: workersAmt, total: workersAmt, isFixedAmount: true });
         grandTotal += workersAmt;
       }
 
-      // بند 16 من العمال (مبلغ فقط)
       const fromWorkersAmt = parseFloat(document.getElementById('fromWorkersAmount').value) || 0;
       if (fromWorkersAmt > 0) {
         validItems.push({ name: 'من العمال', qty: 1, price: fromWorkersAmt, total: fromWorkersAmt, isFixedAmount: true });
@@ -736,7 +793,7 @@
       const date = document.getElementById('entryDate').value || todayStr;
 
       if (validItems.length === 0 && paid <= 0) {
-        alert('يرجى إدخال صنف وكمية وسعر أو إدخال مبلغ محصل!');
+        alert('يرجى اختيار صنف وإدخال الكمية والسعر أو إدخال مبلغ محصل!');
         return;
       }
 
@@ -758,7 +815,6 @@
 
       localStorage.setItem(KEY_ENTRIES, JSON.stringify(allEntries));
 
-      // تفريغ الخانات بعد الحفظ
       itemRowsCount = 14;
       buildVerticalInputs();
       document.getElementById('workersAmount').value = '';
@@ -812,9 +868,6 @@
       refreshAllViews();
     }
 
-    // =========================================================
-    // بناء رسالتين مختلفتين: 1. للعميل (دمج من العمال مع العمال) | 2. للحسابات (مفصلة)
-    // =========================================================
     function buildWhatsAppMessage(e, mode) {
       let msg = `*شركة الرائد لتوريدات مواد البناء*\n`;
       if (mode === 'accounts') {
@@ -826,7 +879,6 @@
 
       if (e.items && e.items.length > 0) {
         if (mode === 'client') {
-          // للعميل: ندمج قيمة "من العمال" مع "العمال" في بند واحد باسم "العمال"
           let combinedWorkersTotal = 0;
           let lineIdx = 1;
 
@@ -844,7 +896,6 @@
             msg += `${lineIdx++}. العمال: ${combinedWorkersTotal.toLocaleString()} ج.م\n`;
           }
         } else {
-          // للحسابات: يظهر العمال ومن العمال كل بند منفصل كما هو
           e.items.forEach((i, idx) => {
             if (i.isFixedAmount || i.name === 'العمال' || i.name === 'من العمال') {
               msg += `${idx + 1}. ${i.name}: ${Number(i.total).toLocaleString()} ج.م\n`;
