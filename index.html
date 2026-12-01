@@ -258,7 +258,7 @@
         </button>
       </div>
 
-      <!-- الـ 8 كروت الخاصة بالإجماليات المطلوبة بدقة -->
+      <!-- الـ 8 كروت الخاصة بالإجماليات -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
           <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">1. الإجمالي الأسبوعي (المبيعات)</span>
@@ -294,23 +294,23 @@
         </div>
       </div>
 
-      <!-- جدول المصاريف المسجلة هذا الأسبوع -->
+      <!-- جدول حصر الكميات المباعة خلال الأسبوع (بدلاً من مصاريف الموقع) -->
       <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex justify-between items-center">
-          <h3 class="text-sm font-black text-slate-900 dark:text-white">🧾 مصاريف الموقع خلال الأسبوع</h3>
-          <button onclick="openAddExpenseModal()" class="text-xs text-orange-600 dark:text-orange-400 font-bold hover:underline">+ إضافة مصروف</button>
+          <h3 class="text-sm font-black text-slate-900 dark:text-white">📦 حصر الكميات المباعة خلال الأسبوع</h3>
+          <button onclick="switchView('pricing')" class="text-xs text-cyan-600 dark:text-cyan-400 font-bold hover:underline">أسعار التشوينات ←</button>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-right text-xs">
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-right text-xs min-w-[420px]">
             <thead class="bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
               <tr>
-                <th class="p-2.5">التاريخ</th>
-                <th class="p-2.5">بيان المصروف</th>
-                <th class="p-2.5 text-orange-600 dark:text-orange-400">المبلغ</th>
-                <th class="p-2.5 text-center">حذف</th>
+                <th class="p-2.5 w-10 text-center">م</th>
+                <th class="p-2.5">الصنف</th>
+                <th class="p-2.5">العدد × السعر = البيع</th>
+                <th class="p-2.5 text-cyan-600 dark:text-cyan-400">التشوين</th>
               </tr>
             </thead>
-            <tbody id="expensesTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+            <tbody id="dashboardSoldItemsBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
           </table>
         </div>
       </div>
@@ -779,7 +779,6 @@
         accounts = DEFAULT_ACCOUNTS;
         localStorage.setItem(KEY_SITES, JSON.stringify(accounts));
       } else {
-        // التأكد من وجود كل المواقع الـ 10 + الإدارة
         DEFAULT_ACCOUNTS.forEach(def => {
           if (!accounts.some(a => a.id === def.id)) {
             accounts.push(def);
@@ -943,7 +942,6 @@
       const target = document.getElementById(`view-${viewId}`);
       if (target) target.classList.remove('hidden');
 
-      // تحديث ألوان أزرار الشريط السفلي
       ['dashboard', 'clients', 'pricing', 'daily', 'weekly'].forEach(v => {
         const btn = document.getElementById(`bnav-${v}`);
         if (!btn) return;
@@ -1115,7 +1113,6 @@
           } else if (it.name === 'من العمال') {
             fromWorkersTotal += (Number(it.total) || 0);
           } else {
-            // حساب تكلفة التشوين من جدول أسعار الشراء
             const buyUnit = getMaterialBuyPrice(it.name);
             materialsCostTotal += (Number(it.qty) || 0) * buyUnit;
           }
@@ -1177,19 +1174,51 @@
       document.getElementById('dashExpensesTotal').innerText = `${m.expensesTotal.toLocaleString()} ج.م`;
       document.getElementById('dashNetCash').innerText = `${m.netCash.toLocaleString()} ج.م`;
 
-      // جدول المصاريف
-      const expBody = document.getElementById('expensesTableBody');
-      if (weekExpenses.length === 0) {
-        expBody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-slate-400">لا توجد مصاريف مسجلة هذا الأسبوع.</td></tr>';
+      // جدول حصر الكميات المباعة خلال الأسبوع (م | الصنف | العدد × السعر = البيع | التشوين)
+      const soldMap = {};
+      weekEntries.forEach(e => {
+        (e.items || []).forEach(it => {
+          const isFix = it.isFixedAmount || it.name === 'العمال' || it.name === 'من العمال';
+          if (isFix) return;
+
+          const q = Number(it.qty) || 0;
+          const p = Number(it.price) || 0;
+          const lineSale = Number(it.total) || (q * p);
+          const key = `${it.name}__${p}`;
+
+          if (!soldMap[key]) {
+            soldMap[key] = {
+              name: it.name,
+              qty: 0,
+              unitPrice: p,
+              saleTotal: 0,
+              buyUnit: getMaterialBuyPrice(it.name),
+              tashweenTotal: 0
+            };
+          }
+          soldMap[key].qty += q;
+          soldMap[key].saleTotal += lineSale;
+          soldMap[key].tashweenTotal += q * soldMap[key].buyUnit;
+        });
+      });
+
+      const soldItemsList = Object.values(soldMap);
+      const soldBody = document.getElementById('dashboardSoldItemsBody');
+      if (soldItemsList.length === 0) {
+        soldBody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-slate-400">لا توجد كميات مباعة مسجلة خلال هذا الأسبوع بعد.</td></tr>';
       } else {
-        expBody.innerHTML = weekExpenses.map(ex => `
-          <tr>
-            <td class="p-2.5 font-mono text-slate-500">${ex.date}</td>
-            <td class="p-2.5 font-bold">${ex.note}</td>
-            <td class="p-2.5 font-black text-orange-600 dark:text-orange-400">${Number(ex.amount).toLocaleString()} ج.م</td>
-            <td class="p-2.5 text-center">
-              <button onclick="deleteExpense('${ex.id}')" class="text-rose-500 hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button>
+        soldBody.innerHTML = soldItemsList.map((row, idx) => `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <td class="p-2.5 text-center font-bold text-slate-500">${idx + 1}</td>
+            <td class="p-2.5 font-black text-slate-900 dark:text-white">${row.name}</td>
+            <td class="p-2.5 font-bold whitespace-nowrap">
+              <span class="text-amber-600 dark:text-amber-400">${row.qty}</span>
+              <span class="text-slate-400 mx-0.5">×</span>
+              <span>${row.unitPrice.toLocaleString()}</span>
+              <span class="text-slate-400 mx-0.5">=</span>
+              <strong class="text-emerald-600 dark:text-emerald-400">${row.saleTotal.toLocaleString()}</strong>
             </td>
+            <td class="p-2.5 font-black text-cyan-600 dark:text-cyan-400 whitespace-nowrap">${row.tashweenTotal.toLocaleString()}</td>
           </tr>
         `).join('');
       }
@@ -1279,13 +1308,6 @@
       });
     }
 
-    function deleteExpense(id) {
-      if (!confirm('حذف هذا المصروف؟')) return;
-      const all = JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]').filter(e => e.id !== id);
-      localStorage.setItem(KEY_EXPENSES, JSON.stringify(all));
-      refreshAllViews();
-    }
-
     // =========================================================
     // 8. لوحة الإدارة الرئيسية (تجميع كافة المواقع الـ 10)
     // =========================================================
@@ -1316,7 +1338,6 @@
       document.getElementById('admTotalExpenses').innerText = `${globalMetrics.expensesTotal.toLocaleString()} ج.م`;
       document.getElementById('admNetCash').innerText = `${globalMetrics.netCash.toLocaleString()} ج.م`;
 
-      // جدول كل موقع
       const sitesBody = document.getElementById('adminSitesBreakdownBody');
       sitesBody.innerHTML = accounts.map(site => {
         const sEntries = allEntries.filter(e => e.siteId === site.id);
@@ -1343,7 +1364,6 @@
         `;
       }).join('');
 
-      // جدول الحركات المجمعة
       const filterSite = document.getElementById('adminSiteFilter').value;
       const filteredEntries = filterSite === 'ALL' ? allEntries : allEntries.filter(e => e.siteId === filterSite);
       const entriesBody = document.getElementById('adminAllEntriesBody');
