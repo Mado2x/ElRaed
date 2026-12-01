@@ -152,38 +152,42 @@
         </div>
       </div>
 
-      <!-- إجماليات الشركة بالكامل (كل المواقع) -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <!-- إجماليات الشركة بالكامل (كل المواقع - مقسمة الرمل والمون) -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-3">
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">إجمالي مبيعات كل المواقع</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">1. إجمالي مبيعات كل المواقع</span>
           <b class="text-lg md:text-xl font-black text-amber-600 dark:text-amber-400" id="admTotalSales">0 ج.م</b>
         </div>
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">إجمالي التحصيل (كاش)</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">2. إجمالي التحصيل (كاش)</span>
           <b class="text-lg md:text-xl font-black text-emerald-600 dark:text-emerald-400" id="admTotalCollected">0 ج.م</b>
         </div>
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">إجمالي المتبقي على العملاء</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">3. إجمالي المتبقي على العملاء</span>
           <b class="text-lg md:text-xl font-black text-rose-600 dark:text-rose-400" id="admTotalRemaining">0 ج.م</b>
         </div>
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">إجمالي التشوينات (تكلفة المون)</span>
-          <b class="text-lg md:text-xl font-black text-cyan-600 dark:text-cyan-400" id="admTotalMaterialsCost">0 ج.م</b>
+          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">4. إجمالي تشوينة الرمل (رمل/رتش/سن)</span>
+          <b class="text-lg md:text-xl font-black text-yellow-600 dark:text-yellow-400" id="admTotalSandCost">0 ج.م</b>
         </div>
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">إجمالي العمال</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">5. إجمالي تشوينة المون (أسمنت/طوب/جبس)</span>
+          <b class="text-lg md:text-xl font-black text-cyan-600 dark:text-cyan-400" id="admTotalMonaCost">0 ج.م</b>
+        </div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">6. إجمالي العمال</span>
           <b class="text-lg md:text-xl font-black text-purple-600 dark:text-purple-400" id="admTotalWorkers">0 ج.م</b>
         </div>
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">إجمالي من العمال</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">7. إجمالي من العمال</span>
           <b class="text-lg md:text-xl font-black text-blue-600 dark:text-blue-400" id="admTotalFromWorkers">0 ج.م</b>
         </div>
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">إجمالي المصاريف (كل المواقع)</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">8. إجمالي المصاريف (كل المواقع)</span>
           <b class="text-lg md:text-xl font-black text-orange-600 dark:text-orange-400" id="admTotalExpenses">0 ج.م</b>
         </div>
-        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">صافي النقدية بعد المصاريف</span>
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm col-span-2 sm:col-span-1">
+          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">9. صافي النقدية بعد المصاريف</span>
           <b class="text-lg md:text-xl font-black text-teal-600 dark:text-teal-400" id="admNetCash">0 ج.م</b>
         </div>
       </div>
@@ -199,7 +203,7 @@
           </div>
         </div>
         <div class="overflow-x-auto custom-scrollbar">
-          <table class="w-full text-right text-xs min-w-[850px]">
+          <table class="w-full text-right text-xs min-w-[950px]">
             <thead class="bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
               <tr>
                 <th class="p-2.5">اسم الموقع</th>
@@ -207,7 +211,8 @@
                 <th class="p-2.5">المبيعات</th>
                 <th class="p-2.5 text-emerald-600 dark:text-emerald-400">التحصيل</th>
                 <th class="p-2.5 text-rose-600 dark:text-rose-400">المتبقي</th>
-                <th class="p-2.5 text-cyan-600 dark:text-cyan-400">التشوينات</th>
+                <th class="p-2.5 text-yellow-600 dark:text-yellow-400">تشوينة الرمل</th>
+                <th class="p-2.5 text-cyan-600 dark:text-cyan-400">تشوينة المون</th>
                 <th class="p-2.5 text-purple-600 dark:text-purple-400">العمال</th>
                 <th class="p-2.5 text-blue-600 dark:text-blue-400">من العمال</th>
                 <th class="p-2.5 text-orange-600 dark:text-orange-400">المصاريف</th>
@@ -258,8 +263,8 @@
         </button>
       </div>
 
-      <!-- الـ 8 كروت الخاصة بالإجماليات -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <!-- الـ 9 كروت الخاصة بالإجماليات (بعد تقسيم التشوينات إلى تشوينة الرمل وتشوينة المون) -->
+      <div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
           <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">1. الإجمالي الأسبوعي (المبيعات)</span>
           <b class="text-lg md:text-xl font-black text-amber-600 dark:text-amber-400" id="dashAllSales">0 ج.م</b>
@@ -273,28 +278,32 @@
           <b class="text-lg md:text-xl font-black text-rose-600 dark:text-rose-400" id="dashAllRemaining">0 ج.م</b>
         </div>
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">4. إجمالي التشوينات (الرمل والمون)</span>
-          <b class="text-lg md:text-xl font-black text-cyan-600 dark:text-cyan-400" id="dashMaterialsCost">0 ج.م</b>
+          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">4. إجمالي تشوينة الرمل <span class="text-[10px]">(رمل/رتش/سن)</span></span>
+          <b class="text-lg md:text-xl font-black text-yellow-600 dark:text-yellow-400" id="dashSandCost">0 ج.م</b>
         </div>
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">5. إجمالي العمال</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">5. إجمالي تشوينة المون <span class="text-[10px]">(أسمنت/طوب/جبس)</span></span>
+          <b class="text-lg md:text-xl font-black text-cyan-600 dark:text-cyan-400" id="dashMonaCost">0 ج.م</b>
+        </div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">6. إجمالي العمال</span>
           <b class="text-lg md:text-xl font-black text-purple-600 dark:text-purple-400" id="dashWorkersTotal">0 ج.م</b>
         </div>
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">6. إجمالي من العمال</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">7. إجمالي من العمال</span>
           <b class="text-lg md:text-xl font-black text-blue-600 dark:text-blue-400" id="dashFromWorkersTotal">0 ج.م</b>
         </div>
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">7. إجمالي المصاريف</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">8. إجمالي المصاريف</span>
           <b class="text-lg md:text-xl font-black text-orange-600 dark:text-orange-400" id="dashExpensesTotal">0 ج.م</b>
         </div>
-        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">8. صافي كاش الموقع (بعد المصاريف)</span>
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm col-span-2 lg:col-span-1">
+          <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">9. صافي كاش الموقع (بعد المصاريف)</span>
           <b class="text-lg md:text-xl font-black text-teal-600 dark:text-teal-400" id="dashNetCash">0 ج.م</b>
         </div>
       </div>
 
-      <!-- جدول حصر الكميات المباعة خلال الأسبوع (بدلاً من مصاريف الموقع) -->
+      <!-- جدول حصر الكميات المباعة خلال الأسبوع -->
       <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex justify-between items-center">
           <h3 class="text-sm font-black text-slate-900 dark:text-white">📦 حصر الكميات المباعة خلال الأسبوع</h3>
@@ -360,7 +369,7 @@
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl shadow-sm">
         <div>
           <h2 class="text-base font-black text-slate-900 dark:text-white">🏗️ جدول تسعير التشوينات والمون (أسعار الشراء)</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">عدّل سعر شراء النقلة أو الوحدة في أي وقت ليتم احتساب تكلفة التشوينات تلقائياً</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">عدّل سعر شراء النقلة أو الوحدة في أي وقت ليتم احتساب تكلفة تشوينة الرمل والمون تلقائياً</p>
         </div>
         <button onclick="addNewCatalogItemPrompt()" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl text-xs font-bold transition shadow">
           + إضافة صنف جديد للقائمة
@@ -373,6 +382,7 @@
             <tr>
               <th class="p-3 border-l border-slate-200 dark:border-slate-800 w-12 text-center">م</th>
               <th class="p-3 border-l border-slate-200 dark:border-slate-800">الصنف</th>
+              <th class="p-3 border-l border-slate-200 dark:border-slate-800 w-28 text-center">التصنيف</th>
               <th class="p-3 border-l border-slate-200 dark:border-slate-800 w-44 text-center">سعر التشوين / الشراء (ج.م)</th>
               <th class="p-3 text-center w-20">حذف</th>
             </tr>
@@ -440,7 +450,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center">
           <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
             <span class="text-[11px] text-slate-500 dark:text-slate-400 block">إجمالي مبيعات الأسبوع</span>
             <b class="text-base md:text-lg font-black text-amber-600 dark:text-amber-400" id="weekSalesTotal">0 ج.م</b>
@@ -454,8 +464,16 @@
             <b class="text-base md:text-lg font-black text-rose-600 dark:text-rose-400" id="weekRemainingTotal">0 ج.م</b>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">تكلفة التشوينات والمصاريف</span>
-            <b class="text-base md:text-lg font-black text-cyan-600 dark:text-cyan-400" id="weekCostTotal">0 ج.م</b>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">إجمالي تشوينة الرمل</span>
+            <b class="text-base md:text-lg font-black text-yellow-600 dark:text-yellow-400" id="weekSandCostTotal">0 ج.م</b>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">إجمالي تشوينة المون</span>
+            <b class="text-base md:text-lg font-black text-cyan-600 dark:text-cyan-400" id="weekMonaCostTotal">0 ج.م</b>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">إجمالي المصاريف</span>
+            <b class="text-base md:text-lg font-black text-orange-600 dark:text-orange-400" id="weekExpensesTotal">0 ج.م</b>
           </div>
         </div>
 
@@ -746,6 +764,12 @@
       checkAuth();
     });
 
+    // دالة تحديد هل الصنف يندرج تحت تشوينة الرمل (رمل / رتش / سن) أم تشوينة المون
+    function isSandGroupItem(itemName) {
+      const n = (itemName || '').trim();
+      return n.includes('رمل') || n.includes('رتش') || n.includes('سن');
+    }
+
     // =========================================================
     // 1. الوضع النهاري والليلي (Light / Dark Mode)
     // =========================================================
@@ -992,20 +1016,28 @@
       const tbody = document.getElementById('materialsPricingTableBody');
       if (!tbody) return;
 
-      tbody.innerHTML = catalog.map((item, idx) => `
-        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-          <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 text-center text-slate-500 font-bold">${idx + 1}</td>
-          <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-black text-slate-900 dark:text-white">${item.name}</td>
-          <td class="p-2 border-l border-slate-200 dark:border-slate-800 text-center">
-            <input type="number" step="any" value="${item.buyPrice}" onchange="updateMaterialBuyPrice(${idx}, this.value)" class="w-32 bg-slate-50 dark:bg-slate-950 border border-cyan-500/40 rounded-lg px-2.5 py-1.5 text-center font-black text-cyan-700 dark:text-cyan-400 outline-none focus:border-cyan-500">
-          </td>
-          <td class="p-2.5 text-center">
-            <button onclick="deleteMaterialCatalogItem(${idx})" title="حذف الصنف" class="text-rose-500 hover:text-rose-400 p-1">
-              <i class="fa-solid fa-trash-can"></i>
-            </button>
-          </td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = catalog.map((item, idx) => {
+        const isSand = isSandGroupItem(item.name);
+        const catBadge = isSand
+          ? '<span class="px-2 py-0.5 rounded-md bg-yellow-500/15 text-yellow-700 dark:text-yellow-400 font-bold text-[10px]">تشوينة الرمل</span>'
+          : '<span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 font-bold text-[10px]">تشوينة المون</span>';
+
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 text-center text-slate-500 font-bold">${idx + 1}</td>
+            <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-black text-slate-900 dark:text-white">${item.name}</td>
+            <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 text-center">${catBadge}</td>
+            <td class="p-2 border-l border-slate-200 dark:border-slate-800 text-center">
+              <input type="number" step="any" value="${item.buyPrice}" onchange="updateMaterialBuyPrice(${idx}, this.value)" class="w-32 bg-slate-50 dark:bg-slate-950 border border-cyan-500/40 rounded-lg px-2.5 py-1.5 text-center font-black text-cyan-700 dark:text-cyan-400 outline-none focus:border-cyan-500">
+            </td>
+            <td class="p-2.5 text-center">
+              <button onclick="deleteMaterialCatalogItem(${idx})" title="حذف الصنف" class="text-rose-500 hover:text-rose-400 p-1">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function updateMaterialBuyPrice(index, newPrice) {
@@ -1071,7 +1103,7 @@
     }
 
     // =========================================================
-    // 6. حسابات الفترة والإجماليات (مبيعات، تشوينات، عمال، مصاريف)
+    // 6. حسابات الفترة والإجماليات (مبيعات، تشوينة الرمل، تشوينة المون، عمال، مصاريف)
     // =========================================================
     function getCurrentWeekBounds() {
       const curr = new Date();
@@ -1101,7 +1133,8 @@
       let collected = 0;
       let workersTotal = 0;
       let fromWorkersTotal = 0;
-      let materialsCostTotal = 0;
+      let sandCostTotal = 0;  // تشوينة الرمل (رمل + رتش + سن)
+      let monaCostTotal = 0;  // تشوينة المون (باقي المون ما عدا الرمل والرتش والسن)
 
       entriesList.forEach(e => {
         sales += (e.total || 0);
@@ -1114,7 +1147,12 @@
             fromWorkersTotal += (Number(it.total) || 0);
           } else {
             const buyUnit = getMaterialBuyPrice(it.name);
-            materialsCostTotal += (Number(it.qty) || 0) * buyUnit;
+            const itemCost = (Number(it.qty) || 0) * buyUnit;
+            if (isSandGroupItem(it.name)) {
+              sandCostTotal += itemCost;
+            } else {
+              monaCostTotal += itemCost;
+            }
           }
         });
       });
@@ -1129,7 +1167,8 @@
         remaining,
         workersTotal,
         fromWorkersTotal,
-        materialsCostTotal,
+        sandCostTotal,
+        monaCostTotal,
         expensesTotal,
         netCash
       };
@@ -1168,7 +1207,8 @@
       document.getElementById('dashAllSales').innerText = `${m.sales.toLocaleString()} ج.م`;
       document.getElementById('dashAllCollected').innerText = `${m.collected.toLocaleString()} ج.م`;
       document.getElementById('dashAllRemaining').innerText = `${m.remaining.toLocaleString()} ج.م`;
-      document.getElementById('dashMaterialsCost').innerText = `${m.materialsCostTotal.toLocaleString()} ج.م`;
+      document.getElementById('dashSandCost').innerText = `${m.sandCostTotal.toLocaleString()} ج.م`;
+      document.getElementById('dashMonaCost').innerText = `${m.monaCostTotal.toLocaleString()} ج.م`;
       document.getElementById('dashWorkersTotal').innerText = `${m.workersTotal.toLocaleString()} ج.م`;
       document.getElementById('dashFromWorkersTotal').innerText = `${m.fromWorkersTotal.toLocaleString()} ج.م`;
       document.getElementById('dashExpensesTotal').innerText = `${m.expensesTotal.toLocaleString()} ج.م`;
@@ -1218,7 +1258,7 @@
               <span class="text-slate-400 mx-0.5">=</span>
               <strong class="text-emerald-600 dark:text-emerald-400">${row.saleTotal.toLocaleString()}</strong>
             </td>
-            <td class="p-2.5 font-black text-cyan-600 dark:text-cyan-400 whitespace-nowrap">${row.tashweenTotal.toLocaleString()}</td>
+            <td class="p-2.5 font-black ${isSandGroupItem(row.name) ? 'text-yellow-600 dark:text-yellow-400' : 'text-cyan-600 dark:text-cyan-400'} whitespace-nowrap">${row.tashweenTotal.toLocaleString()}</td>
           </tr>
         `).join('');
       }
@@ -1332,7 +1372,8 @@
       document.getElementById('admTotalSales').innerText = `${globalMetrics.sales.toLocaleString()} ج.م`;
       document.getElementById('admTotalCollected').innerText = `${globalMetrics.collected.toLocaleString()} ج.م`;
       document.getElementById('admTotalRemaining').innerText = `${globalMetrics.remaining.toLocaleString()} ج.م`;
-      document.getElementById('admTotalMaterialsCost').innerText = `${globalMetrics.materialsCostTotal.toLocaleString()} ج.م`;
+      document.getElementById('admTotalSandCost').innerText = `${globalMetrics.sandCostTotal.toLocaleString()} ج.م`;
+      document.getElementById('admTotalMonaCost').innerText = `${globalMetrics.monaCostTotal.toLocaleString()} ج.م`;
       document.getElementById('admTotalWorkers').innerText = `${globalMetrics.workersTotal.toLocaleString()} ج.م`;
       document.getElementById('admTotalFromWorkers').innerText = `${globalMetrics.fromWorkersTotal.toLocaleString()} ج.م`;
       document.getElementById('admTotalExpenses').innerText = `${globalMetrics.expensesTotal.toLocaleString()} ج.م`;
@@ -1351,7 +1392,8 @@
             <td class="p-2.5 font-bold text-amber-600 dark:text-amber-400">${sm.sales.toLocaleString()}</td>
             <td class="p-2.5 font-bold text-emerald-600 dark:text-emerald-400">${sm.collected.toLocaleString()}</td>
             <td class="p-2.5 font-bold text-rose-600 dark:text-rose-400">${sm.remaining.toLocaleString()}</td>
-            <td class="p-2.5 font-bold text-cyan-600 dark:text-cyan-400">${sm.materialsCostTotal.toLocaleString()}</td>
+            <td class="p-2.5 font-bold text-yellow-600 dark:text-yellow-400">${sm.sandCostTotal.toLocaleString()}</td>
+            <td class="p-2.5 font-bold text-cyan-600 dark:text-cyan-400">${sm.monaCostTotal.toLocaleString()}</td>
             <td class="p-2.5 font-bold text-purple-600 dark:text-purple-400">${sm.workersTotal.toLocaleString()}</td>
             <td class="p-2.5 font-bold text-blue-600 dark:text-blue-400">${sm.fromWorkersTotal.toLocaleString()}</td>
             <td class="p-2.5 font-bold text-orange-600 dark:text-orange-400">${sm.expensesTotal.toLocaleString()}</td>
@@ -1887,14 +1929,16 @@
       document.getElementById('weekSalesTotal').innerText = `${m.sales.toLocaleString()} ج.م`;
       document.getElementById('weekCollectedTotal').innerText = `${m.collected.toLocaleString()} ج.م`;
       document.getElementById('weekRemainingTotal').innerText = `${m.remaining.toLocaleString()} ج.م`;
-      document.getElementById('weekCostTotal').innerText = `${(m.materialsCostTotal + m.expensesTotal).toLocaleString()} ج.م`;
+      document.getElementById('weekSandCostTotal').innerText = `${m.sandCostTotal.toLocaleString()} ج.م`;
+      document.getElementById('weekMonaCostTotal').innerText = `${m.monaCostTotal.toLocaleString()} ج.م`;
+      document.getElementById('weekExpensesTotal').innerText = `${m.expensesTotal.toLocaleString()} ج.م`;
 
       document.getElementById('weeklyItemsSummary').innerHTML = Object.entries(itemsMap).map(([name, d]) => `
         <tr>
           <td class="p-2 font-bold">${name}</td>
           <td class="p-2 text-center text-amber-600 dark:text-amber-400 font-bold">${d.isFixed ? '-' : d.qty}</td>
           <td class="p-2">${d.total.toLocaleString()} ج</td>
-          <td class="p-2 text-cyan-600 dark:text-cyan-400 font-bold">${d.isFixed ? '-' : d.buyCost.toLocaleString() + ' ج'}</td>
+          <td class="p-2 ${isSandGroupItem(name) ? 'text-yellow-600 dark:text-yellow-400' : 'text-cyan-600 dark:text-cyan-400'} font-bold">${d.isFixed ? '-' : d.buyCost.toLocaleString() + ' ج'}</td>
         </tr>
       `).join('') || '<tr><td colspan="4" class="p-3 text-center text-slate-400">لا توجد بنود</td></tr>';
 
@@ -1930,7 +1974,8 @@
       msg += `💰 *إجمالي المبيعات:* ${m.sales.toLocaleString()} ج.م\n`;
       msg += `✅ *إجمالي التحصيل (كاش):* ${m.collected.toLocaleString()} ج.م\n`;
       msg += `⚠️ *المتبقي على العملاء:* ${m.remaining.toLocaleString()} ج.م\n`;
-      msg += `🏗️ *تكلفة التشوينات (المون):* ${m.materialsCostTotal.toLocaleString()} ج.م\n`;
+      msg += `🏜️ *إجمالي تشوينة الرمل (رمل/رتش/سن):* ${m.sandCostTotal.toLocaleString()} ج.م\n`;
+      msg += `🏗️ *إجمالي تشوينة المون (باقي المون):* ${m.monaCostTotal.toLocaleString()} ج.م\n`;
       msg += `👷 *العمال:* ${m.workersTotal.toLocaleString()} ج.م | *من العمال:* ${m.fromWorkersTotal.toLocaleString()} ج.م\n`;
       msg += `🧾 *المصاريف:* ${m.expensesTotal.toLocaleString()} ج.م\n`;
       msg += `💵 *صافي الكاش بعد المصاريف:* ${m.netCash.toLocaleString()} ج.م\n`;
