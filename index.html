@@ -540,7 +540,7 @@
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl shadow-sm">
         <div>
           <h2 class="text-base font-black text-slate-900 dark:text-white">تقفيل اليوم - <span id="dailyAccountantName" class="text-amber-600 dark:text-amber-400"></span></h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">ملخص حركات العملاء المسجلة في التاريخ المحدد</p>
+          <p class="text-xs text-amber-600 dark:text-amber-400 font-bold mt-0.5" id="dailySelectedDateLabel"></p>
         </div>
         <input type="date" id="dailyFilterDate" onchange="renderDailyTable()" class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold">
       </div>
@@ -583,9 +583,9 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
           <div>
             <h2 class="text-base font-black text-slate-900 dark:text-white">تقفيل الأسبوع (من السبت إلى الخميس)</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">حصر مبيعات وتحصيلات وتوريدات الموقع خلال الأسبوع</p>
+            <p class="text-xs text-amber-600 dark:text-amber-400 font-bold mt-0.5" id="weeklyRangeFormattedLabel">حصر مبيعات وتحصيلات وتوريدات الموقع خلال الأسبوع</p>
           </div>
-          <div class="flex items-center gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
             <span class="text-slate-500 dark:text-slate-400 font-bold">من:</span>
             <input type="date" id="weekStart" onchange="renderWeeklyView()" class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1.5 font-bold">
             <span class="text-slate-500 dark:text-slate-400 font-bold">إلى:</span>
@@ -758,9 +758,10 @@
       <!-- نموذج الإدخال اليومي -->
       <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2.5 md:p-3.5 rounded-2xl space-y-3">
         <div class="flex flex-wrap justify-between items-center gap-2">
-          <div class="flex items-center gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
             <label class="text-slate-600 dark:text-slate-400 font-bold">التاريخ:</label>
-            <input type="date" id="entryDate" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1 font-bold">
+            <input type="date" id="entryDate" onchange="updateEntryDatePreview()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1 font-bold">
+            <span id="entryDateFormattedBadge" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 font-black text-[11px]" dir="ltr"></span>
           </div>
           <div class="flex items-center gap-1.5">
             <button type="button" onclick="addNewCatalogItemPrompt()" class="px-2.5 py-1 bg-amber-600/15 hover:bg-amber-600 text-amber-700 dark:text-amber-400 hover:text-white border border-amber-500/30 rounded-lg text-[11px] font-bold transition">
@@ -858,6 +859,8 @@
     const KEY_THEME = 'raed_ui_theme_v2';
     const KEY_LAST_VIEW = 'raed_last_view_v2';
 
+    const ARABIC_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
     const DEFAULT_ACCOUNTS = [
       { id: 'ADMIN-MAIN', username: 'admin', name: 'الحساب الرئيسي للإدارة', pass: '0000', role: 'admin' },
       { id: 'SITE-BATYO', username: 'batyo', name: 'باتيو كاذا', pass: '1234', role: 'site' },
@@ -893,122 +896,36 @@
       { name: "مشال / نقل", buyPrice: 0 }
     ];
 
-    const todayStr = new Date().toISOString().split('T')[0];
-    let currentClientId = null;
-    let itemRowsCount = 14;
-
-    window.addEventListener('DOMContentLoaded', () => {
-      applySavedTheme();
-      initSystem();
-      document.getElementById('dailyFilterDate').value = todayStr;
-      setCurrentWeekRange();
-      if (new Date().getDay() === 4) {
-        document.getElementById('thursdayAlertBox').classList.remove('hidden');
-      }
-      checkAuth();
-    });
-
-    function isSandGroupItem(itemName) {
-      const n = (itemName || '').trim();
-      return n.includes('رمل') || n.includes('رتش') || n.includes('سن');
-    }
-
     // =========================================================
-    // 1. الوضع النهاري والليلي
+    // دوال تنسيق التاريخ الرقمي: | الثلاثاء | 1 / 12 / 2026 |
     // =========================================================
-    function applySavedTheme() {
-      const saved = localStorage.getItem(KEY_THEME) || 'dark';
-      const htmlEl = document.documentElement;
-      const lbl = document.getElementById('themeLabel');
-      if (saved === 'light') {
-        htmlEl.classList.remove('dark');
-        if (lbl) lbl.innerText = 'الوضع الليلي';
-      } else {
-        htmlEl.classList.add('dark');
-        if (lbl) lbl.innerText = 'الوضع النهاري';
-      }
+    function getLocalDateISO(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     }
 
-    function toggleTheme() {
-      const htmlEl = document.documentElement;
-      const isDark = htmlEl.classList.contains('dark');
-      const next = isDark ? 'light' : 'dark';
-      localStorage.setItem(KEY_THEME, next);
-      applySavedTheme();
+    function parseISODateLocal(dateStr) {
+      if (!dateStr) return new Date();
+      const parts = dateStr.split('-').map(Number);
+      if (parts.length !== 3) return new Date(dateStr);
+      return new Date(parts[0], parts[1] - 1, parts[2]);
     }
 
-    // =========================================================
-    // 2. تهيئة الحسابات والمون
-    // =========================================================
-    function initSystem() {
-      let accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]');
-      if (accounts.length === 0) {
-        accounts = DEFAULT_ACCOUNTS;
-        localStorage.setItem(KEY_SITES, JSON.stringify(accounts));
-      } else {
-        DEFAULT_ACCOUNTS.forEach(def => {
-          if (!accounts.some(a => a.id === def.id)) {
-            accounts.push(def);
-          }
-        });
-        localStorage.setItem(KEY_SITES, JSON.stringify(accounts));
-      }
-
-      if (!localStorage.getItem(KEY_MATERIALS_CATALOG)) {
-        localStorage.setItem(KEY_MATERIALS_CATALOG, JSON.stringify(DEFAULT_MATERIALS_CATALOG));
-      }
+    function formatArabicPipeDate(dateStr) {
+      if (!dateStr) return '-';
+      const dt = parseISODateLocal(dateStr);
+      if (isNaN(dt.getTime())) return dateStr;
+      const dayName = ARABIC_DAYS[dt.getDay()];
+      const dayNum = dt.getDate();
+      const monthNum = dt.getMonth() + 1;
+      const yearNum = dt.getFullYear();
+      return `| ${dayName} \vert{}${dayNum} / ${monthNum} /${yearNum} |`;
     }
 
-    function getMaterialsCatalog() {
-      return JSON.parse(localStorage.getItem(KEY_MATERIALS_CATALOG) || JSON.stringify(DEFAULT_MATERIALS_CATALOG));
-    }
-
-    function getMaterialBuyPrice(itemName) {
-      const cat = getMaterialsCatalog();
-      const found = cat.find(m => m.name === itemName);
-      return found ? (parseFloat(found.buyPrice) || 0) : 0;
-    }
-
-    // =========================================================
-    // 3. تسجيل الدخول وتغيير الباسورد
-    // =========================================================
-    function handleLogin() {
-      const uname = (document.getElementById('loginUsername').value || '').trim().toLowerCase();
-      const pass = (document.getElementById('loginPass').value || '').trim();
-      const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]');
-
-      const user = accounts.find(a => a.username.toLowerCase() === uname || a.name === uname);
-      if (!user) {
-        Swal.fire({ icon: 'error', title: 'اسم المستخدم غير موجود', text: 'تأكد من كتابة اسم الموقع الصحيح مثل batyo أو admin' });
-        return;
-      }
-      if (user.pass !== pass) {
-        Swal.fire({ icon: 'error', title: 'كلمة المرور غير صحيحة' });
-        return;
-      }
-
-      localStorage.setItem(KEY_ACTIVE_USER, user.id);
-      checkAuth();
-    }
-
-    function handleLogout() {
-      localStorage.removeItem(KEY_ACTIVE_USER);
-      document.getElementById('loginPass').value = '';
-      checkAuth();
-    }
-
-    function getCurrentUser() {
-      const activeId = localStorage.getItem(KEY_ACTIVE_USER);
-      const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]');
-      return accounts.find(a => a.id === activeId) || null;
-    }
-
-    function changePasswordPrompt() {
-      const user = getCurrentUser();
-      if (!user) return;
-
-      Swal.fire({
-        title: `تغيير كلمة مرور: ${user.name}`,
+    function renderDateBadgeHTML(dateStr) {
+      return `<span class="inline-block font-bold text-[11px] whitespace-nowrap" dir="ltr">${formatArabicPipeDate(dateStr)}</span>`; }  const todayStr = getLocalDateISO(); let currentClientId = null; let itemRowsCount = 14;  window.addEventListener('DOMContentLoaded', () => { applySavedTheme(); initSystem(); document.getElementById('dailyFilterDate').value = todayStr; setCurrentWeekRange(); if (new Date().getDay() === 4) { document.getElementById('thursdayAlertBox').classList.remove('hidden'); } checkAuth(); });  function isSandGroupItem(itemName) { const n = (itemName \vert{}\vert{} '').trim(); return n.includes('رمل') \vert{}\vert{} n.includes('رتش') \vert{}\vert{} n.includes('سن'); }  // ========================================================= // 1. الوضع النهاري والليلي // ========================================================= function applySavedTheme() { const saved = localStorage.getItem(KEY_THEME) \vert{}\vert{} 'dark'; const htmlEl = document.documentElement; const lbl = document.getElementById('themeLabel'); if (saved === 'light') { htmlEl.classList.remove('dark'); if (lbl) lbl.innerText = 'الوضع الليلي'; } else { htmlEl.classList.add('dark'); if (lbl) lbl.innerText = 'الوضع النهاري'; } }  function toggleTheme() { const htmlEl = document.documentElement; const isDark = htmlEl.classList.contains('dark'); const next = isDark ? 'light' : 'dark'; localStorage.setItem(KEY_THEME, next); applySavedTheme(); }  // ========================================================= // 2. تهيئة الحسابات والمون // ========================================================= function initSystem() { let accounts = JSON.parse(localStorage.getItem(KEY_SITES) \vert{}\vert{} '[]'); if (accounts.length === 0) { accounts = DEFAULT_ACCOUNTS; localStorage.setItem(KEY_SITES, JSON.stringify(accounts)); } else { DEFAULT_ACCOUNTS.forEach(def => { if (!accounts.some(a => a.id === def.id)) { accounts.push(def); } }); localStorage.setItem(KEY_SITES, JSON.stringify(accounts)); }  if (!localStorage.getItem(KEY_MATERIALS_CATALOG)) { localStorage.setItem(KEY_MATERIALS_CATALOG, JSON.stringify(DEFAULT_MATERIALS_CATALOG)); } }  function getMaterialsCatalog() { return JSON.parse(localStorage.getItem(KEY_MATERIALS_CATALOG) \vert{}\vert{} JSON.stringify(DEFAULT_MATERIALS_CATALOG)); }  function getMaterialBuyPrice(itemName) { const cat = getMaterialsCatalog(); const found = cat.find(m => m.name === itemName); return found ? (parseFloat(found.buyPrice) \vert{}\vert{} 0) : 0; }  // ========================================================= // 3. تسجيل الدخول وتغيير الباسورد // ========================================================= function handleLogin() { const uname = (document.getElementById('loginUsername').value \vert{}\vert{} '').trim().toLowerCase(); const pass = (document.getElementById('loginPass').value \vert{}\vert{} '').trim(); const accounts = JSON.parse(localStorage.getItem(KEY_SITES) \vert{}\vert{} '[]');  const user = accounts.find(a => a.username.toLowerCase() === uname \vert{}\vert{} a.name === uname); if (!user) { Swal.fire({ icon: 'error', title: 'اسم المستخدم غير موجود', text: 'تأكد من كتابة اسم الموقع الصحيح مثل batyo أو admin' }); return; } if (user.pass !== pass) { Swal.fire({ icon: 'error', title: 'كلمة المرور غير صحيحة' }); return; }  localStorage.setItem(KEY_ACTIVE_USER, user.id); checkAuth(); }  function handleLogout() { localStorage.removeItem(KEY_ACTIVE_USER); document.getElementById('loginPass').value = ''; checkAuth(); }  function getCurrentUser() { const activeId = localStorage.getItem(KEY_ACTIVE_USER); const accounts = JSON.parse(localStorage.getItem(KEY_SITES) \vert{}\vert{} '[]'); return accounts.find(a => a.id === activeId) \vert{}\vert{} null; }  function changePasswordPrompt() { const user = getCurrentUser(); if (!user) return;  Swal.fire({ title: `تغيير كلمة مرور: ${user.name}`,
         html: `
           <div class="text-right space-y-3 text-xs">
             <div>
@@ -1086,31 +1003,11 @@
           allClients.push({
             id: `CL-${siteId}-${i}`,
             siteId: siteId,
-            name: `عميل رقم ${i}`
-          });
-        }
-        localStorage.setItem(KEY_CLIENTS, JSON.stringify(allClients));
-      }
-    }
-
-    // =========================================================
-    // 4. التنقل بين القوائم
-    // =========================================================
-    function switchView(viewId, saveState = true) {
-      const user = getCurrentUser();
-      if (!user) return;
-
-      const allSections = ['admin', 'dashboard', 'clients', 'pricing', 'daily', 'weekly'];
-      allSections.forEach(s => {
-        const el = document.getElementById(`view-${s}`);
+            name: `عميل رقم ${i}` }); } localStorage.setItem(KEY_CLIENTS, JSON.stringify(allClients)); } }  // ========================================================= // 4. التنقل بين القوائم // ========================================================= function switchView(viewId, saveState = true) { const user = getCurrentUser(); if (!user) return;  const allSections = ['admin', 'dashboard', 'clients', 'pricing', 'daily', 'weekly']; allSections.forEach(s => { const el = document.getElementById(`view-${s}`);
         if (el) el.classList.add('hidden');
       });
 
-      const target = document.getElementById(`view-${viewId}`);
-      if (target) target.classList.remove('hidden');
-
-      ['dashboard', 'clients', 'pricing', 'daily', 'weekly'].forEach(v => {
-        const btn = document.getElementById(`bnav-${v}`);
+      const target = document.getElementById(`view-${viewId}`); if (target) target.classList.remove('hidden');  ['dashboard', 'clients', 'pricing', 'daily', 'weekly'].forEach(v => { const btn = document.getElementById(`bnav-${v}`);
         if (!btn) return;
         if (v === viewId) {
           btn.className = 'flex flex-col items-center justify-center gap-1 text-amber-600 dark:text-amber-400 font-black transition scale-105';
@@ -1232,138 +1129,7 @@
             buildVerticalInputs(currentData);
           }
           refreshAllViews();
-          Swal.fire({ icon: 'success', title: `تمت إضافة (${res.value.name})`, timer: 1100, showConfirmButton: false });
-        }
-      });
-    }
-
-    function deleteMaterialCatalogItem(index) {
-      if (!confirm('حذف هذا الصنف من قائمة التسعير؟')) return;
-      const catalog = getMaterialsCatalog();
-      catalog.splice(index, 1);
-      localStorage.setItem(KEY_MATERIALS_CATALOG, JSON.stringify(catalog));
-      refreshAllViews();
-    }
-
-    // =========================================================
-    // 6. حسابات الفترة والتوريدات ومعادلة تقفيل صاحب العمل
-    // =========================================================
-    function getCurrentWeekBounds() {
-      const curr = new Date();
-      const day = curr.getDay();
-      const diffToSat = (day === 6) ? 0 : (day + 1);
-      const sat = new Date(curr);
-      sat.setDate(curr.getDate() - diffToSat);
-      const thu = new Date(sat);
-      thu.setDate(sat.getDate() + 5);
-
-      return {
-        start: sat.toISOString().split('T')[0],
-        end: thu.toISOString().split('T')[0]
-      };
-    }
-
-    function setCurrentWeekRange() {
-      const bounds = getCurrentWeekBounds();
-      document.getElementById('weekStart').value = bounds.start;
-      document.getElementById('weekEnd').value = bounds.end;
-      document.getElementById('adminStartDate').value = bounds.start;
-      document.getElementById('adminEndDate').value = bounds.end;
-    }
-
-    function calculatePeriodAndOldDebt(allSiteEntries, allSiteExpenses, allSiteRemittances, startDate, endDate, deductWorkers = true) {
-      const periodEntries = allSiteEntries.filter(e => e.date >= startDate && e.date <= endDate);
-      const periodExpenses = allSiteExpenses.filter(ex => ex.date >= startDate && ex.date <= endDate);
-      const periodRemittances = allSiteRemittances.filter(r => r.date >= startDate && r.date <= endDate);
-      const oldEntries = allSiteEntries.filter(e => e.date < startDate);
-
-      let sales = 0;
-      let collected = 0;
-      let workersTotal = 0;
-      let fromWorkersTotal = 0;
-      let sandCostTotal = 0;
-      let monaCostTotal = 0;
-
-      periodEntries.forEach(e => {
-        sales += (e.total || 0);
-        collected += (e.paid || 0);
-
-        (e.items || []).forEach(it => {
-          if (it.name === 'العمال') {
-            workersTotal += (Number(it.total) || 0);
-          } else if (it.name === 'من العمال') {
-            fromWorkersTotal += (Number(it.total) || 0);
-          } else {
-            const buyUnit = getMaterialBuyPrice(it.name);
-            const itemCost = (Number(it.qty) || 0) * buyUnit;
-            if (isSandGroupItem(it.name)) {
-              sandCostTotal += itemCost;
-            } else {
-              monaCostTotal += itemCost;
-            }
-          }
-        });
-      });
-
-      const oldSales = oldEntries.reduce((s, e) => s + (e.total || 0), 0);
-      const oldPaid = oldEntries.reduce((s, e) => s + (e.paid || 0), 0);
-      const oldDebt = oldSales - oldPaid;
-
-      const expensesTotal = periodExpenses.reduce((s, ex) => s + (Number(ex.amount) || 0), 0);
-
-      let remitHamada = 0;
-      let remitAhmed = 0;
-      periodRemittances.forEach(r => {
-        if (r.recipient === 'م/ حماده') remitHamada += (Number(r.amount) || 0);
-        if (r.recipient === 'أ/ أحمد') remitAhmed += (Number(r.amount) || 0);
-      });
-
-      const totalRemitted = remitHamada + remitAhmed;
-      const remaining = sales - collected;
-
-      const workersDeduction = deductWorkers ? workersTotal : 0;
-      const dueCashFromAccountant = collected - totalRemitted - expensesTotal - workersDeduction;
-      const totalOwnerEquity = dueCashFromAccountant + remaining + oldDebt;
-      const netOperatingProfit = sales - sandCostTotal - monaCostTotal - expensesTotal;
-
-      return {
-        sales,
-        collected,
-        remaining,
-        oldDebt,
-        workersTotal,
-        fromWorkersTotal,
-        sandCostTotal,
-        monaCostTotal,
-        expensesTotal,
-        remitHamada,
-        remitAhmed,
-        totalRemitted,
-        cashInHand: dueCashFromAccountant,
-        dueCashFromAccountant,
-        totalOwnerEquity,
-        netOperatingProfit
-      };
-    }
-
-    // =========================================================
-    // 7. توريد النقدية للشركة (م/ حماده أو أ/ أحمد)
-    // =========================================================
-    function getMyRemittances() {
-      const user = getCurrentUser();
-      if (!user) return [];
-      return JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]').filter(r => r.siteId === user.id);
-    }
-
-    function openRemittanceModal() {
-      const user = getCurrentUser();
-      if (!user || user.role !== 'site') return;
-
-      const bounds = getCurrentWeekBounds();
-      const m = calculatePeriodAndOldDebt(getMyEntries(), getMyExpenses(), getMyRemittances(), bounds.start, bounds.end, true);
-
-      Swal.fire({
-        title: `توريد نقدية للشركة (${user.name})`,
+          Swal.fire({ icon: 'success', title: `تمت إضافة (${res.value.name})`, timer: 1100, showConfirmButton: false }); } }); }  function deleteMaterialCatalogItem(index) { if (!confirm('حذف هذا الصنف من قائمة التسعير؟')) return; const catalog = getMaterialsCatalog(); catalog.splice(index, 1); localStorage.setItem(KEY_MATERIALS_CATALOG, JSON.stringify(catalog)); refreshAllViews(); }  // ========================================================= // 6. حسابات الفترة والتوريدات ومعادلة تقفيل صاحب العمل // ========================================================= function getCurrentWeekBounds() { const curr = new Date(); const day = curr.getDay(); const diffToSat = (day === 6) ? 0 : (day + 1); const sat = new Date(curr.getFullYear(), curr.getMonth(), curr.getDate() - diffToSat); const thu = new Date(sat.getFullYear(), sat.getMonth(), sat.getDate() + 5);  return { start: getLocalDateISO(sat), end: getLocalDateISO(thu) }; }  function setCurrentWeekRange() { const bounds = getCurrentWeekBounds(); document.getElementById('weekStart').value = bounds.start; document.getElementById('weekEnd').value = bounds.end; document.getElementById('adminStartDate').value = bounds.start; document.getElementById('adminEndDate').value = bounds.end; }  function calculatePeriodAndOldDebt(allSiteEntries, allSiteExpenses, allSiteRemittances, startDate, endDate, deductWorkers = true) { const periodEntries = allSiteEntries.filter(e => e.date >= startDate && e.date <= endDate); const periodExpenses = allSiteExpenses.filter(ex => ex.date >= startDate && ex.date <= endDate); const periodRemittances = allSiteRemittances.filter(r => r.date >= startDate && r.date <= endDate); const oldEntries = allSiteEntries.filter(e => e.date < startDate);  let sales = 0; let collected = 0; let workersTotal = 0; let fromWorkersTotal = 0; let sandCostTotal = 0; let monaCostTotal = 0;  periodEntries.forEach(e => { sales += (e.total \vert{}\vert{} 0); collected += (e.paid \vert{}\vert{} 0);  (e.items \vert{}\vert{} []).forEach(it => { if (it.name === 'العمال') { workersTotal += (Number(it.total) \vert{}\vert{} 0); } else if (it.name === 'من العمال') { fromWorkersTotal += (Number(it.total) \vert{}\vert{} 0); } else { const buyUnit = getMaterialBuyPrice(it.name); const itemCost = (Number(it.qty) \vert{}\vert{} 0) * buyUnit; if (isSandGroupItem(it.name)) { sandCostTotal += itemCost; } else { monaCostTotal += itemCost; } } }); });  const oldSales = oldEntries.reduce((s, e) => s + (e.total \vert{}\vert{} 0), 0); const oldPaid = oldEntries.reduce((s, e) => s + (e.paid \vert{}\vert{} 0), 0); const oldDebt = oldSales - oldPaid;  const expensesTotal = periodExpenses.reduce((s, ex) => s + (Number(ex.amount) \vert{}\vert{} 0), 0);  let remitHamada = 0; let remitAhmed = 0; periodRemittances.forEach(r => { if (r.recipient === 'م/ حماده') remitHamada += (Number(r.amount) \vert{}\vert{} 0); if (r.recipient === 'أ/ أحمد') remitAhmed += (Number(r.amount) \vert{}\vert{} 0); });  const totalRemitted = remitHamada + remitAhmed; const remaining = sales - collected;  const workersDeduction = deductWorkers ? workersTotal : 0; const dueCashFromAccountant = collected - totalRemitted - expensesTotal - workersDeduction; const totalOwnerEquity = dueCashFromAccountant + remaining + oldDebt; const netOperatingProfit = sales - sandCostTotal - monaCostTotal - expensesTotal;  return { sales, collected, remaining, oldDebt, workersTotal, fromWorkersTotal, sandCostTotal, monaCostTotal, expensesTotal, remitHamada, remitAhmed, totalRemitted, cashInHand: dueCashFromAccountant, dueCashFromAccountant, totalOwnerEquity, netOperatingProfit }; }  // ========================================================= // 7. توريد النقدية للشركة (م/ حماده أو أ/ أحمد) // ========================================================= function getMyRemittances() { const user = getCurrentUser(); if (!user) return []; return JSON.parse(localStorage.getItem(KEY_REMITTANCES) \vert{}\vert{} '[]').filter(r => r.siteId === user.id); }  function openRemittanceModal() { const user = getCurrentUser(); if (!user \vert{}\vert{} user.role !== 'site') return;  const bounds = getCurrentWeekBounds(); const m = calculatePeriodAndOldDebt(getMyEntries(), getMyExpenses(), getMyRemittances(), bounds.start, bounds.end, true);  Swal.fire({ title: `توريد نقدية للشركة (${user.name})`,
         html: `
           <div class="text-right space-y-3 text-xs">
             <div class="p-2.5 rounded-xl bg-teal-50 border border-teal-200 flex justify-between">
@@ -1434,12 +1200,9 @@
       const r = getMyRemittances().find(x => x.id === remitId);
       if (!r) return;
       let msg = `*شركة الرائد - إيصال توريد نقدية* 🏦\n`;
-      msg += `📍 الموقع: ${r.siteName}\n`;
-      msg += `📅 التاريخ: ${r.date}\n`;
-      msg += `👤 المستلم: *${r.recipient}*\n`;
-      msg += `💰 المبلغ المُورّد: *${Number(r.amount).toLocaleString()} ج.م*\n`;
-      if (r.note) msg += `📝 ملاحظات: ${r.note}`;
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+      msg += `📍 الموقع: ${r.siteName}\n`; msg += `📅 التاريخ: ${formatArabicPipeDate(r.date)}\n`;
+      msg += `👤 المستلم: *${r.recipient}*\n`; msg += `💰 المبلغ المُورّد: *${Number(r.amount).toLocaleString()} ج.م*\n`;
+      if (r.note) msg += `📝 ملاحظات: ${r.note}`; window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
     function deleteRemittance(id) {
@@ -1472,26 +1235,20 @@
 
     function renderSiteDashboard() {
       const bounds = getCurrentWeekBounds();
-      document.getElementById('dashWeekPeriodLabel').innerText = `فترة الأسبوع الحالي: من ${bounds.start} إلى ${bounds.end}`;
+      document.getElementById('dashWeekPeriodLabel').innerHTML =
+        `فترة الأسبوع الحالي: من ${renderDateBadgeHTML(bounds.start)} إلى ${renderDateBadgeHTML(bounds.end)}`;
 
       const allMyEntries = getMyEntries();
       const allMyExpenses = getMyExpenses();
       const allMyRemits = getMyRemittances();
       const m = calculatePeriodAndOldDebt(allMyEntries, allMyExpenses, allMyRemits, bounds.start, bounds.end, true);
 
-      document.getElementById('dashAllSales').innerText = `${m.sales.toLocaleString()} ج.م`;
-      document.getElementById('dashAllCollected').innerText = `${m.collected.toLocaleString()} ج.م`;
-      document.getElementById('dashAllRemaining').innerText = `${m.remaining.toLocaleString()} ج.م`;
-      document.getElementById('dashOldDebt').innerText = `${m.oldDebt.toLocaleString()} ج.م`;
-      document.getElementById('dashSandCost').innerText = `${m.sandCostTotal.toLocaleString()} ج.م`;
-      document.getElementById('dashMonaCost').innerText = `${m.monaCostTotal.toLocaleString()} ج.م`;
-      document.getElementById('dashWorkersTotal').innerText = `${m.workersTotal.toLocaleString()} ج.م`;
-      document.getElementById('dashFromWorkersTotal').innerText = `${m.fromWorkersTotal.toLocaleString()} ج.م`;
-      document.getElementById('dashExpensesTotal').innerText = `${m.expensesTotal.toLocaleString()} ج.م`;
-
-      document.getElementById('dashRemitHamada').innerText = `${m.remitHamada.toLocaleString()} ج.م`;
-      document.getElementById('dashRemitAhmed').innerText = `${m.remitAhmed.toLocaleString()} ج.م`;
-      document.getElementById('dashCashInHand').innerText = `${m.cashInHand.toLocaleString()} ج.م`;
+      document.getElementById('dashAllSales').innerText = `${m.sales.toLocaleString()} ج.م`; document.getElementById('dashAllCollected').innerText = `${m.collected.toLocaleString()} ج.م`;
+      document.getElementById('dashAllRemaining').innerText = `${m.remaining.toLocaleString()} ج.م`; document.getElementById('dashOldDebt').innerText = `${m.oldDebt.toLocaleString()} ج.م`;
+      document.getElementById('dashSandCost').innerText = `${m.sandCostTotal.toLocaleString()} ج.م`; document.getElementById('dashMonaCost').innerText = `${m.monaCostTotal.toLocaleString()} ج.م`;
+      document.getElementById('dashWorkersTotal').innerText = `${m.workersTotal.toLocaleString()} ج.م`; document.getElementById('dashFromWorkersTotal').innerText = `${m.fromWorkersTotal.toLocaleString()} ج.م`;
+      document.getElementById('dashExpensesTotal').innerText = `${m.expensesTotal.toLocaleString()} ج.م`;  document.getElementById('dashRemitHamada').innerText = `${m.remitHamada.toLocaleString()} ج.م`;
+      document.getElementById('dashRemitAhmed').innerText = `${m.remitAhmed.toLocaleString()} ج.م`; document.getElementById('dashCashInHand').innerText = `${m.cashInHand.toLocaleString()} ج.م`;
 
       // 1. جدول التوريدات
       const weekRemits = allMyRemits.filter(r => r.date >= bounds.start && r.date <= bounds.end);
@@ -1505,7 +1262,7 @@
             : 'bg-sky-500/15 text-sky-700 dark:text-sky-400 border-sky-500/30';
           return `
             <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-              <td class="p-2.5 font-mono text-slate-500 whitespace-nowrap">${r.date}</td>
+              <td class="p-2.5 text-slate-700 dark:text-slate-300 whitespace-nowrap">${renderDateBadgeHTML(r.date)}</td>
               <td class="p-2.5 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-lg border font-black ${badgeClass}">${r.recipient}</span></td>
               <td class="p-2.5 font-black text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${Number(r.amount).toLocaleString()} ج.م</td>
               <td class="p-2.5 text-slate-500">${r.note || '-'}</td>
@@ -1533,7 +1290,7 @@
         expBody.innerHTML = weekExpenses.map((ex, idx) => `
           <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
             <td class="p-2.5 text-center font-bold text-slate-500">${idx + 1}</td>
-            <td class="p-2.5 font-mono text-slate-500 whitespace-nowrap">${ex.date}</td>
+            <td class="p-2.5 text-slate-700 dark:text-slate-300 whitespace-nowrap">${renderDateBadgeHTML(ex.date)}</td>
             <td class="p-2.5 font-bold text-slate-900 dark:text-white">${ex.note}</td>
             <td class="p-2.5 font-black text-orange-600 dark:text-orange-400 whitespace-nowrap">${Number(ex.amount).toLocaleString()} ج.م</td>
             <td class="p-2.5 text-center">
@@ -1700,908 +1457,11 @@
       const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]').filter(a => a.role === 'site');
       const sel = document.getElementById('adminSiteFilter');
       sel.innerHTML = `<option value="ALL">عرض كل المواقع (10 مواقع)</option>` +
-        accounts.map(s => `<option value="${s.id}">${s.name} (${s.username})</option>`).join('');
-    }
-
-    function renderAdminDashboard() {
-      const start = document.getElementById('adminStartDate').value;
-      const end = document.getElementById('adminEndDate').value;
-      const deductWorkers = document.getElementById('deductWorkersFromCashToggle')?.checked ?? true;
-      document.getElementById('adminPeriodLabel').innerText = `الفترة: من ${start} إلى ${end}`;
-
-      const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]').filter(a => a.role === 'site');
-      const rawAllEntries = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]');
-      const rawAllExpenses = JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]');
-      const rawAllRemits = JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]');
-
-      const globalMetrics = calculatePeriodAndOldDebt(rawAllEntries, rawAllExpenses, rawAllRemits, start, end, deductWorkers);
-
-      document.getElementById('admDueCashFromAccountants').innerText = `${globalMetrics.dueCashFromAccountant.toLocaleString()} ج.م`;
-      document.getElementById('admTotalOwnerEquity').innerText = `${globalMetrics.totalOwnerEquity.toLocaleString()} ج.م`;
-      document.getElementById('admNetOperatingProfit').innerText = `${globalMetrics.netOperatingProfit.toLocaleString()} ج.م`;
-
-      document.getElementById('admTotalSales').innerText = `${globalMetrics.sales.toLocaleString()} ج.م`;
-      document.getElementById('admTotalCollected').innerText = `${globalMetrics.collected.toLocaleString()} ج.م`;
-      document.getElementById('admTotalRemaining').innerText = `${globalMetrics.remaining.toLocaleString()} ج.م`;
-      document.getElementById('admTotalOldDebt').innerText = `${globalMetrics.oldDebt.toLocaleString()} ج.م`;
-      document.getElementById('admTotalSandCost').innerText = `${globalMetrics.sandCostTotal.toLocaleString()} ج.م`;
-      document.getElementById('admTotalMonaCost').innerText = `${globalMetrics.monaCostTotal.toLocaleString()} ج.م`;
-      document.getElementById('admTotalWorkers').innerText = `${globalMetrics.workersTotal.toLocaleString()} ج.م`;
-      document.getElementById('admTotalFromWorkers').innerText = `${globalMetrics.fromWorkersTotal.toLocaleString()} ج.م`;
-      document.getElementById('admTotalExpenses').innerText = `${globalMetrics.expensesTotal.toLocaleString()} ج.م`;
-
-      document.getElementById('admRemitHamada').innerText = `${globalMetrics.remitHamada.toLocaleString()} ج.م`;
-      document.getElementById('admRemitAhmed').innerText = `${globalMetrics.remitAhmed.toLocaleString()} ج.م`;
-
-      const sitesBody = document.getElementById('adminSitesBreakdownBody');
-      sitesBody.innerHTML = accounts.map(site => {
-        const sEntries = rawAllEntries.filter(e => e.siteId === site.id);
-        const sExpenses = rawAllExpenses.filter(ex => ex.siteId === site.id);
-        const sRemits = rawAllRemits.filter(r => r.siteId === site.id);
-        const sm = calculatePeriodAndOldDebt(sEntries, sExpenses, sRemits, start, end, deductWorkers);
-        const totalClientDebt = sm.remaining + sm.oldDebt;
-
-        return `
-          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-            <td class="p-2.5 font-black text-slate-900 dark:text-white whitespace-nowrap">${site.name}</td>
-            <td class="p-2.5 font-bold text-amber-600 dark:text-amber-400">${sm.sales.toLocaleString()}</td>
-            <td class="p-2.5 font-bold text-emerald-600 dark:text-emerald-400">${sm.collected.toLocaleString()}</td>
-            <td class="p-2.5 font-bold text-indigo-600 dark:text-indigo-400">${sm.remitHamada.toLocaleString()}</td>
-            <td class="p-2.5 font-bold text-sky-600 dark:text-sky-400">${sm.remitAhmed.toLocaleString()}</td>
-            <td class="p-2.5 font-bold text-orange-600 dark:text-orange-400">${sm.expensesTotal.toLocaleString()}</td>
-            <td class="p-2.5 font-bold text-purple-600 dark:text-purple-400">${sm.workersTotal.toLocaleString()}</td>
-            <td class="p-2.5 bg-teal-500/10 font-black text-teal-700 dark:text-teal-300 text-sm whitespace-nowrap">${sm.dueCashFromAccountant.toLocaleString()} ج.م</td>
-            <td class="p-2.5 font-bold text-rose-600 dark:text-rose-400">${totalClientDebt.toLocaleString()}</td>
-            <td class="p-2.5 font-black ${sm.netOperatingProfit >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600'}">${sm.netOperatingProfit.toLocaleString()}</td>
-            <td class="p-2.5 text-center whitespace-nowrap space-x-1 space-x-reverse">
-              <button onclick="openSiteSettlementStatement('${site.id}')" class="px-2.5 py-1 bg-teal-600 hover:bg-teal-500 text-white rounded-lg text-[11px] font-bold transition">
-                ⚖️ تقفيل الحساب
-              </button>
-              <button onclick="adminEnterSite('${site.id}')" class="px-2 py-1 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 rounded-lg text-[11px] font-bold transition">
-                دخول
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      const periodEntries = rawAllEntries.filter(e => e.date >= start && e.date <= end);
-      const filterSite = document.getElementById('adminSiteFilter').value;
-      const filteredEntries = filterSite === 'ALL' ? periodEntries : periodEntries.filter(e => e.siteId === filterSite);
-      const entriesBody = document.getElementById('adminAllEntriesBody');
-
-      if (filteredEntries.length === 0) {
-        entriesBody.innerHTML = '<tr><td colspan="7" class="p-5 text-center text-slate-400">لا توجد حركات مسجلة في هذه الفترة.</td></tr>';
-      } else {
-        entriesBody.innerHTML = filteredEntries.map(e => {
-          const siteObj = accounts.find(a => a.id === e.siteId);
-          return `
-            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-              <td class="p-2.5 font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">${siteObj ? siteObj.name : '-'}</td>
-              <td class="p-2.5 font-mono text-slate-500 whitespace-nowrap">${e.date}</td>
-              <td class="p-2.5 font-bold whitespace-nowrap">${e.clientName}</td>
-              <td class="p-2.5">${formatItemsHorizontalHTML(e.items)}</td>
-              <td class="p-2.5 font-bold whitespace-nowrap">${e.total.toLocaleString()}</td>
-              <td class="p-2.5 font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${e.paid.toLocaleString()}</td>
-              <td class="p-2.5 font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">${e.remaining.toLocaleString()}</td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      // جدول مصروفات المواقع للإدارة
-      const periodExpenses = rawAllExpenses.filter(ex => ex.date >= start && ex.date <= end);
-      const filteredExpenses = filterSite === 'ALL' ? periodExpenses : periodExpenses.filter(ex => ex.siteId === filterSite);
-      const admExpBody = document.getElementById('adminAllExpensesBody');
-      if (filteredExpenses.length === 0) {
-        admExpBody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-slate-400">لا توجد مصروفات مسجلة في هذه الفترة.</td></tr>';
-      } else {
-        admExpBody.innerHTML = filteredExpenses.map(ex => {
-          const siteObj = accounts.find(a => a.id === ex.siteId);
-          return `
-            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-              <td class="p-2.5 font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">${siteObj ? siteObj.name : (ex.siteName || '-')}</td>
-              <td class="p-2.5 font-mono text-slate-500 whitespace-nowrap">${ex.date}</td>
-              <td class="p-2.5 font-bold">${ex.note}</td>
-              <td class="p-2.5 font-black text-orange-600 dark:text-orange-400 whitespace-nowrap">${Number(ex.amount).toLocaleString()} ج.م</td>
-            </tr>
-          `;
-        }).join('');
-      }
-    }
-
-    function openSiteSettlementStatement(siteId) {
-      const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]');
-      const site = accounts.find(a => a.id === siteId);
-      if (!site) return;
-
-      const start = document.getElementById('adminStartDate').value;
-      const end = document.getElementById('adminEndDate').value;
-      const deductWorkers = document.getElementById('deductWorkersFromCashToggle')?.checked ?? true;
-
-      const sEntries = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]').filter(e => e.siteId === siteId);
-      const sExpenses = JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]').filter(ex => ex.siteId === siteId);
-      const sRemits = JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]').filter(r => r.siteId === siteId);
-
-      const m = calculatePeriodAndOldDebt(sEntries, sExpenses, sRemits, start, end, deductWorkers);
-
-      Swal.fire({
-        title: `⚖️ كشف تقفيل موقع: ${site.name}`,
-        width: 540,
-        html: `
-          <div class="text-right space-y-2.5 text-xs">
-            <div class="text-center text-slate-500 font-bold pb-1 border-b">الفترة: من ${start} إلى ${end}</div>
-            
-            <div class="p-2.5 rounded-xl bg-slate-100 space-y-1.5 text-slate-800">
-              <div class="flex justify-between"><span>(+) إجمالي التحصيل من العملاء:</span><b class="text-emerald-700">${m.collected.toLocaleString()} ج.م</b></div>
-              <div class="flex justify-between"><span>(-) توريدات مُسلمة لـ م/ حماده:</span><b class="text-indigo-700">-${m.remitHamada.toLocaleString()} ج.م</b></div>
-              <div class="flex justify-between"><span>(-) توريدات مُسلمة لـ أ/ أحمد:</span><b class="text-sky-700">-${m.remitAhmed.toLocaleString()} ج.م</b></div>
-              <div class="flex justify-between"><span>(-) مصاريف الموقع:</span><b class="text-orange-700">-${m.expensesTotal.toLocaleString()} ج.م</b></div>
-              ${deductWorkers ? `<div class="flex justify-between"><span>(-) بند العمال:</span><b class="text-purple-700">-${m.workersTotal.toLocaleString()} ج.م</b></div>` : ''}
-            </div>
-
-            <div class="p-3 rounded-xl bg-teal-600 text-white flex justify-between items-center font-black text-sm">
-              <span>💰 المستحق لك كاش في يد المحاسب:</span>
-              <span>${m.dueCashFromAccountant.toLocaleString()} ج.م</span>
-            </div>
-
-            <div class="p-2.5 rounded-xl bg-slate-100 space-y-1.5 text-slate-800">
-              <div class="flex justify-between"><span>(+) متبقي العملاء (الأسبوع الحالي):</span><b class="text-rose-600">${m.remaining.toLocaleString()} ج.م</b></div>
-              <div class="flex justify-between"><span>(+) متبقي العملاء (القديم المرحل):</span><b class="text-pink-600">${m.oldDebt.toLocaleString()} ج.م</b></div>
-              <div class="flex justify-between border-t pt-1.5 font-black text-amber-800">
-                <span>💎 إجمالي حقك الكلي (كاش + آجل):</span>
-                <span>${m.totalOwnerEquity.toLocaleString()} ج.م</span>
-              </div>
-            </div>
-
-            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1 text-slate-800">
-              <div class="flex justify-between"><span>إجمالي مبيعات الموقع:</span><b>${m.sales.toLocaleString()} ج.م</b></div>
-              <div class="flex justify-between"><span>(-) تكلفة تشوين الرمل والمون:</span><b>-${(m.sandCostTotal + m.monaCostTotal).toLocaleString()} ج.م</b></div>
-              <div class="flex justify-between"><span>(-) المصاريف:</span><b>-${m.expensesTotal.toLocaleString()} ج.م</b></div>
-              <div class="flex justify-between border-t border-emerald-200 pt-1 font-black text-emerald-800">
-                <span>📈 صافي ربح الموقع:</span>
-                <span>${m.netOperatingProfit.toLocaleString()} ج.م</span>
-              </div>
-            </div>
-          </div>
-        `,
-        showCancelButton: true,
-        confirmButtonText: '<i class="fa-brands fa-whatsapp"></i> إرسال التقفيل للمحاسب واتساب',
-        cancelButtonText: 'إغلاق',
-        confirmButtonColor: '#10b981'
-      }).then(res => {
-        if (res.isConfirmed) {
-          let msg = `*شركة الرائد - كشف تقفيل حساب موقع (${site.name})* ⚖️\n`;
-          msg += `📅 الفترة: من ${start} إلى ${end}\n`;
-          msg += `──────────────────\n`;
-          msg += `✅ إجمالي التحصيل: ${m.collected.toLocaleString()} ج.م\n`;
-          msg += `🤝 توريد م/ حماده: ${m.remitHamada.toLocaleString()} ج.م\n`;
-          msg += `🤝 توريد أ/ أحمد: ${m.remitAhmed.toLocaleString()} ج.م\n`;
-          msg += `🧾 المصاريف: ${m.expensesTotal.toLocaleString()} ج.م\n`;
-          if (deductWorkers) msg += `👷 العمال: ${m.workersTotal.toLocaleString()} ج.م\n`;
-          msg += `──────────────────\n`;
-          msg += `💰 *المستحق للشركة كاش باليد:* ${m.dueCashFromAccountant.toLocaleString()} ج.م\n`;
-          msg += `⚠️ *آجل العملاء (أسبوعي + قديم):* ${(m.remaining + m.oldDebt).toLocaleString()} ج.م\n`;
-          msg += `💎 *إجمالي حق الشركة الكلي:* ${m.totalOwnerEquity.toLocaleString()} ج.م`;
-          window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
-        }
-      });
-    }
-
-    function adminEnterSite(siteId) {
-      localStorage.setItem(KEY_ACTIVE_USER, siteId);
-      checkAuth();
-    }
-
-    // =========================================================
-    // 10. إدارة العملاء وكشف العميل اليومي
-    // =========================================================
-    function renderClientsGrid() {
-      const clients = getMyClients();
-      const entries = getMyEntries();
-      const bounds = getCurrentWeekBounds();
-      const search = (document.getElementById('clientSearchInput').value || '').trim().toLowerCase();
-
-      const filtered = clients.filter(c => c.name.toLowerCase().includes(search));
-      const grid = document.getElementById('clientsCardsGrid');
-
-      grid.innerHTML = filtered.map(c => {
-        const cEntries = entries.filter(e => e.clientId === c.id);
-        const weekE = cEntries.filter(e => e.date >= bounds.start && e.date <= bounds.end);
-        const oldE = cEntries.filter(e => e.date < bounds.start);
-
-        const weekBal = weekE.reduce((s, e) => s + e.total, 0) - weekE.reduce((s, e) => s + e.paid, 0);
-        const oldBal = oldE.reduce((s, e) => s + e.total, 0) - oldE.reduce((s, e) => s + e.paid, 0);
-
-        return `
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-500/50 rounded-2xl p-3.5 flex flex-col justify-between gap-3 shadow-sm transition">
-            <div class="flex justify-between items-start gap-2">
-              <div>
-                <h3 class="text-sm font-black text-slate-900 dark:text-white">${c.name}</h3>
-                <span class="text-[10px] text-slate-500">${cEntries.length} حركة مسجلة</span>
-              </div>
-              <button onclick="renameClient('${c.id}')" title="تعديل اسم العميل" class="text-slate-400 hover:text-amber-500 text-xs p-1">
-                <i class="fa-solid fa-pen"></i>
-              </button>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 dark:bg-slate-950 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800">
-              <div>
-                <span class="text-[10px] text-slate-500 block">متبقي الأسبوع:</span>
-                <b class="font-black ${weekBal > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">${weekBal.toLocaleString()} ج.م</b>
-              </div>
-              <div class="border-r border-slate-200 dark:border-slate-800 pr-2">
-                <span class="text-[10px] text-slate-500 block">المتبقي القديم:</span>
-                <b class="font-black ${oldBal > 0 ? 'text-pink-600 dark:text-pink-400' : 'text-slate-400'}">${oldBal.toLocaleString()} ج.م</b>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2">
-              <button onclick="openClientSheet('${c.id}')" class="col-span-2 py-2 bg-amber-600/15 hover:bg-amber-600 text-amber-700 dark:text-amber-400 hover:text-white border border-amber-500/30 rounded-xl text-xs font-bold transition">
-                فتح الكشف
-              </button>
-              <button onclick="quickCollectPayment('${c.id}')" class="py-2 bg-emerald-600/15 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-400 hover:text-white border border-emerald-500/30 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1">
-                <i class="fa-solid fa-hand-holding-dollar"></i> تحصيل
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function addNewClientPrompt() {
-      const user = getCurrentUser();
-      if (!user) return;
-      const name = prompt('اكتب اسم العميل / المهندس الجديد:');
-      if (!name || !name.trim()) return;
-      const all = JSON.parse(localStorage.getItem(KEY_CLIENTS) || '[]');
-      all.unshift({ id: 'CL-' + Date.now(), siteId: user.id, name: name.trim() });
-      localStorage.setItem(KEY_CLIENTS, JSON.stringify(all));
-      refreshAllViews();
-    }
-
-    function renameClient(clientId) {
-      const all = JSON.parse(localStorage.getItem(KEY_CLIENTS) || '[]');
-      const client = all.find(c => c.id === clientId);
-      if (!client) return;
-      const newName = prompt('تعديل اسم العميل:', client.name);
-      if (newName && newName.trim()) {
-        client.name = newName.trim();
-        localStorage.setItem(KEY_CLIENTS, JSON.stringify(all));
-        refreshAllViews();
-      }
-    }
-
-    function quickCollectPayment(clientId) {
-      const user = getCurrentUser();
-      const client = getMyClients().find(c => c.id === clientId);
-      if (!client || !user) return;
-
-      const cEntries = getMyEntries().filter(e => e.clientId === clientId);
-      const balance = cEntries.reduce((s, e) => s + e.total, 0) - cEntries.reduce((s, e) => s + e.paid, 0);
-
-      Swal.fire({
-        title: `تحصيل دفعة من: ${client.name}`,
-        html: `
-          <div class="text-right space-y-3 text-xs">
-            <div class="p-2.5 rounded-xl bg-slate-100 border flex justify-between">
-              <span>إجمالي الرصيد المتبقي حالياً:</span>
-              <b class="text-rose-600 font-black">${balance.toLocaleString()} ج.م</b>
-            </div>
-            <div>
-              <label class="block font-bold mb-1">تاريخ التحصيل:</label>
-              <input type="date" id="swal-pay-date" value="${todayStr}" class="w-full border rounded-xl p-2 font-bold text-slate-900">
-            </div>
-            <div>
-              <label class="block text-emerald-700 font-bold mb-1">المبلغ المحصّل من العميل (ج.م):</label>
-              <input type="number" step="any" id="swal-pay-amount" placeholder="اكتب المبلغ..." class="w-full border rounded-xl p-2.5 text-base text-emerald-700 font-black">
-            </div>
-          </div>
-        `,
-        showCancelButton: true,
-        confirmButtonText: '💾 تسجيل التحصيل',
-        cancelButtonText: 'إلغاء',
-        confirmButtonColor: '#10b981',
-        preConfirm: () => {
-          const amt = parseFloat(document.getElementById('swal-pay-amount').value) || 0;
-          const dt = document.getElementById('swal-pay-date').value || todayStr;
-          if (amt <= 0) {
-            Swal.showValidationMessage('يرجى إدخال مبلغ صحيح أكبر من صفر');
-            return false;
-          }
-          return { amt, dt };
-        }
-      }).then((res) => {
-        if (res.isConfirmed) {
-          const allEntries = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]');
-          allEntries.unshift({
-            id: 'ENT-' + Date.now(),
-            siteId: user.id,
-            clientId: client.id,
-            clientName: client.name,
-            date: res.value.dt,
-            items: [],
-            total: 0,
-            paid: res.value.amt,
-            remaining: -res.value.amt
-          });
-          localStorage.setItem(KEY_ENTRIES, JSON.stringify(allEntries));
-          if (currentClientId === client.id) renderClientHistory();
-          refreshAllViews();
-          Swal.fire({ icon: 'success', title: `تم تحصيل ${res.value.amt.toLocaleString()} ج.م`, timer: 1300, showConfirmButton: false });
-        }
-      });
-    }
-
-    function openClientSheet(clientId) {
-      currentClientId = clientId;
-      const client = getMyClients().find(c => c.id === clientId);
-      if (!client) return;
-
-      document.getElementById('modalClientName').innerText = client.name;
-      document.getElementById('entryDate').value = document.getElementById('dailyFilterDate').value || todayStr;
-      document.getElementById('entryPaidAmount').value = '';
-      document.getElementById('workersAmount').value = '';
-      document.getElementById('fromWorkersAmount').value = '';
-
-      itemRowsCount = 14;
-      buildVerticalInputs();
-      recalcVerticalTotals();
-      renderClientHistory();
-      document.getElementById('clientSheetModal').classList.remove('hidden');
-    }
-
-    function closeClientModal() {
-      document.getElementById('clientSheetModal').classList.add('hidden');
-      currentClientId = null;
-    }
-
-    function addMoreItemRow() {
-      const currentData = collectVerticalItemsData();
-      itemRowsCount++;
-      buildVerticalInputs(currentData);
-      recalcVerticalTotals();
-    }
-
-    function buildVerticalInputs(savedItems = []) {
-      const tbody = document.getElementById('verticalEntryRows');
-      const catalog = getMaterialsCatalog();
-      let html = '';
-
-      for (let i = 0; i < itemRowsCount; i++) {
-        const pre = savedItems[i] || { name: '', qty: '', price: '' };
-        let optionsHtml = `<option value="">-- اختر الصنف --</option>`;
-        catalog.forEach(item => {
-          const selected = (pre.name === item.name) ? 'selected' : '';
-          optionsHtml += `<option value="${item.name}" ${selected}>${item.name}</option>`;
-        });
-
-        html += `
-          <tr class="bg-white dark:bg-slate-950">
-            <td class="p-1.5 border-l border-slate-200 dark:border-slate-800 text-slate-500 font-bold">${i + 1}</td>
-            <td class="p-1 border-l border-slate-200 dark:border-slate-800">
-              <select data-row="${i}" data-field="name" class="v-input w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-1.5 font-bold outline-none text-right">
-                ${optionsHtml}
-              </select>
-            </td>
-            <td class="p-1 border-l border-slate-200 dark:border-slate-800">
-              <input type="number" step="any" data-row="${i}" data-field="qty" value="${pre.qty}" placeholder="0" oninput="recalcVerticalTotals()" class="v-input w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg p-1.5 text-amber-600 dark:text-amber-400 text-center font-bold outline-none">
-            </td>
-            <td class="p-1 border-l border-slate-200 dark:border-slate-800">
-              <input type="number" step="any" data-row="${i}" data-field="price" value="${pre.price}" placeholder="0" oninput="recalcVerticalTotals()" class="v-input w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg p-1.5 text-emerald-600 dark:text-emerald-400 text-center font-bold outline-none">
-            </td>
-            <td class="p-1.5 font-black whitespace-nowrap" id="rowTotal-${i}">0</td>
-          </tr>
-        `;
-      }
-      tbody.innerHTML = html;
-    }
-
-    function collectVerticalItemsData() {
-      const items = [];
-      for (let i = 0; i < itemRowsCount; i++) {
-        const nameEl = document.querySelector(`.v-input[data-row="${i}"][data-field="name"]`);
-        const qtyEl = document.querySelector(`.v-input[data-row="${i}"][data-field="qty"]`);
-        const priceEl = document.querySelector(`.v-input[data-row="${i}"][data-field="price"]`);
-        if (nameEl) {
-          items.push({ name: nameEl.value.trim(), qty: qtyEl.value, price: priceEl.value });
-        }
-      }
-      return items;
-    }
-
-    function recalcVerticalTotals() {
-      let grandTotal = 0;
-      for (let i = 0; i < itemRowsCount; i++) {
-        const qtyEl = document.querySelector(`.v-input[data-row="${i}"][data-field="qty"]`);
-        const priceEl = document.querySelector(`.v-input[data-row="${i}"][data-field="price"]`);
-        const rowDisp = document.getElementById(`rowTotal-${i}`);
-        const q = parseFloat(qtyEl?.value) || 0;
-        const p = parseFloat(priceEl?.value) || 0;
-        const rowTotal = q * p;
-        if (rowDisp) rowDisp.innerText = rowTotal > 0 ? rowTotal.toLocaleString() : '0';
-        grandTotal += rowTotal;
-      }
-
-      grandTotal += (parseFloat(document.getElementById('workersAmount').value) || 0);
-      grandTotal += (parseFloat(document.getElementById('fromWorkersAmount').value) || 0);
-
-      const paid = parseFloat(document.getElementById('entryPaidAmount').value) || 0;
-      document.getElementById('entryLiveTotal').innerText = `${grandTotal.toLocaleString()} ج.م`;
-      document.getElementById('entryLiveRemaining').innerText = `${(grandTotal - paid).toLocaleString()} ج.م`;
-    }
-
-    function saveClientDailyEntry() {
-      const user = getCurrentUser();
-      if (!user) return;
-
-      const rawItems = collectVerticalItemsData();
-      const validItems = [];
-      let grandTotal = 0;
-
-      rawItems.forEach(it => {
-        const q = parseFloat(it.qty) || 0;
-        const p = parseFloat(it.price) || 0;
-        if (it.name && (q > 0 || p > 0)) {
-          const lineTotal = q * p;
-          validItems.push({ name: it.name, qty: q, price: p, total: lineTotal, isFixedAmount: false });
-          grandTotal += lineTotal;
-        }
-      });
-
-      const workersAmt = parseFloat(document.getElementById('workersAmount').value) || 0;
-      if (workersAmt > 0) {
-        validItems.push({ name: 'العمال', qty: 1, price: workersAmt, total: workersAmt, isFixedAmount: true });
-        grandTotal += workersAmt;
-      }
-
-      const fromWorkersAmt = parseFloat(document.getElementById('fromWorkersAmount').value) || 0;
-      if (fromWorkersAmt > 0) {
-        validItems.push({ name: 'من العمال', qty: 1, price: fromWorkersAmt, total: fromWorkersAmt, isFixedAmount: true });
-        grandTotal += fromWorkersAmt;
-      }
-
-      const paid = parseFloat(document.getElementById('entryPaidAmount').value) || 0;
-      const date = document.getElementById('entryDate').value || todayStr;
-
-      if (validItems.length === 0 && paid <= 0) {
-        alert('يرجى اختيار صنف وإدخال الكمية والسعر أو إدخال مبلغ محصل!');
-        return;
-      }
-
-      const client = getMyClients().find(c => c.id === currentClientId);
-      const allEntries = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]');
-
-      allEntries.unshift({
-        id: 'ENT-' + Date.now(),
-        siteId: user.id,
-        clientId: currentClientId,
-        clientName: client ? client.name : 'عميل',
-        date,
-        items: validItems,
-        total: grandTotal,
-        paid,
-        remaining: grandTotal - paid
-      });
-
-      localStorage.setItem(KEY_ENTRIES, JSON.stringify(allEntries));
-      itemRowsCount = 14;
-      buildVerticalInputs();
-      document.getElementById('workersAmount').value = '';
-      document.getElementById('fromWorkersAmount').value = '';
-      document.getElementById('entryPaidAmount').value = '';
-      recalcVerticalTotals();
-      renderClientHistory();
-      refreshAllViews();
-
-      Swal.fire({ icon: 'success', title: 'تم حفظ الكشف بنجاح', timer: 1100, showConfirmButton: false });
-    }
-
-    function formatItemsHorizontalHTML(items) {
-      if (!items || items.length === 0) {
-        return '<span class="inline-flex items-center gap-1 bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 px-2.5 py-1 rounded-lg font-bold whitespace-nowrap">💵 تحصيل دفعة نقدية</span>';
-      }
-      return `<div class="flex flex-wrap gap-1.5 items-center">` + items.map(i => {
-        if (i.isFixedAmount || i.name === 'العمال' || i.name === 'من العمال') {
-          const badgeColor = i.name === 'العمال' ? 'border-purple-500/40 text-purple-700 dark:text-purple-300' : 'border-blue-500/40 text-blue-700 dark:text-blue-300';
-          return `<span class="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-950 border ${badgeColor} px-2.5 py-1 rounded-lg whitespace-nowrap font-bold">
-            <span>${i.name}:</span>
-            <span>${Number(i.total).toLocaleString()}</span>
-          </span>`;
-        }
-        return `<span class="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 px-2.5 py-1 rounded-lg whitespace-nowrap">
-          <strong class="text-amber-600 dark:text-amber-400">${i.name}:</strong>
-          <span>${i.qty} × ${Number(i.price).toLocaleString()}</span>
-          <span class="text-slate-400">=</span>
-          <strong class="text-emerald-600 dark:text-emerald-400">${Number(i.total).toLocaleString()}</strong>
-        </span>`;
-      }).join('') + `</div>`;
-    }
-
-    function renderClientHistory() {
-      const entries = getMyEntries().filter(e => e.clientId === currentClientId);
-      const bounds = getCurrentWeekBounds();
-      const weekE = entries.filter(e => e.date >= bounds.start && e.date <= bounds.end);
-      const oldE = entries.filter(e => e.date < bounds.start);
-
-      const weekBal = weekE.reduce((s, e) => s + e.total, 0) - weekE.reduce((s, e) => s + e.paid, 0);
-      const oldBal = oldE.reduce((s, e) => s + e.total, 0) - oldE.reduce((s, e) => s + e.paid, 0);
-
-      document.getElementById('modalClientWeekBalance').innerText = `${weekBal.toLocaleString()} ج.م`;
-      document.getElementById('modalClientOldBalance').innerText = `${oldBal.toLocaleString()} ج.م`;
-
-      const tbody = document.getElementById('clientHistoryTableBody');
-      if (entries.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-slate-400">لا توجد كشوفات مسجلة لهذا العميل بعد.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = entries.map(e => `
-        <tr>
-          <td class="p-2 font-mono text-[11px] text-slate-500 whitespace-nowrap">${e.date}</td>
-          <td class="p-2">${formatItemsHorizontalHTML(e.items)}</td>
-          <td class="p-2 font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">${e.total.toLocaleString()} ج</td>
-          <td class="p-2 font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${e.paid.toLocaleString()} ج</td>
-          <td class="p-2 font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">${e.remaining.toLocaleString()} ج</td>
-          <td class="p-2 text-center whitespace-nowrap">
-            <div class="inline-flex items-center gap-1.5">
-              <button onclick="openWhatsAppChoice('${e.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold flex items-center gap-1">
-                <i class="fa-brands fa-whatsapp"></i> إرسال
-              </button>
-              <button onclick="deleteEntry('${e.id}')" class="p-1.5 text-rose-500 hover:text-rose-400">
-                <i class="fa-solid fa-trash-can"></i>
-              </button>
-            </div>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function deleteEntry(id) {
-      if (!confirm('هل أنت متأكد من حذف هذا السجل؟')) return;
-      const all = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]').filter(e => e.id !== id);
-      localStorage.setItem(KEY_ENTRIES, JSON.stringify(all));
-      if (currentClientId) renderClientHistory();
-      refreshAllViews();
-    }
-
-    function buildWhatsAppMessage(e, mode) {
-      const user = getCurrentUser();
-      let msg = `*شركة الرائد لتوريدات مواد البناء*\n`;
-      if (user) msg += `📍 الموقع: ${user.name}\n`;
-      if (mode === 'accounts') msg += `📋 *(نسخة الحسابات)*\n`;
-      msg += `📅 التاريخ: ${e.date}\n`;
-      msg += `👷 العميل: ${e.clientName}\n`;
-      msg += `──────────────\n`;
-
-      if (e.items && e.items.length > 0) {
-        if (mode === 'client') {
-          let combinedWorkersTotal = 0;
-          let lineIdx = 1;
-          e.items.forEach(i => {
-            if (i.name === 'العمال' || i.name === 'من العمال') {
-              combinedWorkersTotal += Number(i.total) || 0;
-            } else {
-              msg += `${lineIdx++}. ${i.name}: ${i.qty} × ${Number(i.price).toLocaleString()} = ${Number(i.total).toLocaleString()} ج.م\n`;
-            }
-          });
-          if (combinedWorkersTotal > 0) {
-            msg += `${lineIdx++}. العمال: ${combinedWorkersTotal.toLocaleString()} ج.م\n`;
-          }
-        } else {
-          e.items.forEach((i, idx) => {
-            if (i.isFixedAmount || i.name === 'العمال' || i.name === 'من العمال') {
-              msg += `${idx + 1}. ${i.name}: ${Number(i.total).toLocaleString()} ج.م\n`;
-            } else {
-              msg += `${idx + 1}. ${i.name}: ${i.qty} × ${Number(i.price).toLocaleString()} = ${Number(i.total).toLocaleString()} ج.م\n`;
-            }
-          });
-        }
-      } else {
-        msg += `• 💵 سداد دفعة نقدية من الحساب\n`;
-      }
-
-      msg += `──────────────\n`;
-      if (e.total > 0) msg += `💰 *الإجمالي الكلي:* ${e.total.toLocaleString()} ج.م\n`;
-      msg += `✅ *المحصّل:* ${e.paid.toLocaleString()} ج.م\n`;
-      if (e.total > 0) msg += `⚠️ *المتبقي من اليوم:* ${e.remaining.toLocaleString()} ج.م`;
-      return msg;
-    }
-
-    function openWhatsAppChoice(id) {
-      const e = getMyEntries().find(x => x.id === id);
-      if (!e) return;
-
-      Swal.fire({
-        title: 'اختر جهة إرسال الفاتورة',
-        text: `العميل: ${e.clientName}`,
-        showDenyButton: true,
-        showCancelButton: true,
-        confirmButtonText: 'إرسال للعميل',
-        denyButtonText: 'إرسال للحسابات',
-        cancelButtonText: 'إلغاء',
-        confirmButtonColor: '#10b981',
-        denyButtonColor: '#3b82f6'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          window.open(`https://wa.me/?text=${encodeURIComponent(buildWhatsAppMessage(e, 'client'))}`, '_blank');
-        } else if (result.isDenied) {
-          window.open(`https://wa.me/?text=${encodeURIComponent(buildWhatsAppMessage(e, 'accounts'))}`, '_blank');
-        }
-      });
-    }
-
-    // =========================================================
-    // 11. جدول تقفيل اليوم وتقفيل الخميس الأسبوعي
-    // =========================================================
-    function renderDailyTable() {
-      const date = document.getElementById('dailyFilterDate').value;
-      const dayEntries = getMyEntries().filter(e => e.date === date);
-
-      let sales = 0, collected = 0, rem = 0;
-      dayEntries.forEach(e => { sales += e.total; collected += e.paid; rem += e.remaining; });
-
-      document.getElementById('dayTotalSales').innerText = `${sales.toLocaleString()} ج.م`;
-      document.getElementById('dayTotalCollected').innerText = `${collected.toLocaleString()} ج.م`;
-      document.getElementById('dayTotalRemaining').innerText = `${rem.toLocaleString()} ج.م`;
-
-      const tbody = document.getElementById('dailyClosingTableBody');
-      if (dayEntries.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-400">لا توجد حركات مسجلة في هذا اليوم.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = dayEntries.map(e => `
-        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-          <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold whitespace-nowrap">${e.clientName}</td>
-          <td class="p-2.5 border-l border-slate-200 dark:border-slate-800">${formatItemsHorizontalHTML(e.items)}</td>
-          <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">${e.total.toLocaleString()} ج.م</td>
-          <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${e.paid.toLocaleString()} ج.م</td>
-          <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">${e.remaining.toLocaleString()} ج.م</td>
-          <td class="p-2.5 text-center whitespace-nowrap">
-            <div class="inline-flex items-center gap-1.5">
-              <button onclick="openWhatsAppChoice('${e.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold inline-flex items-center gap-1 transition">
-                <i class="fa-brands fa-whatsapp"></i> واتساب
-              </button>
-              <button onclick="deleteEntry('${e.id}')" class="p-1.5 text-rose-500 hover:text-rose-400">
-                <i class="fa-solid fa-trash-can"></i>
-              </button>
-            </div>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function renderWeeklyView() {
-      const start = document.getElementById('weekStart').value;
-      const end = document.getElementById('weekEnd').value;
-      const allMyEntries = getMyEntries();
-      const allMyExpenses = getMyExpenses();
-      const allMyRemits = getMyRemittances();
-      const weekEntries = allMyEntries.filter(e => e.date >= start && e.date <= end);
-
-      const m = calculatePeriodAndOldDebt(allMyEntries, allMyExpenses, allMyRemits, start, end, true);
-      const itemsMap = {};
-      const clientsMap = {};
-
-      weekEntries.forEach(e => {
-        e.items.forEach(it => {
-          const isFix = it.isFixedAmount || it.name === 'العمال' || it.name === 'من العمال';
-          if (!itemsMap[it.name]) itemsMap[it.name] = { qty: 0, total: 0, buyCost: 0, isFixed: isFix };
-          itemsMap[it.name].qty += it.qty;
-          itemsMap[it.name].total += it.total;
-          if (!isFix) {
-            itemsMap[it.name].buyCost += (Number(it.qty) || 0) * getMaterialBuyPrice(it.name);
-          }
-        });
-
-        if (!clientsMap[e.clientName]) clientsMap[e.clientName] = { total: 0, paid: 0, rem: 0 };
-        clientsMap[e.clientName].total += e.total;
-        clientsMap[e.clientName].paid += e.paid;
-        clientsMap[e.clientName].rem += e.remaining;
-      });
-
-      document.getElementById('weekSalesTotal').innerText = `${m.sales.toLocaleString()} ج.م`;
-      document.getElementById('weekCollectedTotal').innerText = `${m.collected.toLocaleString()} ج.م`;
-      document.getElementById('weekRemainingTotal').innerText = `${m.remaining.toLocaleString()} ج.م`;
-      document.getElementById('weekRemitHamada').innerText = `${m.remitHamada.toLocaleString()} ج.م`;
-      document.getElementById('weekRemitAhmed').innerText = `${m.remitAhmed.toLocaleString()} ج.م`;
-      document.getElementById('weekCashInHand').innerText = `${m.cashInHand.toLocaleString()} ج.م`;
-
-      document.getElementById('weeklyItemsSummary').innerHTML = Object.entries(itemsMap).map(([name, d]) => `
-        <tr>
-          <td class="p-2 font-bold">${name}</td>
-          <td class="p-2 text-center text-amber-600 dark:text-amber-400 font-bold">${d.isFixed ? '-' : d.qty}</td>
-          <td class="p-2">${d.total.toLocaleString()} ج</td>
-          <td class="p-2 ${isSandGroupItem(name) ? 'text-yellow-600 dark:text-yellow-400' : 'text-cyan-600 dark:text-cyan-400'} font-bold">${d.isFixed ? '-' : d.buyCost.toLocaleString() + ' ج'}</td>
-        </tr>
-      `).join('') || '<tr><td colspan="4" class="p-3 text-center text-slate-400">لا توجد بنود</td></tr>';
-
-      document.getElementById('weeklyClientsSummary').innerHTML = Object.entries(clientsMap).map(([name, d]) => `
-        <tr>
-          <td class="p-2 font-bold">${name}</td>
-          <td class="p-2">${d.total.toLocaleString()}</td>
-          <td class="p-2 text-emerald-600 dark:text-emerald-400">${d.paid.toLocaleString()}</td>
-          <td class="p-2 text-rose-600 dark:text-rose-400 font-bold">${d.rem.toLocaleString()}</td>
-        </tr>
-      `).join('') || '<tr><td colspan="4" class="p-3 text-center text-slate-400">لا توجد تعاملات</td></tr>';
-
-      renderWeeklyArchives();
-    }
-
-    function sendWeeklyClosingToAccounts() {
-      const user = getCurrentUser();
-      const start = document.getElementById('weekStart').value;
-      const end = document.getElementById('weekEnd').value;
-      const m = calculatePeriodAndOldDebt(getMyEntries(), getMyExpenses(), getMyRemittances(), start, end, true);
-
-      let msg = `*شركة الرائد - التقفيل الأسبوعي للحسابات* 📊\n`;
-      msg += `📍 الموقع: ${user ? user.name : '-'}\n`;
-      msg += `📅 الفترة: من ${start} إلى ${end}\n`;
-      msg += `══════════════════\n`;
-      msg += `1️⃣ *الإجمالي الأسبوعي:* ${m.sales.toLocaleString()} ج.م\n`;
-      msg += `2️⃣ *إجمالي التحصيل:* ${m.collected.toLocaleString()} ج.م\n`;
-      msg += `3️⃣ *المتبقي خلال الأسبوع:* ${m.remaining.toLocaleString()} ج.م\n`;
-      msg += `4️⃣ *المتبقي القديم (مرحل):* ${m.oldDebt.toLocaleString()} ج.م\n`;
-      msg += `5️⃣ *إجمالي تشوين الرمل:* ${m.sandCostTotal.toLocaleString()} ج.م\n`;
-      msg += `6️⃣ *إجمالي تشوين المون:* ${m.monaCostTotal.toLocaleString()} ج.م\n`;
-      msg += `7️⃣ *إجمالي العمال:* ${m.workersTotal.toLocaleString()} ج.م\n`;
-      msg += `8️⃣ *إجمالي من العمال:* ${m.fromWorkersTotal.toLocaleString()} ج.م\n`;
-      msg += `9️⃣ *إجمالي المصاريف:* ${m.expensesTotal.toLocaleString()} ج.م\n`;
-      msg += `──────────────────\n`;
-      msg += `🤝 *توريد لـ م/ حماده:* ${m.remitHamada.toLocaleString()} ج.م\n`;
-      msg += `🤝 *توريد لـ أ/ أحمد:* ${m.remitAhmed.toLocaleString()} ج.م\n`;
-      msg += `💵 *المستحق للشركة كاش باليد:* ${m.dueCashFromAccountant.toLocaleString()} ج.م\n`;
-      msg += `══════════════════\n`;
-
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
-    }
-
-    function saveWeeklyArchive() {
-      const user = getCurrentUser();
-      const start = document.getElementById('weekStart').value;
-      const end = document.getElementById('weekEnd').value;
-      const weekEntries = getMyEntries().filter(e => e.date >= start && e.date <= end);
-      if (weekEntries.length === 0) { alert('لا توجد حركات مسجلة في هذا الأسبوع.'); return; }
-
-      const sales = weekEntries.reduce((s, e) => s + e.total, 0);
-      const collected = weekEntries.reduce((s, e) => s + e.paid, 0);
-      const archives = JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]');
-      archives.unshift({
-        id: 'ARC-' + Date.now(),
-        siteId: user.id,
-        closedDate: todayStr,
-        period: `${start} إلى ${end}`,
-        sales,
-        collected,
-        remaining: sales - collected
-      });
-      localStorage.setItem(KEY_ARCHIVES, JSON.stringify(archives));
-      renderWeeklyArchives();
-      Swal.fire({ icon: 'success', title: 'تم اعتماد وحفظ تقفيل الخميس في الأرشيف!', timer: 1300, showConfirmButton: false });
-    }
-
-    function renderWeeklyArchives() {
-      const user = getCurrentUser();
-      const archives = JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]').filter(a => a.siteId === user.id);
-      document.getElementById('weeklyArchivesBody').innerHTML = archives.map(a => `
-        <tr>
-          <td class="p-2.5 font-mono text-slate-500">${a.closedDate}</td>
-          <td class="p-2.5 font-bold">${a.period}</td>
-          <td class="p-2.5 text-amber-600 dark:text-amber-400 font-bold">${a.sales.toLocaleString()} ج</td>
-          <td class="p-2.5 text-emerald-600 dark:text-emerald-400 font-bold">${a.collected.toLocaleString()} ج</td>
-          <td class="p-2.5 text-rose-600 dark:text-rose-400 font-bold">${a.remaining.toLocaleString()} ج</td>
-          <td class="p-2.5 text-center">
-            <button onclick="deleteArchive('${a.id}')" class="text-rose-500 hover:text-rose-400 px-1"><i class="fa-solid fa-trash-can"></i></button>
-          </td>
-        </tr>
-      `).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">لا توجد تقفيلات مؤرشفة بعد.</td></tr>';
-    }
-
-    function deleteArchive(id) {
-      if (!confirm('حذف سجل التقفيل؟')) return;
-      const all = JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]').filter(a => a.id !== id);
-      localStorage.setItem(KEY_ARCHIVES, JSON.stringify(all));
-      renderWeeklyArchives();
-    }
-
-    // =========================================================
-    // 12. التصدير Excel والنسخ الاحتياطي الكامل
-    // =========================================================
-    function exportCurrentExcel() {
-      const user = getCurrentUser();
-      if (!user) return;
-      const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]');
-      const entries = user.role === 'admin'
-        ? JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]')
-        : getMyEntries();
-
-      const rows = entries.map(e => {
-        const sObj = accounts.find(a => a.id === e.siteId);
-        return {
-          "الموقع": sObj ? sObj.name : '-',
-          "التاريخ": e.date,
-          "العميل": e.clientName,
-          "الأصناف والعمال": e.items.length > 0 ? e.items.map(i => (i.isFixedAmount || i.name === 'العمال' || i.name === 'من العمال') ? `${i.name}: ${i.total}` : `${i.name}: ${i.qty} × ${i.price} = ${i.total}`).join(' | ') : 'تحصيل دفعة نقدية',
-          "الإجمالي": e.total,
-          "المحصّل": e.paid,
-          "المتبقي": e.remaining
-        };
-      });
-
-      const remits = user.role === 'admin'
-        ? JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]')
-        : getMyRemittances();
-
-      const remitRows = remits.map(r => ({
-        "الموقع": r.siteName,
-        "التاريخ": r.date,
-        "المستلم في الشركة": r.recipient,
-        "المبلغ المُورّد": r.amount,
-        "ملاحظات": r.note || '-'
-      }));
-
-      const exps = user.role === 'admin'
-        ? JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]')
-        : getMyExpenses();
-
-      const expRows = exps.map(ex => {
-        const sObj = accounts.find(a => a.id === ex.siteId);
-        return {
-          "الموقع": sObj ? sObj.name : (ex.siteName || '-'),
-          "التاريخ": ex.date,
-          "بيان المصروف": ex.note,
-          "المبلغ": ex.amount
-        };
-      });
-
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "المبيعات والتحصيل");
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(remitRows), "توريدات النقدية");
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expRows), "المصاريف");
-      XLSX.writeFile(wb, `شركة_الرائد_${user.name}_${todayStr}.xlsx`);
-    }
-
-    function downloadFullBackup() {
-      const backupData = {
-        sites: JSON.parse(localStorage.getItem(KEY_SITES) || '[]'),
-        clients: JSON.parse(localStorage.getItem(KEY_CLIENTS) || '[]'),
-        entries: JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]'),
-        expenses: JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]'),
-        remittances: JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]'),
-        archives: JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]'),
-        catalog: JSON.parse(localStorage.getItem(KEY_MATERIALS_CATALOG) || '[]')
-      };
-      const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `نسخة_كاملة_شركة_الرائد_${todayStr}.json`;
-      a.click();
-    }
-
-    function restoreFullBackup(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const data = JSON.parse(e.target.result);
-          if (data.sites) localStorage.setItem(KEY_SITES, JSON.stringify(data.sites));
-          if (data.clients) localStorage.setItem(KEY_CLIENTS, JSON.stringify(data.clients));
-          if (data.entries) localStorage.setItem(KEY_ENTRIES, JSON.stringify(data.entries));
-          if (data.expenses) localStorage.setItem(KEY_EXPENSES, JSON.stringify(data.expenses));
-          if (data.remittances) localStorage.setItem(KEY_REMITTANCES, JSON.stringify(data.remittances));
-          if (data.archives) localStorage.setItem(KEY_ARCHIVES, JSON.stringify(data.archives));
-          if (data.catalog) localStorage.setItem(KEY_MATERIALS_CATALOG, JSON.stringify(data.catalog));
-          refreshAllViews();
-          Swal.fire({ icon: 'success', title: 'تم استرجاع النسخة الاحتياطية بنجاح!', timer: 1400, showConfirmButton: false });
-        } catch (err) {
-          alert('ملف النسخة الاحتياطية غير صالح.');
-        }
-      };
-      reader.readAsText(file);
-    }
-  </script>
-</body>
-</html>
+        accounts.map(s => `<option value="${s.id}">${s.name} (${s.username})</option>`).join(''); }  function renderAdminDashboard() { const start = document.getElementById('adminStartDate').value; const end = document.getElementById('adminEndDate').value; const deductWorkers = document.getElementById('deductWorkersFromCashToggle')?.checked ?? true; document.getElementById('adminPeriodLabel').innerHTML = `الفترة: من ${renderDateBadgeHTML(start)} إلى ${renderDateBadgeHTML(end)}`;  const accounts = JSON.parse(localStorage.getItem(KEY_SITES) \vert{}\vert{} '[]').filter(a => a.role === 'site'); const rawAllEntries = JSON.parse(localStorage.getItem(KEY_ENTRIES) \vert{}\vert{} '[]'); const rawAllExpenses = JSON.parse(localStorage.getItem(KEY_EXPENSES) \vert{}\vert{} '[]'); const rawAllRemits = JSON.parse(localStorage.getItem(KEY_REMITTANCES) \vert{}\vert{} '[]');  const globalMetrics = calculatePeriodAndOldDebt(rawAllEntries, rawAllExpenses, rawAllRemits, start, end, deductWorkers);  document.getElementById('admDueCashFromAccountants').innerText = `${globalMetrics.dueCashFromAccountant.toLocaleString()} ج.م`;
+      document.getElementById('admTotalOwnerEquity').innerText = `${globalMetrics.totalOwnerEquity.toLocaleString()} ج.م`; document.getElementById('admNetOperatingProfit').innerText = `${globalMetrics.netOperatingProfit.toLocaleString()} ج.م`;
+
+      document.getElementById('admTotalSales').innerText = `${globalMetrics.sales.toLocaleString()} ج.م`; document.getElementById('admTotalCollected').innerText = `${globalMetrics.collected.toLocaleString()} ج.م`;
+      document.getElementById('admTotalRemaining').innerText = `${globalMetrics.remaining.toLocaleString()} ج.م`; document.getElementById('admTotalOldDebt').innerText = `${globalMetrics.oldDebt.toLocaleString()} ج.م`;
+      document.getElementById('admTotalSandCost').innerText = `${globalMetrics.sandCostTotal.toLocaleString()} ج.م`; document.getElementById('admTotalMonaCost').innerText = `${globalMetrics.monaCostTotal.toLocaleString()} ج.م`;
+      document.getElementById('admTotalWorkers').innerText = `${globalMetrics.workersTotal.toLocaleString()} ج.م`; document.getElementById('admTotalFromWorkers').innerText = `${globalMetrics.fromWorkersTotal.toLocaleString()} ج.م`;
+      document.getElementById('admTotalExpenses').innerText = `${globalMetrics.expensesTotal.toLocaleString()} ج.م`;  document.getElementById('admRemitHamada').innerText = `${globalMetrics.remitHamada.toLocaleString()} ج.م
