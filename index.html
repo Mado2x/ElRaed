@@ -141,7 +141,7 @@
     <section id="view-admin" class="hidden space-y-5">
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl shadow-sm">
         <div>
-          <h2 class="text-base md:text-lg font-black text-slate-900 dark:text-white">👑 لوحة الإدارة الرئيسية - تجميع كافة المواقع</h2>
+          <h2 class="text-base md:text-lg font-black text-slate-900 dark:text-white">👑 لوحة الإدارة الرئيسية - تقفيل حسابات المواقع</h2>
           <p class="text-xs text-amber-600 dark:text-amber-400 font-bold mt-0.5" id="adminPeriodLabel">الفترة: من السبت إلى الخميس</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -149,6 +149,34 @@
           <input type="date" id="adminStartDate" onchange="renderAdminDashboard()" class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1.5 font-bold">
           <span class="text-slate-500 dark:text-slate-400 font-bold">إلى:</span>
           <input type="date" id="adminEndDate" onchange="renderAdminDashboard()" class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1.5 font-bold">
+        </div>
+      </div>
+
+      <!-- بطاقة معادلة تقفيل حساب صاحب العمل مع المحاسبين -->
+      <div class="p-4 rounded-2xl bg-gradient-to-l from-amber-500/15 via-emerald-500/10 to-teal-500/15 border border-amber-500/40 shadow-sm space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h3 class="text-sm font-black text-slate-900 dark:text-white">💎 خلاصة المستحق لصاحب العمل (معادلة تقفيل الحساب)</h3>
+          <label class="inline-flex items-center gap-2 text-xs font-bold bg-white/80 dark:bg-slate-900/80 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 cursor-pointer">
+            <input type="checkbox" id="deductWorkersFromCashToggle" checked onchange="renderAdminDashboard()" class="accent-amber-600 w-4 h-4">
+            <span>خصم بند "العمال" من عهدة المحاسب</span>
+          </label>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-xl bg-white/90 dark:bg-slate-950/90 border border-teal-500/40">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">1. المستحق لك كاش في يد المحاسبين الآن:</span>
+            <b class="text-lg md:text-xl font-black text-teal-600 dark:text-teal-400" id="admDueCashFromAccountants">0 ج.م</b>
+            <span class="text-[10px] text-slate-400 block mt-0.5">= التحصيل - (حماده + أحمد + المصاريف + العمال)</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white/90 dark:bg-slate-950/90 border border-amber-500/40">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">2. إجمالي حقك الكلي (كاش + متبقي عند العملاء):</span>
+            <b class="text-lg md:text-xl font-black text-amber-600 dark:text-amber-400" id="admTotalOwnerEquity">0 ج.م</b>
+            <span class="text-[10px] text-slate-400 block mt-0.5">= كاش المحاسبين + متبقي الأسبوع + المتبقي القديم</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white/90 dark:bg-slate-950/90 border border-emerald-500/40">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">3. صافي ربح التشغيل (المبيعات - التشوينات - المصاريف):</span>
+            <b class="text-lg md:text-xl font-black text-emerald-600 dark:text-emerald-400" id="admNetOperatingProfit">0 ج.م</b>
+            <span class="text-[10px] text-slate-400 block mt-0.5">= المبيعات - (تشوين الرمل + تشوين المون + المصاريف)</span>
+          </div>
         </div>
       </div>
 
@@ -193,25 +221,21 @@
       </div>
 
       <!-- شريط التوريدات النقدية للإدارة (م/ حماده و أ/ أحمد) -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 flex justify-between items-center">
-          <span class="text-xs font-black text-indigo-800 dark:text-indigo-300">🤝 توريدات م/ حماده:</span>
+          <span class="text-xs font-black text-indigo-800 dark:text-indigo-300">🤝 إجمالي توريدات م/ حماده:</span>
           <b class="text-base md:text-lg font-black text-indigo-700 dark:text-indigo-400" id="admRemitHamada">0 ج.م</b>
         </div>
         <div class="p-4 rounded-2xl bg-sky-500/10 border border-sky-500/30 flex justify-between items-center">
-          <span class="text-xs font-black text-sky-800 dark:text-sky-300">🤝 توريدات أ/ أحمد:</span>
+          <span class="text-xs font-black text-sky-800 dark:text-sky-300">🤝 إجمالي توريدات أ/ أحمد:</span>
           <b class="text-base md:text-lg font-black text-sky-700 dark:text-sky-400" id="admRemitAhmed">0 ج.م</b>
-        </div>
-        <div class="p-4 rounded-2xl bg-teal-500/10 border border-teal-500/30 flex justify-between items-center">
-          <span class="text-xs font-black text-teal-800 dark:text-teal-300">💵 المتبقي عهدة مع المحاسبين:</span>
-          <b class="text-base md:text-lg font-black text-teal-700 dark:text-teal-400" id="admNetCash">0 ج.م</b>
         </div>
       </div>
 
-      <!-- جدول تفصيلي لكل موقع من المواقع الـ 10 -->
+      <!-- جدول تقفيل وتصفية كل موقع من المواقع الـ 10 -->
       <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex flex-wrap justify-between items-center gap-2">
-          <h3 class="text-sm font-black text-slate-900 dark:text-white">📊 كشف حسابات وتوريدات المواقع الـ 10 تفصيلياً</h3>
+          <h3 class="text-sm font-black text-slate-900 dark:text-white">📊 جدول تقفيل حسابات المواقع الـ 10 (المستحق لك لدى كل محاسب)</h3>
           <div class="flex gap-2">
             <button onclick="switchView('pricing')" class="px-3 py-1.5 bg-cyan-600/15 hover:bg-cyan-600 text-cyan-700 dark:text-cyan-400 hover:text-white border border-cyan-500/30 rounded-xl text-xs font-bold transition">
               💰 جدول تسعير التشوينات والمون
@@ -219,21 +243,20 @@
           </div>
         </div>
         <div class="overflow-x-auto custom-scrollbar">
-          <table class="w-full text-right text-xs min-w-[1250px]">
+          <table class="w-full text-right text-xs min-w-[1380px]">
             <thead class="bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
               <tr>
                 <th class="p-2.5">اسم الموقع</th>
                 <th class="p-2.5">المبيعات</th>
                 <th class="p-2.5 text-emerald-600 dark:text-emerald-400">التحصيل</th>
-                <th class="p-2.5 text-indigo-600 dark:text-indigo-400">توريد م/ حماده</th>
-                <th class="p-2.5 text-sky-600 dark:text-sky-400">توريد أ/ أحمد</th>
+                <th class="p-2.5 text-indigo-600 dark:text-indigo-400">توريد حماده</th>
+                <th class="p-2.5 text-sky-600 dark:text-sky-400">توريد أحمد</th>
                 <th class="p-2.5 text-orange-600 dark:text-orange-400">المصاريف</th>
-                <th class="p-2.5 text-teal-600 dark:text-teal-400">عهدة باليد</th>
-                <th class="p-2.5 text-rose-600 dark:text-rose-400">متبقي الأسبوع</th>
-                <th class="p-2.5 text-pink-600 dark:text-pink-400">المتبقي القديم</th>
-                <th class="p-2.5 text-yellow-600 dark:text-yellow-400">تشوين الرمل</th>
-                <th class="p-2.5 text-cyan-600 dark:text-cyan-400">تشوين المون</th>
-                <th class="p-2.5 text-center">إدارة الموقع</th>
+                <th class="p-2.5 text-purple-600 dark:text-purple-400">العمال</th>
+                <th class="p-2.5 bg-teal-500/10 text-teal-700 dark:text-teal-300 font-black">المستحق لك (كاش باليد)</th>
+                <th class="p-2.5 text-rose-600 dark:text-rose-400">آجل العملاء (أسبوع+قديم)</th>
+                <th class="p-2.5 text-emerald-700 dark:text-emerald-300 font-black">صافي ربح الموقع</th>
+                <th class="p-2.5 text-center">تقفيل / دخول</th>
               </tr>
             </thead>
             <tbody id="adminSitesBreakdownBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
@@ -358,7 +381,7 @@
         </div>
       </div>
 
-      <!-- جدول سجل التوريدات المسلمة للشركة (م/ حماده أو أ/ أحمد) -->
+      <!-- جدول سجل التوريدات المسلمة للشركة -->
       <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex justify-between items-center">
           <h3 class="text-sm font-black text-slate-900 dark:text-white">🏦 سجل توريدات النقدية للشركة (م/ حماده - أ/ أحمد)</h3>
@@ -651,7 +674,7 @@
     <div id="adminNavItems" class="hidden max-w-md mx-auto grid grid-cols-2 h-16">
       <button onclick="switchView('admin')" id="bnav-admin" class="flex flex-col items-center justify-center gap-1 text-amber-600 dark:text-amber-400 font-black transition">
         <i class="fa-solid fa-crown text-base"></i>
-        <span class="text-[11px]">إجماليات كل المواقع</span>
+        <span class="text-[11px]">إجماليات وتقفيل المواقع</span>
       </button>
       <button onclick="switchView('pricing')" id="bnav-admin-pricing" class="flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 hover:text-amber-500 font-bold transition">
         <i class="fa-solid fa-tags text-base"></i>
@@ -997,7 +1020,7 @@
       document.getElementById('activeSiteBadge').innerText = user.name;
 
       if (user.role === 'admin') {
-        document.getElementById('headerSubInfo').innerText = 'الحساب الرئيسي للإدارة - متابعة كل المواقع';
+        document.getElementById('headerSubInfo').innerText = 'الحساب الرئيسي للإدارة - متابعة وتقفيل المواقع';
         document.getElementById('siteNavItems').classList.add('hidden');
         document.getElementById('adminNavItems').classList.remove('hidden');
         populateAdminSiteFilter();
@@ -1181,7 +1204,7 @@
     }
 
     // =========================================================
-    // 6. حسابات الفترة والتوريدات (م/ حماده و أ/ أحمد)
+    // 6. حسابات الفترة والتوريدات ومعادلة تقفيل صاحب العمل
     // =========================================================
     function getCurrentWeekBounds() {
       const curr = new Date();
@@ -1206,7 +1229,7 @@
       document.getElementById('adminEndDate').value = bounds.end;
     }
 
-    function calculatePeriodAndOldDebt(allSiteEntries, allSiteExpenses, allSiteRemittances, startDate, endDate) {
+    function calculatePeriodAndOldDebt(allSiteEntries, allSiteExpenses, allSiteRemittances, startDate, endDate, deductWorkers = true) {
       const periodEntries = allSiteEntries.filter(e => e.date >= startDate && e.date <= endDate);
       const periodExpenses = allSiteExpenses.filter(ex => ex.date >= startDate && ex.date <= endDate);
       const periodRemittances = allSiteRemittances.filter(r => r.date >= startDate && r.date <= endDate);
@@ -1255,8 +1278,16 @@
 
       const totalRemitted = remitHamada + remitAhmed;
       const remaining = sales - collected;
-      // المتبقي عهدة في إيد المحاسب = التحصيل - (توريد م/ حماده + توريد أ/ أحمد + المصاريف)
-      const cashInHand = collected - totalRemitted - expensesTotal;
+
+      // 1. المستحق لصاحب العمل كاش في يد المحاسب
+      const workersDeduction = deductWorkers ? workersTotal : 0;
+      const dueCashFromAccountant = collected - totalRemitted - expensesTotal - workersDeduction;
+
+      // 2. إجمالي حق صاحب العمل (كاش مع المحاسب + آجل العملاء)
+      const totalOwnerEquity = dueCashFromAccountant + remaining + oldDebt;
+
+      // 3. صافي ربح الموقع (المبيعات - تكلفة تشوين الرمل - تكلفة تشوين المون - المصاريف)
+      const netOperatingProfit = sales - sandCostTotal - monaCostTotal - expensesTotal;
 
       return {
         sales,
@@ -1271,7 +1302,10 @@
         remitHamada,
         remitAhmed,
         totalRemitted,
-        cashInHand
+        cashInHand: dueCashFromAccountant,
+        dueCashFromAccountant,
+        totalOwnerEquity,
+        netOperatingProfit
       };
     }
 
@@ -1289,7 +1323,7 @@
       if (!user || user.role !== 'site') return;
 
       const bounds = getCurrentWeekBounds();
-      const m = calculatePeriodAndOldDebt(getMyEntries(), getMyExpenses(), getMyRemittances(), bounds.start, bounds.end);
+      const m = calculatePeriodAndOldDebt(getMyEntries(), getMyExpenses(), getMyRemittances(), bounds.start, bounds.end, true);
 
       Swal.fire({
         title: `توريد نقدية للشركة (${user.name})`,
@@ -1406,7 +1440,7 @@
       const allMyEntries = getMyEntries();
       const allMyExpenses = getMyExpenses();
       const allMyRemits = getMyRemittances();
-      const m = calculatePeriodAndOldDebt(allMyEntries, allMyExpenses, allMyRemits, bounds.start, bounds.end);
+      const m = calculatePeriodAndOldDebt(allMyEntries, allMyExpenses, allMyRemits, bounds.start, bounds.end, true);
 
       document.getElementById('dashAllSales').innerText = `${m.sales.toLocaleString()} ج.م`;
       document.getElementById('dashAllCollected').innerText = `${m.collected.toLocaleString()} ج.م`;
@@ -1418,12 +1452,10 @@
       document.getElementById('dashFromWorkersTotal').innerText = `${m.fromWorkersTotal.toLocaleString()} ج.م`;
       document.getElementById('dashExpensesTotal').innerText = `${m.expensesTotal.toLocaleString()} ج.م`;
 
-      // عرض التوريدات والعهدة المتبقية
       document.getElementById('dashRemitHamada').innerText = `${m.remitHamada.toLocaleString()} ج.م`;
       document.getElementById('dashRemitAhmed').innerText = `${m.remitAhmed.toLocaleString()} ج.م`;
       document.getElementById('dashCashInHand').innerText = `${m.cashInHand.toLocaleString()} ج.م`;
 
-      // جدول سجل التوريدات خلال الأسبوع
       const weekRemits = allMyRemits.filter(r => r.date >= bounds.start && r.date <= bounds.end);
       const remitBody = document.getElementById('remittancesTableBody');
       if (weekRemits.length === 0) {
@@ -1456,7 +1488,6 @@
 
       const weekEntries = allMyEntries.filter(e => e.date >= bounds.start && e.date <= bounds.end);
 
-      // جدول حصر الكميات المباعة خلال الأسبوع
       const soldMap = {};
       weekEntries.forEach(e => {
         (e.items || []).forEach(it => {
@@ -1505,7 +1536,6 @@
         `).join('');
       }
 
-      // جدول العملاء النشطين أو أصحاب المديونية القديمة المرحلة
       const clients = getMyClients();
       const activeRows = [];
       clients.forEach(c => {
@@ -1597,7 +1627,7 @@
     }
 
     // =========================================================
-    // 9. لوحة الإدارة الرئيسية (تجميع كافة المواقع الـ 10)
+    // 9. لوحة الإدارة الرئيسية وتقفيل حساب كل موقع لصاحب العمل
     // =========================================================
     function populateAdminSiteFilter() {
       const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]').filter(a => a.role === 'site');
@@ -1609,6 +1639,7 @@
     function renderAdminDashboard() {
       const start = document.getElementById('adminStartDate').value;
       const end = document.getElementById('adminEndDate').value;
+      const deductWorkers = document.getElementById('deductWorkersFromCashToggle')?.checked ?? true;
       document.getElementById('adminPeriodLabel').innerText = `الفترة: من ${start} إلى ${end}`;
 
       const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]').filter(a => a.role === 'site');
@@ -1616,7 +1647,11 @@
       const rawAllExpenses = JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]');
       const rawAllRemits = JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]');
 
-      const globalMetrics = calculatePeriodAndOldDebt(rawAllEntries, rawAllExpenses, rawAllRemits, start, end);
+      const globalMetrics = calculatePeriodAndOldDebt(rawAllEntries, rawAllExpenses, rawAllRemits, start, end, deductWorkers);
+
+      document.getElementById('admDueCashFromAccountants').innerText = `${globalMetrics.dueCashFromAccountant.toLocaleString()} ج.م`;
+      document.getElementById('admTotalOwnerEquity').innerText = `${globalMetrics.totalOwnerEquity.toLocaleString()} ج.م`;
+      document.getElementById('admNetOperatingProfit').innerText = `${globalMetrics.netOperatingProfit.toLocaleString()} ج.م`;
 
       document.getElementById('admTotalSales').innerText = `${globalMetrics.sales.toLocaleString()} ج.م`;
       document.getElementById('admTotalCollected').innerText = `${globalMetrics.collected.toLocaleString()} ج.م`;
@@ -1630,14 +1665,14 @@
 
       document.getElementById('admRemitHamada').innerText = `${globalMetrics.remitHamada.toLocaleString()} ج.م`;
       document.getElementById('admRemitAhmed').innerText = `${globalMetrics.remitAhmed.toLocaleString()} ج.م`;
-      document.getElementById('admNetCash').innerText = `${globalMetrics.cashInHand.toLocaleString()} ج.م`;
 
       const sitesBody = document.getElementById('adminSitesBreakdownBody');
       sitesBody.innerHTML = accounts.map(site => {
         const sEntries = rawAllEntries.filter(e => e.siteId === site.id);
         const sExpenses = rawAllExpenses.filter(ex => ex.siteId === site.id);
         const sRemits = rawAllRemits.filter(r => r.siteId === site.id);
-        const sm = calculatePeriodAndOldDebt(sEntries, sExpenses, sRemits, start, end);
+        const sm = calculatePeriodAndOldDebt(sEntries, sExpenses, sRemits, start, end, deductWorkers);
+        const totalClientDebt = sm.remaining + sm.oldDebt;
 
         return `
           <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
@@ -1647,14 +1682,16 @@
             <td class="p-2.5 font-bold text-indigo-600 dark:text-indigo-400">${sm.remitHamada.toLocaleString()}</td>
             <td class="p-2.5 font-bold text-sky-600 dark:text-sky-400">${sm.remitAhmed.toLocaleString()}</td>
             <td class="p-2.5 font-bold text-orange-600 dark:text-orange-400">${sm.expensesTotal.toLocaleString()}</td>
-            <td class="p-2.5 font-black text-teal-600 dark:text-teal-400">${sm.cashInHand.toLocaleString()}</td>
-            <td class="p-2.5 font-bold text-rose-600 dark:text-rose-400">${sm.remaining.toLocaleString()}</td>
-            <td class="p-2.5 font-bold text-pink-600 dark:text-pink-400">${sm.oldDebt.toLocaleString()}</td>
-            <td class="p-2.5 font-bold text-yellow-600 dark:text-yellow-400">${sm.sandCostTotal.toLocaleString()}</td>
-            <td class="p-2.5 font-bold text-cyan-600 dark:text-cyan-400">${sm.monaCostTotal.toLocaleString()}</td>
-            <td class="p-2.5 text-center whitespace-nowrap">
-              <button onclick="adminEnterSite('${site.id}')" class="px-2.5 py-1 bg-amber-600/15 hover:bg-amber-600 text-amber-700 dark:text-amber-400 hover:text-white border border-amber-500/30 rounded-lg text-[11px] font-bold transition">
-                دخول الموقع
+            <td class="p-2.5 font-bold text-purple-600 dark:text-purple-400">${sm.workersTotal.toLocaleString()}</td>
+            <td class="p-2.5 bg-teal-500/10 font-black text-teal-700 dark:text-teal-300 text-sm whitespace-nowrap">${sm.dueCashFromAccountant.toLocaleString()} ج.م</td>
+            <td class="p-2.5 font-bold text-rose-600 dark:text-rose-400">${totalClientDebt.toLocaleString()}</td>
+            <td class="p-2.5 font-black ${sm.netOperatingProfit >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600'}">${sm.netOperatingProfit.toLocaleString()}</td>
+            <td class="p-2.5 text-center whitespace-nowrap space-x-1 space-x-reverse">
+              <button onclick="openSiteSettlementStatement('${site.id}')" class="px-2.5 py-1 bg-teal-600 hover:bg-teal-500 text-white rounded-lg text-[11px] font-bold transition">
+                ⚖️ تقفيل الحساب
+              </button>
+              <button onclick="adminEnterSite('${site.id}')" class="px-2 py-1 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 rounded-lg text-[11px] font-bold transition">
+                دخول
               </button>
             </td>
           </tr>
@@ -1684,6 +1721,85 @@
           `;
         }).join('');
       }
+    }
+
+    // نافذة كشف تقفيل حساب الموقع لصاحب العمل تفصيلياً
+    function openSiteSettlementStatement(siteId) {
+      const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]');
+      const site = accounts.find(a => a.id === siteId);
+      if (!site) return;
+
+      const start = document.getElementById('adminStartDate').value;
+      const end = document.getElementById('adminEndDate').value;
+      const deductWorkers = document.getElementById('deductWorkersFromCashToggle')?.checked ?? true;
+
+      const sEntries = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]').filter(e => e.siteId === siteId);
+      const sExpenses = JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]').filter(ex => ex.siteId === siteId);
+      const sRemits = JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]').filter(r => r.siteId === siteId);
+
+      const m = calculatePeriodAndOldDebt(sEntries, sExpenses, sRemits, start, end, deductWorkers);
+
+      Swal.fire({
+        title: `⚖️ كشف تقفيل موقع: ${site.name}`,
+        width: 540,
+        html: `
+          <div class="text-right space-y-2.5 text-xs">
+            <div class="text-center text-slate-500 font-bold pb-1 border-b">الفترة: من ${start} إلى ${end}</div>
+            
+            <div class="p-2.5 rounded-xl bg-slate-100 space-y-1.5 text-slate-800">
+              <div class="flex justify-between"><span>(+) إجمالي التحصيل من العملاء:</span><b class="text-emerald-700">${m.collected.toLocaleString()} ج.م</b></div>
+              <div class="flex justify-between"><span>(-) توريدات مُسلمة لـ م/ حماده:</span><b class="text-indigo-700">-${m.remitHamada.toLocaleString()} ج.م</b></div>
+              <div class="flex justify-between"><span>(-) توريدات مُسلمة لـ أ/ أحمد:</span><b class="text-sky-700">-${m.remitAhmed.toLocaleString()} ج.م</b></div>
+              <div class="flex justify-between"><span>(-) مصاريف الموقع:</span><b class="text-orange-700">-${m.expensesTotal.toLocaleString()} ج.م</b></div>
+              ${deductWorkers ? `<div class="flex justify-between"><span>(-) بند العمال:</span><b class="text-purple-700">-${m.workersTotal.toLocaleString()} ج.م</b></div>` : ''}
+            </div>
+
+            <div class="p-3 rounded-xl bg-teal-600 text-white flex justify-between items-center font-black text-sm">
+              <span>💰 المستحق لك كاش في يد المحاسب:</span>
+              <span>${m.dueCashFromAccountant.toLocaleString()} ج.م</span>
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-slate-100 space-y-1.5 text-slate-800">
+              <div class="flex justify-between"><span>(+) متبقي العملاء (الأسبوع الحالي):</span><b class="text-rose-600">${m.remaining.toLocaleString()} ج.م</b></div>
+              <div class="flex justify-between"><span>(+) متبقي العملاء (القديم المرحل):</span><b class="text-pink-600">${m.oldDebt.toLocaleString()} ج.م</b></div>
+              <div class="flex justify-between border-t pt-1.5 font-black text-amber-800">
+                <span>💎 إجمالي حقك الكلي (كاش + آجل):</span>
+                <span>${m.totalOwnerEquity.toLocaleString()} ج.م</span>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1 text-slate-800">
+              <div class="flex justify-between"><span>إجمالي مبيعات الموقع:</span><b>${m.sales.toLocaleString()} ج.م</b></div>
+              <div class="flex justify-between"><span>(-) تكلفة تشوين الرمل والمون:</span><b>-${(m.sandCostTotal + m.monaCostTotal).toLocaleString()} ج.م</b></div>
+              <div class="flex justify-between"><span>(-) المصاريف:</span><b>-${m.expensesTotal.toLocaleString()} ج.م</b></div>
+              <div class="flex justify-between border-t border-emerald-200 pt-1 font-black text-emerald-800">
+                <span>📈 صافي ربح الموقع:</span>
+                <span>${m.netOperatingProfit.toLocaleString()} ج.م</span>
+              </div>
+            </div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: '<i class="fa-brands fa-whatsapp"></i> إرسال التقفيل للمحاسب واتساب',
+        cancelButtonText: 'إغلاق',
+        confirmButtonColor: '#10b981'
+      }).then(res => {
+        if (res.isConfirmed) {
+          let msg = `*شركة الرائد - كشف تقفيل حساب موقع (${site.name})* ⚖️\n`;
+          msg += `📅 الفترة: من ${start} إلى ${end}\n`;
+          msg += `──────────────────\n`;
+          msg += `✅ إجمالي التحصيل: ${m.collected.toLocaleString()} ج.م\n`;
+          msg += `🤝 توريد م/ حماده: ${m.remitHamada.toLocaleString()} ج.م\n`;
+          msg += `🤝 توريد أ/ أحمد: ${m.remitAhmed.toLocaleString()} ج.م\n`;
+          msg += `🧾 المصاريف: ${m.expensesTotal.toLocaleString()} ج.م\n`;
+          if (deductWorkers) msg += `👷 العمال: ${m.workersTotal.toLocaleString()} ج.م\n`;
+          msg += `──────────────────\n`;
+          msg += `💰 *المستحق للشركة كاش باليد:* ${m.dueCashFromAccountant.toLocaleString()} ج.م\n`;
+          msg += `⚠️ *آجل العملاء (أسبوعي + قديم):* ${(m.remaining + m.oldDebt).toLocaleString()} ج.م\n`;
+          msg += `💎 *إجمالي حق الشركة الكلي:* ${m.totalOwnerEquity.toLocaleString()} ج.م`;
+          window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+      });
     }
 
     function adminEnterSite(siteId) {
@@ -2178,7 +2294,7 @@
       const allMyRemits = getMyRemittances();
       const weekEntries = allMyEntries.filter(e => e.date >= start && e.date <= end);
 
-      const m = calculatePeriodAndOldDebt(allMyEntries, allMyExpenses, allMyRemits, start, end);
+      const m = calculatePeriodAndOldDebt(allMyEntries, allMyExpenses, allMyRemits, start, end, true);
       const itemsMap = {};
       const clientsMap = {};
 
@@ -2231,7 +2347,7 @@
       const user = getCurrentUser();
       const start = document.getElementById('weekStart').value;
       const end = document.getElementById('weekEnd').value;
-      const m = calculatePeriodAndOldDebt(getMyEntries(), getMyExpenses(), getMyRemittances(), start, end);
+      const m = calculatePeriodAndOldDebt(getMyEntries(), getMyExpenses(), getMyRemittances(), start, end, true);
 
       let msg = `*شركة الرائد - التقفيل الأسبوعي للحسابات* 📊\n`;
       msg += `📍 الموقع: ${user ? user.name : '-'}\n`;
@@ -2249,7 +2365,7 @@
       msg += `──────────────────\n`;
       msg += `🤝 *توريد لـ م/ حماده:* ${m.remitHamada.toLocaleString()} ج.م\n`;
       msg += `🤝 *توريد لـ أ/ أحمد:* ${m.remitAhmed.toLocaleString()} ج.م\n`;
-      msg += `💵 *المتبقي عهدة في إيد المحاسب:* ${m.cashInHand.toLocaleString()} ج.م\n`;
+      msg += `💵 *المستحق للشركة كاش باليد:* ${m.dueCashFromAccountant.toLocaleString()} ج.م\n`;
       msg += `══════════════════\n`;
 
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
