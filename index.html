@@ -540,7 +540,7 @@
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl shadow-sm">
         <div>
           <h2 class="text-base font-black text-slate-900 dark:text-white">تقفيل اليوم - <span id="dailyAccountantName" class="text-amber-600 dark:text-amber-400"></span></h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">ملخص حركات العملاء المسجلة في التاريخ المحدد</p>
+          <p class="text-xs text-amber-600 dark:text-amber-400 font-bold mt-0.5" id="dailySelectedDateLabel"></p>
         </div>
         <input type="date" id="dailyFilterDate" onchange="renderDailyTable()" class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold">
       </div>
@@ -583,9 +583,9 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
           <div>
             <h2 class="text-base font-black text-slate-900 dark:text-white">تقفيل الأسبوع (من السبت إلى الخميس)</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">حصر مبيعات وتحصيلات وتوريدات الموقع خلال الأسبوع</p>
+            <p class="text-xs text-amber-600 dark:text-amber-400 font-bold mt-0.5" id="weeklyRangeFormattedLabel">حصر مبيعات وتحصيلات وتوريدات الموقع خلال الأسبوع</p>
           </div>
-          <div class="flex items-center gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
             <span class="text-slate-500 dark:text-slate-400 font-bold">من:</span>
             <input type="date" id="weekStart" onchange="renderWeeklyView()" class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1.5 font-bold">
             <span class="text-slate-500 dark:text-slate-400 font-bold">إلى:</span>
@@ -758,9 +758,10 @@
       <!-- نموذج الإدخال اليومي -->
       <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2.5 md:p-3.5 rounded-2xl space-y-3">
         <div class="flex flex-wrap justify-between items-center gap-2">
-          <div class="flex items-center gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
             <label class="text-slate-600 dark:text-slate-400 font-bold">التاريخ:</label>
-            <input type="date" id="entryDate" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1 font-bold">
+            <input type="date" id="entryDate" onchange="updateEntryDatePreview()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1 font-bold">
+            <span id="entryDateFormattedBadge" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 font-black text-[11px]" dir="ltr"></span>
           </div>
           <div class="flex items-center gap-1.5">
             <button type="button" onclick="addNewCatalogItemPrompt()" class="px-2.5 py-1 bg-amber-600/15 hover:bg-amber-600 text-amber-700 dark:text-amber-400 hover:text-white border border-amber-500/30 rounded-lg text-[11px] font-bold transition">
@@ -858,6 +859,8 @@
     const KEY_THEME = 'raed_ui_theme_v2';
     const KEY_LAST_VIEW = 'raed_last_view_v2';
 
+    const ARABIC_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
     const DEFAULT_ACCOUNTS = [
       { id: 'ADMIN-MAIN', username: 'admin', name: 'الحساب الرئيسي للإدارة', pass: '0000', role: 'admin' },
       { id: 'SITE-BATYO', username: 'batyo', name: 'باتيو كاذا', pass: '1234', role: 'site' },
@@ -893,7 +896,39 @@
       { name: "مشال / نقل", buyPrice: 0 }
     ];
 
-    const todayStr = new Date().toISOString().split('T')[0];
+    // =========================================================
+    // دوال تنسيق التاريخ الرقمي: | الثلاثاء | 1 / 12 / 2026 |
+    // =========================================================
+    function getLocalDateISO(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseISODateLocal(dateStr) {
+      if (!dateStr) return new Date();
+      const parts = dateStr.split('-').map(Number);
+      if (parts.length !== 3) return new Date(dateStr);
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function formatArabicPipeDate(dateStr) {
+      if (!dateStr) return '-';
+      const dt = parseISODateLocal(dateStr);
+      if (isNaN(dt.getTime())) return dateStr;
+      const dayName = ARABIC_DAYS[dt.getDay()];
+      const dayNum = dt.getDate();
+      const monthNum = dt.getMonth() + 1;
+      const yearNum = dt.getFullYear();
+      return `| ${dayName} | ${dayNum} / ${monthNum} / ${yearNum} |`;
+    }
+
+    function renderDateBadgeHTML(dateStr) {
+      return `<span class="inline-block font-bold text-[11px] whitespace-nowrap" dir="ltr">${formatArabicPipeDate(dateStr)}</span>`;
+    }
+
+    const todayStr = getLocalDateISO();
     let currentClientId = null;
     let itemRowsCount = 14;
 
@@ -1252,14 +1287,12 @@
       const curr = new Date();
       const day = curr.getDay();
       const diffToSat = (day === 6) ? 0 : (day + 1);
-      const sat = new Date(curr);
-      sat.setDate(curr.getDate() - diffToSat);
-      const thu = new Date(sat);
-      thu.setDate(sat.getDate() + 5);
+      const sat = new Date(curr.getFullYear(), curr.getMonth(), curr.getDate() - diffToSat);
+      const thu = new Date(sat.getFullYear(), sat.getMonth(), sat.getDate() + 5);
 
       return {
-        start: sat.toISOString().split('T')[0],
-        end: thu.toISOString().split('T')[0]
+        start: getLocalDateISO(sat),
+        end: getLocalDateISO(thu)
       };
     }
 
@@ -1435,7 +1468,7 @@
       if (!r) return;
       let msg = `*شركة الرائد - إيصال توريد نقدية* 🏦\n`;
       msg += `📍 الموقع: ${r.siteName}\n`;
-      msg += `📅 التاريخ: ${r.date}\n`;
+      msg += `📅 التاريخ: ${formatArabicPipeDate(r.date)}\n`;
       msg += `👤 المستلم: *${r.recipient}*\n`;
       msg += `💰 المبلغ المُورّد: *${Number(r.amount).toLocaleString()} ج.م*\n`;
       if (r.note) msg += `📝 ملاحظات: ${r.note}`;
@@ -1472,7 +1505,8 @@
 
     function renderSiteDashboard() {
       const bounds = getCurrentWeekBounds();
-      document.getElementById('dashWeekPeriodLabel').innerText = `فترة الأسبوع الحالي: من ${bounds.start} إلى ${bounds.end}`;
+      document.getElementById('dashWeekPeriodLabel').innerHTML =
+        `فترة الأسبوع الحالي: من ${renderDateBadgeHTML(bounds.start)} إلى ${renderDateBadgeHTML(bounds.end)}`;
 
       const allMyEntries = getMyEntries();
       const allMyExpenses = getMyExpenses();
@@ -1505,7 +1539,7 @@
             : 'bg-sky-500/15 text-sky-700 dark:text-sky-400 border-sky-500/30';
           return `
             <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-              <td class="p-2.5 font-mono text-slate-500 whitespace-nowrap">${r.date}</td>
+              <td class="p-2.5 text-slate-700 dark:text-slate-300 whitespace-nowrap">${renderDateBadgeHTML(r.date)}</td>
               <td class="p-2.5 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-lg border font-black ${badgeClass}">${r.recipient}</span></td>
               <td class="p-2.5 font-black text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${Number(r.amount).toLocaleString()} ج.م</td>
               <td class="p-2.5 text-slate-500">${r.note || '-'}</td>
@@ -1533,7 +1567,7 @@
         expBody.innerHTML = weekExpenses.map((ex, idx) => `
           <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
             <td class="p-2.5 text-center font-bold text-slate-500">${idx + 1}</td>
-            <td class="p-2.5 font-mono text-slate-500 whitespace-nowrap">${ex.date}</td>
+            <td class="p-2.5 text-slate-700 dark:text-slate-300 whitespace-nowrap">${renderDateBadgeHTML(ex.date)}</td>
             <td class="p-2.5 font-bold text-slate-900 dark:text-white">${ex.note}</td>
             <td class="p-2.5 font-black text-orange-600 dark:text-orange-400 whitespace-nowrap">${Number(ex.amount).toLocaleString()} ج.م</td>
             <td class="p-2.5 text-center">
@@ -1707,7 +1741,8 @@
       const start = document.getElementById('adminStartDate').value;
       const end = document.getElementById('adminEndDate').value;
       const deductWorkers = document.getElementById('deductWorkersFromCashToggle')?.checked ?? true;
-      document.getElementById('adminPeriodLabel').innerText = `الفترة: من ${start} إلى ${end}`;
+      document.getElementById('adminPeriodLabel').innerHTML =
+        `الفترة: من ${renderDateBadgeHTML(start)} إلى ${renderDateBadgeHTML(end)}`;
 
       const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]').filter(a => a.role === 'site');
       const rawAllEntries = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]');
@@ -1778,7 +1813,7 @@
           return `
             <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
               <td class="p-2.5 font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">${siteObj ? siteObj.name : '-'}</td>
-              <td class="p-2.5 font-mono text-slate-500 whitespace-nowrap">${e.date}</td>
+              <td class="p-2.5 text-slate-700 dark:text-slate-300 whitespace-nowrap">${renderDateBadgeHTML(e.date)}</td>
               <td class="p-2.5 font-bold whitespace-nowrap">${e.clientName}</td>
               <td class="p-2.5">${formatItemsHorizontalHTML(e.items)}</td>
               <td class="p-2.5 font-bold whitespace-nowrap">${e.total.toLocaleString()}</td>
@@ -1801,7 +1836,7 @@
           return `
             <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
               <td class="p-2.5 font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">${siteObj ? siteObj.name : (ex.siteName || '-')}</td>
-              <td class="p-2.5 font-mono text-slate-500 whitespace-nowrap">${ex.date}</td>
+              <td class="p-2.5 text-slate-700 dark:text-slate-300 whitespace-nowrap">${renderDateBadgeHTML(ex.date)}</td>
               <td class="p-2.5 font-bold">${ex.note}</td>
               <td class="p-2.5 font-black text-orange-600 dark:text-orange-400 whitespace-nowrap">${Number(ex.amount).toLocaleString()} ج.م</td>
             </tr>
@@ -1830,7 +1865,7 @@
         width: 540,
         html: `
           <div class="text-right space-y-2.5 text-xs">
-            <div class="text-center text-slate-500 font-bold pb-1 border-b">الفترة: من ${start} إلى ${end}</div>
+            <div class="text-center text-slate-500 font-bold pb-1 border-b" dir="ltr">الفترة: ${formatArabicPipeDate(start)} إلى ${formatArabicPipeDate(end)}</div>
             
             <div class="p-2.5 rounded-xl bg-slate-100 space-y-1.5 text-slate-800">
               <div class="flex justify-between"><span>(+) إجمالي التحصيل من العملاء:</span><b class="text-emerald-700">${m.collected.toLocaleString()} ج.م</b></div>
@@ -1872,7 +1907,7 @@
       }).then(res => {
         if (res.isConfirmed) {
           let msg = `*شركة الرائد - كشف تقفيل حساب موقع (${site.name})* ⚖️\n`;
-          msg += `📅 الفترة: من ${start} إلى ${end}\n`;
+          msg += `📅 من ${formatArabicPipeDate(start)} إلى ${formatArabicPipeDate(end)}\n`;
           msg += `──────────────────\n`;
           msg += `✅ إجمالي التحصيل: ${m.collected.toLocaleString()} ج.م\n`;
           msg += `🤝 توريد م/ حماده: ${m.remitHamada.toLocaleString()} ج.م\n`;
@@ -2033,6 +2068,11 @@
       });
     }
 
+    function updateEntryDatePreview() {
+      const dtVal = document.getElementById('entryDate').value || todayStr;
+      document.getElementById('entryDateFormattedBadge').innerText = formatArabicPipeDate(dtVal);
+    }
+
     function openClientSheet(clientId) {
       currentClientId = clientId;
       const client = getMyClients().find(c => c.id === clientId);
@@ -2040,6 +2080,7 @@
 
       document.getElementById('modalClientName').innerText = client.name;
       document.getElementById('entryDate').value = document.getElementById('dailyFilterDate').value || todayStr;
+      updateEntryDatePreview();
       document.getElementById('entryPaidAmount').value = '';
       document.getElementById('workersAmount').value = '';
       document.getElementById('fromWorkersAmount').value = '';
@@ -2238,7 +2279,7 @@
 
       tbody.innerHTML = entries.map(e => `
         <tr>
-          <td class="p-2 font-mono text-[11px] text-slate-500 whitespace-nowrap">${e.date}</td>
+          <td class="p-2 text-slate-700 dark:text-slate-300 whitespace-nowrap">${renderDateBadgeHTML(e.date)}</td>
           <td class="p-2">${formatItemsHorizontalHTML(e.items)}</td>
           <td class="p-2 font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">${e.total.toLocaleString()} ج</td>
           <td class="p-2 font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${e.paid.toLocaleString()} ج</td>
@@ -2270,7 +2311,7 @@
       let msg = `*شركة الرائد لتوريدات مواد البناء*\n`;
       if (user) msg += `📍 الموقع: ${user.name}\n`;
       if (mode === 'accounts') msg += `📋 *(نسخة الحسابات)*\n`;
-      msg += `📅 التاريخ: ${e.date}\n`;
+      msg += `📅 التاريخ: ${formatArabicPipeDate(e.date)}\n`;
       msg += `👷 العميل: ${e.clientName}\n`;
       msg += `──────────────\n`;
 
@@ -2335,7 +2376,9 @@
     // 11. جدول تقفيل اليوم وتقفيل الخميس الأسبوعي
     // =========================================================
     function renderDailyTable() {
-      const date = document.getElementById('dailyFilterDate').value;
+      const date = document.getElementById('dailyFilterDate').value || todayStr;
+      document.getElementById('dailySelectedDateLabel').innerHTML = `التاريخ المحدد: ${renderDateBadgeHTML(date)}`;
+
       const dayEntries = getMyEntries().filter(e => e.date === date);
 
       let sales = 0, collected = 0, rem = 0;
@@ -2375,6 +2418,9 @@
     function renderWeeklyView() {
       const start = document.getElementById('weekStart').value;
       const end = document.getElementById('weekEnd').value;
+      document.getElementById('weeklyRangeFormattedLabel').innerHTML =
+        `حصر مبيعات وتحصيلات وتوريدات الموقع: من ${renderDateBadgeHTML(start)} إلى ${renderDateBadgeHTML(end)}`;
+
       const allMyEntries = getMyEntries();
       const allMyExpenses = getMyExpenses();
       const allMyRemits = getMyRemittances();
@@ -2437,7 +2483,7 @@
 
       let msg = `*شركة الرائد - التقفيل الأسبوعي للحسابات* 📊\n`;
       msg += `📍 الموقع: ${user ? user.name : '-'}\n`;
-      msg += `📅 الفترة: من ${start} إلى ${end}\n`;
+      msg += `📅 من ${formatArabicPipeDate(start)} إلى ${formatArabicPipeDate(end)}\n`;
       msg += `══════════════════\n`;
       msg += `1️⃣ *الإجمالي الأسبوعي:* ${m.sales.toLocaleString()} ج.م\n`;
       msg += `2️⃣ *إجمالي التحصيل:* ${m.collected.toLocaleString()} ج.م\n`;
@@ -2471,7 +2517,9 @@
         id: 'ARC-' + Date.now(),
         siteId: user.id,
         closedDate: todayStr,
-        period: `${start} إلى ${end}`,
+        startDate: start,
+        endDate: end,
+        period: `${formatArabicPipeDate(start)} إلى ${formatArabicPipeDate(end)}`,
         sales,
         collected,
         remaining: sales - collected
@@ -2484,18 +2532,23 @@
     function renderWeeklyArchives() {
       const user = getCurrentUser();
       const archives = JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]').filter(a => a.siteId === user.id);
-      document.getElementById('weeklyArchivesBody').innerHTML = archives.map(a => `
-        <tr>
-          <td class="p-2.5 font-mono text-slate-500">${a.closedDate}</td>
-          <td class="p-2.5 font-bold">${a.period}</td>
-          <td class="p-2.5 text-amber-600 dark:text-amber-400 font-bold">${a.sales.toLocaleString()} ج</td>
-          <td class="p-2.5 text-emerald-600 dark:text-emerald-400 font-bold">${a.collected.toLocaleString()} ج</td>
-          <td class="p-2.5 text-rose-600 dark:text-rose-400 font-bold">${a.remaining.toLocaleString()} ج</td>
-          <td class="p-2.5 text-center">
-            <button onclick="deleteArchive('${a.id}')" class="text-rose-500 hover:text-rose-400 px-1"><i class="fa-solid fa-trash-can"></i></button>
-          </td>
-        </tr>
-      `).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">لا توجد تقفيلات مؤرشفة بعد.</td></tr>';
+      document.getElementById('weeklyArchivesBody').innerHTML = archives.map(a => {
+        const periodText = (a.startDate && a.endDate)
+          ? `${renderDateBadgeHTML(a.startDate)} <span class="mx-1">إلى</span> ${renderDateBadgeHTML(a.endDate)}`
+          : a.period;
+        return `
+          <tr>
+            <td class="p-2.5 text-slate-700 dark:text-slate-300 whitespace-nowrap">${renderDateBadgeHTML(a.closedDate)}</td>
+            <td class="p-2.5 font-bold whitespace-nowrap">${periodText}</td>
+            <td class="p-2.5 text-amber-600 dark:text-amber-400 font-bold">${a.sales.toLocaleString()} ج</td>
+            <td class="p-2.5 text-emerald-600 dark:text-emerald-400 font-bold">${a.collected.toLocaleString()} ج</td>
+            <td class="p-2.5 text-rose-600 dark:text-rose-400 font-bold">${a.remaining.toLocaleString()} ج</td>
+            <td class="p-2.5 text-center">
+              <button onclick="deleteArchive('${a.id}')" class="text-rose-500 hover:text-rose-400 px-1"><i class="fa-solid fa-trash-can"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">لا توجد تقفيلات مؤرشفة بعد.</td></tr>';
     }
 
     function deleteArchive(id) {
@@ -2520,7 +2573,7 @@
         const sObj = accounts.find(a => a.id === e.siteId);
         return {
           "الموقع": sObj ? sObj.name : '-',
-          "التاريخ": e.date,
+          "التاريخ": formatArabicPipeDate(e.date),
           "العميل": e.clientName,
           "الأصناف والعمال": e.items.length > 0 ? e.items.map(i => (i.isFixedAmount || i.name === 'العمال' || i.name === 'من العمال') ? `${i.name}: ${i.total}` : `${i.name}: ${i.qty} × ${i.price} = ${i.total}`).join(' | ') : 'تحصيل دفعة نقدية',
           "الإجمالي": e.total,
@@ -2535,7 +2588,7 @@
 
       const remitRows = remits.map(r => ({
         "الموقع": r.siteName,
-        "التاريخ": r.date,
+        "التاريخ": formatArabicPipeDate(r.date),
         "المستلم في الشركة": r.recipient,
         "المبلغ المُورّد": r.amount,
         "ملاحظات": r.note || '-'
@@ -2549,7 +2602,7 @@
         const sObj = accounts.find(a => a.id === ex.siteId);
         return {
           "الموقع": sObj ? sObj.name : (ex.siteName || '-'),
-          "التاريخ": ex.date,
+          "التاريخ": formatArabicPipeDate(ex.date),
           "بيان المصروف": ex.note,
           "المبلغ": ex.amount
         };
