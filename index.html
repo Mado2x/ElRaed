@@ -1343,10 +1343,10 @@
         const bAdmP = document.getElementById('bnav-admin-pricing');
         if (viewId === 'admin') {
           bAdm.className = 'flex flex-col items-center justify-center gap-1 text-amber-600 dark:text-amber-400 font-black transition';
-          bAdmP.className = 'flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-bold transition';
+          bAdmP.className = 'flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 hover:text-amber-500 font-bold transition';
         } else {
           bAdmP.className = 'flex flex-col items-center justify-center gap-1 text-amber-600 dark:text-amber-400 font-black transition';
-          bAdm.className = 'flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-bold transition';
+          bAdm.className = 'flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 hover:text-amber-500 font-bold transition';
         }
       }
       if (saveState) localStorage.setItem(KEY_LAST_VIEW, viewId);
@@ -1875,7 +1875,7 @@
       document.getElementById('entryLiveRemaining').innerText = `${(grandTotal - paid).toLocaleString()} ج.م`;
     }
 
-    function saveClientDailyEntry() {
+    async function saveClientDailyEntry() {
       const user = getCurrentUser();
       if (!user) return;
       const validItems = [];
@@ -1895,14 +1895,59 @@
 
       const paid = parseFloat(document.getElementById('entryPaidAmount').value) || 0;
       const date = document.getElementById('entryDate').value || todayStr;
-      if (validItems.length === 0 && paid <= 0) { alert('يرجى اختيار صنف وإدخال الكمية والسعر أو إدخال مبلغ محصل!'); return; }
+      if (validItems.length === 0 && paid <= 0) {
+        Swal.fire({ icon: 'warning', title: 'لا توجد بيانات لحفظها', text: 'اختر صنفاً وأدخل الكمية والسعر أو أدخل مبلغاً محصّلاً.' });
+        return;
+      }
 
       const client = getMyClients().find(c => c.id === currentClientId);
-      const newEntry = { id: uid('ENT'), createdAt: Date.now(), siteId: user.id, clientId: currentClientId, clientName: client ? client.name : 'عميل', date, items: validItems, total: grandTotal, paid, remaining: grandTotal - paid };
+      const clientName = client ? client.name : 'عميل';
+      const remaining = grandTotal - paid;
+
+      const confirmRes = await Swal.fire({
+        title: 'تأكيد حفظ الكشف اليومي',
+        html: `
+          <div class="text-right space-y-2 text-xs">
+            <div class="flex justify-between p-2 rounded-lg bg-slate-100 text-slate-800"><span>العميل:</span><b>${clientName}</b></div>
+            <div class="flex justify-between p-2 rounded-lg bg-slate-100 text-slate-800"><span>التاريخ:</span><b dir="ltr">${formatArabicPipeDate(date)}</b></div>
+            <div class="flex justify-between p-2 rounded-lg bg-amber-50 text-slate-800"><span>الإجمالي الكلي:</span><b class="text-amber-700">${grandTotal.toLocaleString()} ج.م</b></div>
+            <div class="flex justify-between p-2 rounded-lg bg-emerald-50 text-slate-800"><span>المبلغ المحصّل:</span><b class="text-emerald-700">${paid.toLocaleString()} ج.م</b></div>
+            <div class="flex justify-between p-2 rounded-lg bg-rose-50 text-slate-800"><span>المتبقي:</span><b class="text-rose-700">${remaining.toLocaleString()} ج.م</b></div>
+            ${!isCloudConnected ? '<p class="text-[11px] text-rose-600 font-bold pt-1">⚠️ تنبيه: الجهاز غير متصل بالسحابة حالياً، سيُحفظ محلياً ويُزامن عند عودة الاتصال.</p>' : ''}
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: '✅ تأكيد وحفظ البيانات',
+        cancelButtonText: 'مراجعة / إلغاء',
+        confirmButtonColor: '#10b981'
+      });
+
+      if (!confirmRes.isConfirmed) return;
+
+      const newEntry = {
+        id: uid('ENT'),
+        createdAt: Date.now(),
+        siteId: user.id,
+        clientId: currentClientId,
+        clientName,
+        date,
+        items: validItems,
+        total: grandTotal,
+        paid,
+        remaining
+      };
+
       const allEntries = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]');
       allEntries.unshift(newEntry);
       localStorage.setItem(KEY_ENTRIES, JSON.stringify(allEntries));
-      cloudSet(`entries/${newEntry.id}`, newEntry);
+
+      if (fbDb) {
+        try {
+          await fbDb.ref(`raed_db/entries/${newEntry.id}`).set(newEntry);
+        } catch (err) {
+          console.error('Cloud save failed:', err);
+        }
+      }
 
       itemRowsCount = 14;
       buildVerticalInputs();
@@ -1912,7 +1957,13 @@
       recalcVerticalTotals();
       renderClientHistory();
       refreshAllViews();
-      Swal.fire({ icon: 'success', title: 'تم حفظ الكشف ومزامنته بنجاح', timer: 1100, showConfirmButton: false });
+
+      Swal.fire({
+        icon: 'success',
+        title: isCloudConnected ? 'تم تأكيد الحفظ ومزامنته سحابياً!' : 'تم الحفظ محلياً (بانتظار الاتصال بالسحابة)',
+        timer: 1300,
+        showConfirmButton: false
+      });
     }
 
     function formatItemsHorizontalHTML(items) {
