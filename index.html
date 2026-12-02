@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>شركة الرائد - نظام إدارة المواقع والمحاسبين</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -26,7 +28,8 @@
   <!-- شاشة تسجيل الدخول -->
   <div id="loginOverlay" class="fixed inset-0 z-50 bg-slate-900/95 dark:bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl text-center space-y-4">
-      <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/20 text-amber-600 dark:text-amber-500 flex items-center justify-center text-3xl border border-amber-500/30">
+      <img src="logo.png" alt="شركة الرائد" onerror="this.style.display='none';document.getElementById('loginFallbackIcon').style.display='flex'" class="w-20 h-20 mx-auto rounded-2xl object-contain bg-white p-1.5 shadow-md border border-amber-500/30">
+      <div id="loginFallbackIcon" style="display:none" class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/20 text-amber-600 dark:text-amber-500 items-center justify-center text-3xl border border-amber-500/30">
         <i class="fa-solid fa-building-shield"></i>
       </div>
       <div>
@@ -39,7 +42,7 @@
       <div class="space-y-3 text-right">
         <div>
           <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">اسم المستخدم (الموقع أو الإدارة)</label>
-          <input type="text" id="loginUsername" placeholder="مثال: batyo أو admin" list="sitesHints" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white font-bold outline-none focus:border-amber-500 text-left" dir="ltr">
+          <input type="text" id="loginUsername" placeholder="اكتب اسم الموقع أو admin" list="sitesHints" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white font-bold outline-none focus:border-amber-500 text-left" dir="ltr">
           <datalist id="sitesHints">
             <option value="admin">الحساب الرئيسي للإدارة</option>
             <option value="batyo">باتيو كاذا</option>
@@ -55,15 +58,22 @@
           </datalist>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">كلمة المرور</label>
-          <input type="password" id="loginPass" onkeydown="if(event.key==='Enter') handleLogin()" placeholder="••••" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white outline-none focus:border-amber-500 text-left" dir="ltr">
+          <div class="flex justify-between items-center mb-1">
+            <label class="text-xs font-bold text-slate-700 dark:text-slate-300">كلمة المرور</label>
+            <button type="button" onclick="openForgotPasswordModal()" class="text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline">نسيت كلمة المرور؟</button>
+          </div>
+          <div class="relative">
+            <input type="password" id="loginPass" onkeydown="if(event.key==='Enter') handleLogin()" placeholder="••••" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl p-2.5 pl-9 text-xs text-slate-900 dark:text-white outline-none focus:border-amber-500 text-left" dir="ltr">
+            <button type="button" onclick="togglePasswordVisibility('loginPass', 'loginEyeIcon')" class="absolute left-2.5 top-2.5 text-slate-400 hover:text-amber-500 text-xs">
+              <i id="loginEyeIcon" class="fa-solid fa-eye"></i>
+            </button>
+          </div>
         </div>
-        <button type="button" onclick="handleLogin()" class="w-full py-2.5 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-xl text-xs transition shadow-lg shadow-amber-600/30">
+        <button type="button" id="loginSubmitBtn" onclick="handleLogin()" class="w-full py-2.5 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-xl text-xs transition shadow-lg shadow-amber-600/30">
           تسجيل الدخول <i class="fa-solid fa-arrow-left mr-1"></i>
         </button>
-<div class="pt-2 border-t border-slate-200 dark:border-slate-800 text-[10px] text-slate-400 text-center">
+        <div class="pt-2 border-t border-slate-200 dark:border-slate-800 text-[10px] text-slate-400 text-center">
           <p>يرجى إدخال اسم المستخدم وكلمة المرور الخاصة بك</p>
-        </div>
         </div>
       </div>
     </div>
@@ -73,7 +83,8 @@
   <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 py-3 shadow-sm">
     <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black text-lg shadow">
+        <img src="logo.png" alt="شركة الرائد" onerror="this.style.display='none';document.getElementById('headerFallbackIcon').style.display='flex'" class="w-10 h-10 rounded-xl object-contain bg-white p-0.5 shadow">
+        <div id="headerFallbackIcon" style="display:none" class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 items-center justify-center font-black text-lg shadow">
           <i class="fa-solid fa-helmet-safety"></i>
         </div>
         <div>
@@ -85,10 +96,10 @@
         </div>
       </div>
       <div class="flex items-center gap-1.5 md:gap-2">
-        <button onclick="openCloudSettingsModal()" id="cloudStatusBtn" title="حالة الربط السحابي" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold transition flex items-center gap-1.5">
+        <div id="cloudStatusBadge" title="حالة الربط السحابي" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5">
           <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
           <span class="hidden sm:inline" id="cloudStatusText">وضع محلي</span>
-        </button>
+        </div>
         <button onclick="toggleTheme()" id="themeToggleBtn" title="تبديل الوضع" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-400 border border-slate-300 dark:border-slate-700 text-xs font-bold transition flex items-center gap-1.5">
           <i class="fa-solid fa-sun dark:hidden text-amber-500"></i>
           <i class="fa-solid fa-moon hidden dark:inline"></i>
@@ -123,12 +134,24 @@
 
     <!-- 0. لوحة الإدارة الرئيسية -->
     <section id="view-admin" class="hidden space-y-5">
+      <!-- تنبيه طلبات استعادة كلمات المرور من المواقع -->
+      <div id="adminResetRequestsBanner" class="hidden p-3.5 rounded-2xl bg-rose-500/15 border border-rose-500/40 flex flex-wrap justify-between items-center gap-2">
+        <div class="text-xs font-black text-rose-700 dark:text-rose-300" id="adminResetRequestsText"></div>
+        <button onclick="openAdminPasswordsManager()" class="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-black transition">
+          🔑 مراجعة وتعيين كلمة مرور جديدة
+        </button>
+      </div>
+
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl shadow-sm">
         <div>
           <h2 class="text-base md:text-lg font-black text-slate-900 dark:text-white">👑 لوحة الإدارة الرئيسية - تقفيل حسابات المواقع</h2>
           <p class="text-xs text-amber-600 dark:text-amber-400 font-bold mt-0.5" id="adminPeriodLabel">الفترة: من السبت إلى الخميس</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
+          <button onclick="openAdminPasswordsManager()" class="px-3 py-1.5 bg-amber-600/15 hover:bg-amber-600 text-amber-700 dark:text-amber-400 hover:text-white border border-amber-500/30 rounded-xl font-black transition flex items-center gap-1.5">
+            <i class="fa-solid fa-key"></i> كلمات مرور المواقع
+            <span id="resetReqCountBadge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px]">0</span>
+          </button>
           <span class="text-slate-500 dark:text-slate-400 font-bold">من:</span>
           <input type="date" id="adminStartDate" onchange="renderAdminDashboard()" class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1.5 font-bold">
           <span class="text-slate-500 dark:text-slate-400 font-bold">إلى:</span>
@@ -558,6 +581,8 @@
     const KEY_REMITTANCES = 'raed_sites_remittances_v2';
     const KEY_ARCHIVES = 'raed_sites_archives_v2';
     const KEY_MATERIALS_CATALOG = 'raed_materials_catalog_v2';
+    const KEY_RESET_REQUESTS = 'raed_reset_requests_v2';
+    const KEY_ADMIN_PIN = 'raed_admin_recovery_pin_v2';
     const KEY_THEME = 'raed_ui_theme_v2';
     const KEY_LAST_VIEW = 'raed_last_view_v2';
     const KEY_CLOUD_URL = 'raed_firebase_url_v2';
@@ -592,6 +617,23 @@
     let isCloudInitialLoaded = false;
 
     function uid(prefix) { return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`; }
+
+    function togglePasswordVisibility(inputId, iconId) {
+      const inp = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (!inp) return;
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        if (icon) icon.className = 'fa-solid fa-eye-slash';
+      } else {
+        inp.type = 'password';
+        if (icon) icon.className = 'fa-solid fa-eye';
+      }
+    }
+
+    function getAdminRecoveryPin() {
+      return localStorage.getItem(KEY_ADMIN_PIN) || '9999';
+    }
 
     function getActiveFirebaseUrl() {
       const hardcoded = (FIREBASE_DATABASE_URL || '').trim().replace(/\/+$/, '');
@@ -654,6 +696,8 @@
         expenses: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]')),
         remittances: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]')),
         archives: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]')),
+        reset_requests: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_RESET_REQUESTS) || '[]')),
+        settings: { adminRecoveryPin: getAdminRecoveryPin() },
         catalog: getMaterialsCatalog()
       });
     }
@@ -671,6 +715,10 @@
       localStorage.setItem(KEY_EXPENSES, JSON.stringify(mapToSortedArray(val.expenses, (a, b) => (b.createdAt || 0) - (a.createdAt || 0))));
       localStorage.setItem(KEY_REMITTANCES, JSON.stringify(mapToSortedArray(val.remittances, (a, b) => (b.createdAt || 0) - (a.createdAt || 0))));
       localStorage.setItem(KEY_ARCHIVES, JSON.stringify(mapToSortedArray(val.archives, (a, b) => (b.createdAt || 0) - (a.createdAt || 0))));
+      localStorage.setItem(KEY_RESET_REQUESTS, JSON.stringify(mapToSortedArray(val.reset_requests, (a, b) => (b.requestedAt || 0) - (a.requestedAt || 0))));
+      if (val.settings && val.settings.adminRecoveryPin) {
+        localStorage.setItem(KEY_ADMIN_PIN, String(val.settings.adminRecoveryPin));
+      }
       if (val.catalog) {
         const catArr = Array.isArray(val.catalog) ? val.catalog.filter(Boolean) : Object.values(val.catalog).filter(Boolean);
         if (catArr.length > 0) localStorage.setItem(KEY_MATERIALS_CATALOG, JSON.stringify(catArr));
@@ -699,28 +747,6 @@
           fbDb.ref('raed_db').on('value', snap => { if (snap.exists()) applyCloudSnapshotToLocal(snap.val()); });
         }).catch(() => updateCloudBadgeUI('offline'));
       } catch (err) { updateCloudBadgeUI('offline'); }
-    }
-
-    function openCloudSettingsModal() {
-      const currentUrl = getActiveFirebaseUrl();
-      const statusText = isCloudConnected ? '<span class="text-emerald-600 font-black">🟢 متصل ويعمل بالمزامنة الفورية</span>' : '<span class="text-rose-600 font-black">🔴 غير متصل (يعمل محلياً فقط)</span>';
-      Swal.fire({
-        title: '☁️ إعدادات قاعدة البيانات السحابية',
-        html: `<div class="text-right space-y-3 text-xs"><div class="p-2.5 rounded-xl bg-slate-100 border flex justify-between items-center"><span class="font-bold text-slate-700">حالة الاتصال:</span>${statusText}</div><div><label class="block font-bold mb-1 text-slate-700">رابط Firebase Realtime Database:</label><input type="url" id="swal-fb-url" value="${currentUrl}" class="w-full border rounded-xl p-2.5 text-slate-900 font-bold text-left" dir="ltr"></div></div>`,
-        showDenyButton: !!fbDb, showCancelButton: true, confirmButtonText: '💾 حفظ واتصال', denyButtonText: '⬆️ رفع البيانات المحلية للسحابة', cancelButtonText: 'إغلاق', confirmButtonColor: '#0891b2', denyButtonColor: '#d97706',
-        preConfirm: () => {
-          const url = (document.getElementById('swal-fb-url').value || '').trim().replace(/\/+$/, '');
-          if (url && !url.startsWith('https://')) { Swal.showValidationMessage('يجب أن يبدأ الرابط بـ https://'); return false; }
-          return url;
-        }
-      }).then(res => {
-        if (res.isConfirmed) {
-          localStorage.setItem(KEY_CLOUD_URL, res.value || '');
-          Swal.fire({ icon: 'success', title: 'جاري إعادة التحميل للاتصال...', timer: 1100, showConfirmButton: false }).then(() => location.reload());
-        } else if (res.isDenied && fbDb) {
-          pushAllLocalDataToCloud().then(() => Swal.fire({ icon: 'success', title: 'تم رفع جميع البيانات للسحابة بنجاح!', timer: 1400, showConfirmButton: false }));
-        }
-      });
     }
 
     function getLocalDateISO(dateObj = new Date()) {
@@ -790,15 +816,297 @@
       return found ? (parseFloat(found.buyPrice) || 0) : 0;
     }
 
-    function handleLogin() {
+    // تسجيل الدخول مع انتظار المزامنة السحابية تلقائياً إذا لم تكتمل بعد
+    async function handleLogin() {
       const uname = (document.getElementById('loginUsername').value || '').trim().toLowerCase();
       const pass = (document.getElementById('loginPass').value || '').trim();
+      if (!uname || !pass) {
+        Swal.fire({ icon: 'warning', title: 'أدخل اسم المستخدم وكلمة المرور' });
+        return;
+      }
+
+      if (fbDb && !isCloudInitialLoaded) {
+        const btn = document.getElementById('loginSubmitBtn');
+        if (btn) btn.innerText = 'جاري التحقق من السحابة...';
+        try {
+          const snap = await fbDb.ref('raed_db').once('value');
+          isCloudInitialLoaded = true;
+          if (snap.exists()) applyCloudSnapshotToLocal(snap.val());
+        } catch (e) {}
+        if (btn) btn.innerHTML = 'تسجيل الدخول <i class="fa-solid fa-arrow-left mr-1"></i>';
+      }
+
       const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]');
       const user = accounts.find(a => a.username.toLowerCase() === uname || a.name === uname);
-      if (!user) { Swal.fire({ icon: 'error', title: 'اسم المستخدم غير موجود', text: 'تأكد من كتابة اسم الموقع الصحيح مثل batyo أو admin' }); return; }
-      if (user.pass !== pass) { Swal.fire({ icon: 'error', title: 'كلمة المرور غير صحيحة' }); return; }
+      if (!user) { Swal.fire({ icon: 'error', title: 'اسم المستخدم غير موجود', text: 'تأكد من كتابة اسم الموقع الصحيح' }); return; }
+      if (String(user.pass) !== pass) { Swal.fire({ icon: 'error', title: 'كلمة المرور غير صحيحة' }); return; }
       localStorage.setItem(KEY_ACTIVE_USER, user.id);
       checkAuth();
+    }
+
+    // =========================================================
+    // استعادة كلمة المرور (نسيت كلمة المرور؟)
+    // =========================================================
+    async function openForgotPasswordModal() {
+      if (fbDb && !isCloudInitialLoaded) {
+        try {
+          const snap = await fbDb.ref('raed_db').once('value');
+          isCloudInitialLoaded = true;
+          if (snap.exists()) applyCloudSnapshotToLocal(snap.val());
+        } catch (e) {}
+      }
+
+      const preUsername = (document.getElementById('loginUsername').value || '').trim();
+      Swal.fire({
+        title: '🔑 استعادة كلمة المرور',
+        html: `
+          <div class="text-right space-y-3 text-xs">
+            <p class="text-slate-600">اكتب اسم المستخدم (الموقع أو admin) للمتابعة:</p>
+            <input type="text" id="swal-forgot-user" value="${preUsername}" placeholder="مثال: batyo أو admin" class="w-full border rounded-xl p-2.5 text-slate-900 font-bold text-left" dir="ltr">
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'متابعة',
+        cancelButtonText: 'إلغاء',
+        confirmButtonColor: '#d97706',
+        preConfirm: () => {
+          const uname = (document.getElementById('swal-forgot-user').value || '').trim().toLowerCase();
+          if (!uname) { Swal.showValidationMessage('اكتب اسم المستخدم أولاً'); return false; }
+          const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]');
+          const found = accounts.find(a => a.username.toLowerCase() === uname || a.name === uname);
+          if (!found) { Swal.showValidationMessage('اسم المستخدم غير موجود في النظام'); return false; }
+          return found;
+        }
+      }).then(res => {
+        if (!res.isConfirmed) return;
+        const targetUser = res.value;
+        if (targetUser.role === 'admin') {
+          openAdminRecoveryPinFlow(targetUser);
+        } else {
+          openSitePasswordResetFlow(targetUser);
+        }
+      });
+    }
+
+    function openAdminRecoveryPinFlow(adminUser) {
+      Swal.fire({
+        title: '👑 استعادة باسورد الإدارة الرئيسية',
+        html: `
+          <div class="text-right space-y-3 text-xs">
+            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+              أدخل <b>كود الاستعادة السري للإدارة (Recovery PIN)</b> لتعيين كلمة مرور جديدة فوراً:
+            </div>
+            <div>
+              <label class="block font-bold mb-1">كود الاستعادة السري للإدارة:</label>
+              <input type="password" id="swal-admin-pin" placeholder="••••" class="w-full border rounded-xl p-2 text-slate-900 font-black text-left" dir="ltr">
+            </div>
+            <div>
+              <label class="block font-bold mb-1">كلمة المرور الجديدة للإدارة:</label>
+              <input type="text" id="swal-admin-newpass" placeholder="اكتب الباسورد الجديد..." class="w-full border rounded-xl p-2 text-slate-900 font-bold text-left" dir="ltr">
+            </div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: '💾 تعيين كلمة المرور الجديدة',
+        cancelButtonText: 'إلغاء',
+        confirmButtonColor: '#10b981',
+        preConfirm: () => {
+          const pin = (document.getElementById('swal-admin-pin').value || '').trim();
+          const newPass = (document.getElementById('swal-admin-newpass').value || '').trim();
+          if (pin !== getAdminRecoveryPin()) {
+            Swal.showValidationMessage('كود الاستعادة السري غير صحيح');
+            return false;
+          }
+          if (newPass.length < 3) {
+            Swal.showValidationMessage('كلمة المرور يجب أن تكون 3 أحرف أو أرقام على الأقل');
+            return false;
+          }
+          return newPass;
+        }
+      }).then(r => {
+        if (r.isConfirmed) {
+          const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]');
+          const idx = accounts.findIndex(a => a.id === adminUser.id);
+          if (idx !== -1) {
+            accounts[idx].pass = r.value;
+            localStorage.setItem(KEY_SITES, JSON.stringify(accounts));
+            cloudSet(`sites/${adminUser.id}`, accounts[idx]);
+            document.getElementById('loginUsername').value = adminUser.username;
+            document.getElementById('loginPass').value = r.value;
+            Swal.fire({ icon: 'success', title: 'تم تحديث كلمة مرور الإدارة بنجاح!', text: 'يمكنك تسجيل الدخول الآن.', timer: 1600, showConfirmButton: false });
+          }
+        }
+      });
+    }
+
+    function openSitePasswordResetFlow(siteUser) {
+      Swal.fire({
+        title: `استعادة باسورد موقع: ${siteUser.name}`,
+        html: `
+          <div class="text-right space-y-3 text-xs">
+            <div class="p-2.5 rounded-xl bg-slate-100 border text-slate-700 leading-relaxed">
+              <b>الطريقة 1:</b> إرسال طلب استعادة للإدارة (يظهر في لوحة الإدارة + واتساب) ليقوم المدير بتعيين باسورد جديد لك.<br>
+              <b>الطريقة 2:</b> إذا كان معك كود الاستعادة السري للإدارة، أدخله بالأسفل لتغيير الباسورد فوراً.
+            </div>
+            <div class="border-t pt-2 space-y-2">
+              <label class="block font-bold text-slate-700">تعيين فوري بكود الإدارة (اختياري):</label>
+              <input type="password" id="swal-site-adminpin" placeholder="كود الاستعادة السري للإدارة" class="w-full border rounded-xl p-2 text-slate-900 text-left" dir="ltr">
+              <input type="text" id="swal-site-newpass" placeholder="كلمة المرور الجديدة للموقع" class="w-full border rounded-xl p-2 text-slate-900 font-bold text-left" dir="ltr">
+            </div>
+          </div>
+        `,
+        showDenyButton: true,
+        showCancelButton: true,
+        confirmButtonText: '🔑 تعيين فوري بالكود',
+        denyButtonText: '📩 إرسال طلب للإدارة + واتساب',
+        cancelButtonText: 'إلغاء',
+        confirmButtonColor: '#10b981',
+        denyButtonColor: '#4f46e5',
+        preConfirm: () => {
+          const pin = (document.getElementById('swal-site-adminpin').value || '').trim();
+          const newPass = (document.getElementById('swal-site-newpass').value || '').trim();
+          const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]');
+          const adminObj = accounts.find(a => a.role === 'admin');
+          const validPin = pin === getAdminRecoveryPin() || (adminObj && pin === String(adminObj.pass));
+          if (!validPin) {
+            Swal.showValidationMessage('كود الإدارة غير صحيح — استخدم زر "إرسال طلب للإدارة" بالأسفل');
+            return false;
+          }
+          if (newPass.length < 3) {
+            Swal.showValidationMessage('اكتب كلمة مرور جديدة لا تقل عن 3 أحرف أو أرقام');
+            return false;
+          }
+          return newPass;
+        }
+      }).then(r => {
+        if (r.isConfirmed) {
+          const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]');
+          const idx = accounts.findIndex(a => a.id === siteUser.id);
+          if (idx !== -1) {
+            accounts[idx].pass = r.value;
+            localStorage.setItem(KEY_SITES, JSON.stringify(accounts));
+            cloudSet(`sites/${siteUser.id}`, accounts[idx]);
+            cloudRemove(`reset_requests/${siteUser.id}`);
+            document.getElementById('loginUsername').value = siteUser.username;
+            document.getElementById('loginPass').value = r.value;
+            Swal.fire({ icon: 'success', title: `تم تغيير باسورد (${siteUser.name}) بنجاح!`, timer: 1500, showConfirmButton: false });
+          }
+        } else if (r.isDenied) {
+          const reqObj = {
+            id: siteUser.id,
+            siteId: siteUser.id,
+            siteName: siteUser.name,
+            username: siteUser.username,
+            date: todayStr,
+            requestedAt: Date.now()
+          };
+          const allReqs = JSON.parse(localStorage.getItem(KEY_RESET_REQUESTS) || '[]').filter(x => x.id !== siteUser.id);
+          allReqs.unshift(reqObj);
+          localStorage.setItem(KEY_RESET_REQUESTS, JSON.stringify(allReqs));
+          cloudSet(`reset_requests/${siteUser.id}`, reqObj);
+
+          const waMsg = `*شركة الرائد - طلب استعادة كلمة المرور* 🔑\n📍 الموقع: *${siteUser.name}*\n👤 اسم المستخدم: \`${siteUser.username}\`\n📅 التاريخ: ${formatArabicPipeDate(todayStr)}\nبرجاء إعادة تعيين كلمة المرور من لوحة الإدارة.`;
+          Swal.fire({
+            icon: 'success',
+            title: 'تم تسجيل الطلب في لوحة الإدارة',
+            text: 'اضغط موافق لإرسال إشعار للإدارة على واتساب أيضاً.',
+            confirmButtonText: '<i class="fa-brands fa-whatsapp"></i> إرسال واتساب للإدارة',
+            confirmButtonColor: '#10b981'
+          }).then(() => {
+            window.open(`https://wa.me/?text=${encodeURIComponent(waMsg)}`, '_blank');
+          });
+        }
+      });
+    }
+
+    // لوحة إدارة كلمات المرور وطلبات الاستعادة داخل حساب الإدارة
+    function openAdminPasswordsManager() {
+      const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]');
+      const reqs = JSON.parse(localStorage.getItem(KEY_RESET_REQUESTS) || '[]');
+      const reqIds = new Set(reqs.map(r => r.siteId));
+
+      const rowsHtml = accounts.map(acc => {
+        const hasReq = reqIds.has(acc.id);
+        return `
+          <tr class="border-b ${hasReq ? 'bg-rose-50' : ''}">
+            <td class="p-2 font-black text-slate-900">
+              ${acc.name}
+              ${hasReq ? '<span class="mr-1 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px]">طلب استعادة!</span>' : ''}
+            </td>
+            <td class="p-2 font-mono text-slate-600" dir="ltr">${acc.username}</td>
+            <td class="p-2 font-mono font-bold text-amber-700" dir="ltr">${acc.pass}</td>
+            <td class="p-2 text-center whitespace-nowrap space-x-1 space-x-reverse">
+              <button onclick="adminResetSitePasswordPrompt('${acc.id}')" class="px-2 py-1 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-[10px] font-bold">تغيير</button>
+              <button onclick="sendCredentialsWhatsApp('${acc.id}')" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[10px] font-bold"><i class="fa-brands fa-whatsapp"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      Swal.fire({
+        title: '🔑 إدارة كلمات مرور المواقع والاستعادة',
+        width: 620,
+        html: `
+          <div class="text-right space-y-3 text-xs">
+            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <span class="font-black text-amber-900 block">🛡️ كود الاستعادة السري للإدارة (Recovery PIN):</span>
+                <span class="text-[10px] text-amber-700">يُستخدم لاستعادة باسورد الإدارة أو المواقع عند النسيان</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input type="text" id="swal-edit-admin-pin" value="${getAdminRecoveryPin()}" class="w-24 border rounded-lg p-1.5 text-center font-black text-slate-900" dir="ltr">
+                <button type="button" onclick="saveNewAdminRecoveryPin()" class="px-2.5 py-1.5 bg-amber-600 text-white rounded-lg font-bold">حفظ</button>
+              </div>
+            </div>
+            <div class="max-h-72 overflow-y-auto border rounded-xl">
+              <table class="w-full text-right text-xs">
+                <thead class="bg-slate-100 text-slate-700 sticky top-0">
+                  <tr><th class="p-2">الموقع</th><th class="p-2">المستخدم</th><th class="p-2">الباسورد الحالي</th><th class="p-2 text-center">إجراء</th></tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        `,
+        showConfirmButton: true,
+        confirmButtonText: 'إغلاق',
+        confirmButtonColor: '#475569'
+      });
+    }
+
+    function saveNewAdminRecoveryPin() {
+      const val = (document.getElementById('swal-edit-admin-pin')?.value || '').trim();
+      if (val.length < 3) { alert('أدخل كود لا يقل عن 3 أرقام أو حروف'); return; }
+      localStorage.setItem(KEY_ADMIN_PIN, val);
+      cloudSet('settings/adminRecoveryPin', val);
+      Swal.fire({ icon: 'success', title: 'تم تحديث كود الاستعادة السري للإدارة!', timer: 1200, showConfirmButton: false })
+        .then(() => openAdminPasswordsManager());
+    }
+
+    function adminResetSitePasswordPrompt(accountId) {
+      const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]');
+      const acc = accounts.find(a => a.id === accountId);
+      if (!acc) return;
+      const newPass = prompt(`اكتب كلمة المرور الجديدة لحساب (${acc.name}):`, acc.pass);
+      if (!newPass || newPass.trim().length < 3) return;
+
+      acc.pass = newPass.trim();
+      localStorage.setItem(KEY_SITES, JSON.stringify(accounts));
+      cloudSet(`sites/${acc.id}`, acc);
+
+      const remReqs = JSON.parse(localStorage.getItem(KEY_RESET_REQUESTS) || '[]').filter(r => r.id !== acc.id);
+      localStorage.setItem(KEY_RESET_REQUESTS, JSON.stringify(remReqs));
+      cloudRemove(`reset_requests/${acc.id}`);
+
+      renderAdminDashboard();
+      openAdminPasswordsManager();
+    }
+
+    function sendCredentialsWhatsApp(accountId) {
+      const acc = JSON.parse(localStorage.getItem(KEY_SITES) || '[]').find(a => a.id === accountId);
+      if (!acc) return;
+      const msg = `*شركة الرائد - بيانات الدخول للنظام* 🔐\n📍 الموقع: *${acc.name}*\n👤 اسم المستخدم: \`${acc.username}\`\n🔑 كلمة المرور: \`${acc.pass}\`\n🌐 رابط النظام: ${window.location.origin + window.location.pathname}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
     function handleLogout() {
@@ -822,7 +1130,7 @@
         preConfirm: () => {
           const oldP = document.getElementById('swal-old-pass').value.trim();
           const newP = document.getElementById('swal-new-pass').value.trim();
-          if (oldP !== user.pass) { Swal.showValidationMessage('كلمة المرور الحالية غير صحيحة'); return false; }
+          if (oldP !== String(user.pass)) { Swal.showValidationMessage('كلمة المرور الحالية غير صحيحة'); return false; }
           if (!newP || newP.length < 3) { Swal.showValidationMessage('اكتب كلمة مرور جديدة لا تقل عن 3 أحرف أو أرقام'); return false; }
           return newP;
         }
@@ -1187,6 +1495,19 @@
     }
 
     function renderAdminDashboard() {
+      const reqs = JSON.parse(localStorage.getItem(KEY_RESET_REQUESTS) || '[]');
+      const banner = document.getElementById('adminResetRequestsBanner');
+      const badge = document.getElementById('resetReqCountBadge');
+      if (reqs.length > 0) {
+        banner.classList.remove('hidden');
+        document.getElementById('adminResetRequestsText').innerText = `🔔 يوجد طلب استعادة كلمة مرور من موقع: ${reqs.map(r => r.siteName).join(' ، ')}`;
+        badge.innerText = reqs.length;
+        badge.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+        badge.classList.add('hidden');
+      }
+
       const start = document.getElementById('adminStartDate').value, end = document.getElementById('adminEndDate').value;
       const deductWorkers = document.getElementById('deductWorkersFromCashToggle')?.checked ?? true;
       document.getElementById('adminPeriodLabel').innerHTML = `الفترة: من ${renderDateBadgeHTML(start)} إلى ${renderDateBadgeHTML(end)}`;
