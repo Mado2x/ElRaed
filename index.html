@@ -11,6 +11,10 @@
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
+  <!-- مكتبات Firebase للربط السحابي الفوري -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -38,6 +42,9 @@
       <div>
         <h2 class="text-lg font-black text-slate-900 dark:text-white">شركة الرائد للمقاولات والتوريدات</h2>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">بوابة المواقع والحساب الرئيسي للإدارة</p>
+        <div id="loginCloudStatus" class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">
+          <i class="fa-solid fa-cloud"></i> جاري فحص الاتصال السحابي...
+        </div>
       </div>
       <div class="space-y-3 text-right">
         <div>
@@ -59,7 +66,7 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">كلمة المرور</label>
-          <input type="password" id="loginPass" placeholder="••••" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white outline-none focus:border-amber-500 text-left" dir="ltr">
+          <input type="password" id="loginPass" onkeydown="if(event.key==='Enter') handleLogin()" placeholder="••••" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl p-2.5 text-xs text-slate-900 dark:text-white outline-none focus:border-amber-500 text-left" dir="ltr">
         </div>
         <button type="button" onclick="handleLogin()" class="w-full py-2.5 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-xl text-xs transition shadow-lg shadow-amber-600/30">
           تسجيل الدخول <i class="fa-solid fa-arrow-left mr-1"></i>
@@ -67,6 +74,9 @@
         <div class="pt-2 border-t border-slate-200 dark:border-slate-800 text-[10px] text-slate-500 text-center space-y-1">
           <p>حساب الإدارة الرئيسي: <b class="text-amber-600 dark:text-amber-400">admin</b> | الباسورد: <b class="text-amber-600 dark:text-amber-400">0000</b></p>
           <p>المواقع (batyo, maadi1, granda...) الباسورد الافتراضي: <b class="text-amber-600 dark:text-amber-400">1234</b></p>
+          <button type="button" onclick="openCloudSettingsModal()" class="mt-1 text-cyan-600 dark:text-cyan-400 font-bold hover:underline">
+            ⚙️ إعداد رابط قاعدة البيانات السحابية
+          </button>
         </div>
       </div>
     </div>
@@ -92,6 +102,11 @@
 
       <!-- أدوات سريعة في الهيدر -->
       <div class="flex items-center gap-1.5 md:gap-2">
+        <button onclick="openCloudSettingsModal()" id="cloudStatusBtn" title="حالة الربط بقاعدة البيانات السحابية" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold transition flex items-center gap-1.5">
+          <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span class="hidden sm:inline" id="cloudStatusText">وضع محلي</span>
+        </button>
+
         <button onclick="toggleTheme()" id="themeToggleBtn" title="تبديل الوضع النهاري/الليلي" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-400 border border-slate-300 dark:border-slate-700 text-xs font-bold transition flex items-center gap-1.5">
           <i class="fa-solid fa-sun dark:hidden text-amber-500"></i>
           <i class="fa-solid fa-moon hidden dark:inline"></i>
@@ -137,7 +152,7 @@
   <!-- ========================================================= -->
   <main class="flex-1 max-w-7xl w-full mx-auto p-3 md:p-6 space-y-5">
 
-    <!-- 0. لوحة الحساب الرئيسي للإدارة (تظهر فقط عند الدخول بحساب admin) -->
+    <!-- 0. لوحة الحساب الرئيسي للإدارة -->
     <section id="view-admin" class="hidden space-y-5">
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl shadow-sm">
         <div>
@@ -180,7 +195,7 @@
         </div>
       </div>
 
-      <!-- إجماليات الشركة بالكامل بنفس الترتيب المعتمد -->
+      <!-- إجماليات الشركة بالكامل -->
       <div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
           <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">1. الإجمالي الأسبوعي (كل المواقع)</span>
@@ -220,7 +235,7 @@
         </div>
       </div>
 
-      <!-- شريط التوريدات النقدية للإدارة (م/ حماده و أ/ أحمد) -->
+      <!-- شريط التوريدات النقدية للإدارة -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 flex justify-between items-center">
           <span class="text-xs font-black text-indigo-800 dark:text-indigo-300">🤝 إجمالي توريدات م/ حماده:</span>
@@ -328,64 +343,47 @@
         </div>
       </div>
 
-      <!-- البطاقات مرتبة من 1 إلى 9 بالترتيب المعتمد -->
+      <!-- البطاقات مرتبة من 1 إلى 9 -->
       <div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
-        <!-- 1. الإجمالي الأسبوعي -->
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
           <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">1. الإجمالي الأسبوعي</span>
           <b class="text-lg md:text-xl font-black text-amber-600 dark:text-amber-400" id="dashAllSales">0 ج.م</b>
         </div>
-
-        <!-- 2. إجمالي التحصيل -->
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
           <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">2. إجمالي التحصيل</span>
           <b class="text-lg md:text-xl font-black text-emerald-600 dark:text-emerald-400" id="dashAllCollected">0 ج.م</b>
         </div>
-
-        <!-- 3. المتبقي خلال الأسبوع -->
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
           <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">3. المتبقي خلال الأسبوع</span>
           <b class="text-lg md:text-xl font-black text-rose-600 dark:text-rose-400" id="dashAllRemaining">0 ج.م</b>
         </div>
-
-        <!-- 4. المتبقي القديم -->
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-pink-500/30 shadow-sm">
           <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">4. المتبقي القديم <span class="text-[10px] text-pink-500">(مرحل)</span></span>
           <b class="text-lg md:text-xl font-black text-pink-600 dark:text-pink-400" id="dashOldDebt">0 ج.م</b>
         </div>
-
-        <!-- 5. إجمالي تشوين الرمل -->
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
           <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">5. إجمالي تشوين الرمل</span>
           <b class="text-lg md:text-xl font-black text-yellow-600 dark:text-yellow-400" id="dashSandCost">0 ج.م</b>
         </div>
-
-        <!-- 6. إجمالي تشوين المون -->
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
           <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">6. إجمالي تشوين المون</span>
           <b class="text-lg md:text-xl font-black text-cyan-600 dark:text-cyan-400" id="dashMonaCost">0 ج.م</b>
         </div>
-
-        <!-- 7. إجمالي العمال -->
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
           <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">7. إجمالي العمال</span>
           <b class="text-lg md:text-xl font-black text-purple-600 dark:text-purple-400" id="dashWorkersTotal">0 ج.م</b>
         </div>
-
-        <!-- 8. إجمالي من العمال -->
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
           <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">8. إجمالي من العمال</span>
           <b class="text-lg md:text-xl font-black text-blue-600 dark:text-blue-400" id="dashFromWorkersTotal">0 ج.م</b>
         </div>
-
-        <!-- 9. إجمالي المصاريف -->
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm col-span-2 lg:col-span-1">
           <span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">9. إجمالي المصاريف</span>
           <b class="text-lg md:text-xl font-black text-orange-600 dark:text-orange-400" id="dashExpensesTotal">0 ج.م</b>
         </div>
       </div>
 
-      <!-- قسم حركة توريد الكاش للشركة (م/ حماده و أ/ أحمد + العهدة المتبقية في إيد المحاسب) -->
+      <!-- قسم حركة توريد الكاش للشركة -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 flex justify-between items-center">
           <span class="text-xs font-black text-indigo-800 dark:text-indigo-300">🤝 توريد لـ م/ حماده:</span>
@@ -423,7 +421,7 @@
         </div>
       </div>
 
-      <!-- كشف مصروفات الموقع خلال الأسبوع -->
+    <!-- كشف مصروفات الموقع خلال الأسبوع -->
       <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex justify-between items-center">
           <h3 class="text-sm font-black text-slate-900 dark:text-white">🧾 كشف مصروفات الموقع خلال الأسبوع</h3>
@@ -466,7 +464,7 @@
         </div>
       </div>
 
-      <!-- ملخص حسابات العملاء (يفصل بين متبقي الأسبوع والمتبقي القديم المرحل) -->
+      <!-- ملخص حسابات العملاء -->
       <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex justify-between items-center">
           <h3 class="text-sm font-black text-slate-900 dark:text-white">👷 ملخص حسابات العملاء (الأسبوع الحالي + القديم المرحل)</h3>
@@ -490,7 +488,7 @@
       </div>
     </section>
 
-    <!-- 2. قائمة العملاء (50 عميل لكل موقع وقابل للزيادة) -->
+    <!-- 2. قائمة العملاء -->
     <section id="view-clients" class="hidden space-y-4">
       <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl shadow-sm">
         <div class="flex-1 relative">
@@ -507,7 +505,7 @@
       <div id="clientsCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </section>
 
-    <!-- 3. جدول تسعير التشوينات والمون (سعر الشراء القابل للتعديل في أي وقت) -->
+    <!-- 3. جدول تسعير التشوينات والمون -->
     <section id="view-pricing" class="hidden space-y-4">
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl shadow-sm">
         <div>
@@ -712,7 +710,6 @@
       </button>
     </div>
 
-    <!-- شريط تنقل مبسط للإدارة الرئيسية -->
     <div id="adminNavItems" class="hidden max-w-md mx-auto grid grid-cols-2 h-16">
       <button onclick="switchView('admin')" id="bnav-admin" class="flex flex-col items-center justify-center gap-1 text-amber-600 dark:text-amber-400 font-black transition">
         <i class="fa-solid fa-crown text-base"></i>
@@ -847,7 +844,12 @@
   </div>
 
   <script>
-    // مفاتيح التخزين
+    // =========================================================
+    // رابط قاعدة بيانات Firebase Realtime Database الخاص بمشروعك
+    // =========================================================
+    const FIREBASE_DATABASE_URL = "https://alraed-system-default-rtdb.europe-west1.firebasedatabase.app";
+
+    // مفاتيح التخزين المحلي
     const KEY_SITES = 'raed_sites_accounts_v2';
     const KEY_ACTIVE_USER = 'raed_active_user_v2';
     const KEY_CLIENTS = 'raed_sites_clients_v2';
@@ -858,6 +860,7 @@
     const KEY_MATERIALS_CATALOG = 'raed_materials_catalog_v2';
     const KEY_THEME = 'raed_ui_theme_v2';
     const KEY_LAST_VIEW = 'raed_last_view_v2';
+    const KEY_CLOUD_URL = 'raed_firebase_url_v2';
 
     const ARABIC_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
@@ -897,7 +900,238 @@
     ];
 
     // =========================================================
-    // دوال تنسيق التاريخ الرقمي: | الثلاثاء | 1 / 12 / 2026 |
+    // طبقة الربط السحابي (Firebase Realtime Database)
+    // =========================================================
+    let fbDb = null;
+    let isCloudConnected = false;
+    let isCloudInitialLoaded = false;
+
+    function uid(prefix) {
+      return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function getActiveFirebaseUrl() {
+      const hardcoded = (FIREBASE_DATABASE_URL || '').trim().replace(/\/+$/, '');
+      if (hardcoded.startsWith('https://')) return hardcoded;
+      const saved = (localStorage.getItem(KEY_CLOUD_URL) || '').trim().replace(/\/+$/, '');
+      return saved.startsWith('https://') ? saved : '';
+    }
+
+    function updateCloudBadgeUI(state) {
+      const dot = document.getElementById('cloudStatusDot');
+      const txt = document.getElementById('cloudStatusText');
+      const loginBadge = document.getElementById('loginCloudStatus');
+
+      if (state === 'connected') {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        if (txt) { txt.innerText = 'متصل سحابياً'; txt.className = 'hidden sm:inline text-emerald-600 dark:text-emerald-400'; }
+        if (loginBadge) {
+          loginBadge.className = 'mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30';
+          loginBadge.innerHTML = '<i class="fa-solid fa-cloud"></i> متصل بقاعدة البيانات السحابية';
+        }
+      } else if (state === 'connecting') {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
+        if (txt) { txt.innerText = 'جاري المزامنة...'; txt.className = 'hidden sm:inline text-amber-600 dark:text-amber-400'; }
+        if (loginBadge) {
+          loginBadge.className = 'mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30';
+          loginBadge.innerHTML = '<i class="fa-solid fa-rotate fa-spin"></i> جاري الاتصال بقاعدة البيانات...';
+        }
+      } else {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        if (txt) { txt.innerText = 'وضع محلي فقط'; txt.className = 'hidden sm:inline text-rose-600 dark:text-rose-400'; }
+        if (loginBadge) {
+          loginBadge.className = 'mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30';
+          loginBadge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> غير مربوط بالسحابة (وضع محلي)';
+        }
+      }
+    }
+
+    function arrayToIdMap(arr) {
+      const map = {};
+      (arr || []).forEach(item => {
+        if (item && item.id) map[item.id] = item;
+      });
+      return map;
+    }
+
+    function mapToSortedArray(obj, sortFn) {
+      if (!obj || typeof obj !== 'object') return [];
+      const arr = Object.values(obj).filter(Boolean);
+      return sortFn ? arr.sort(sortFn) : arr;
+    }
+
+    function cloudSet(subPath, value) {
+      if (!fbDb) return;
+      fbDb.ref('raed_db/' + subPath).set(value).catch(err => console.error('Cloud Set Error:', err));
+    }
+
+    function cloudUpdate(updatesObj) {
+      if (!fbDb) return;
+      fbDb.ref('raed_db').update(updatesObj).catch(err => console.error('Cloud Update Error:', err));
+    }
+
+    function cloudRemove(subPath) {
+      if (!fbDb) return;
+      fbDb.ref('raed_db/' + subPath).remove().catch(err => console.error('Cloud Remove Error:', err));
+    }
+
+    function pushAllLocalDataToCloud() {
+      if (!fbDb) return Promise.resolve();
+      const sites = JSON.parse(localStorage.getItem(KEY_SITES) || '[]');
+      const clients = JSON.parse(localStorage.getItem(KEY_CLIENTS) || '[]');
+      const entries = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]');
+      const expenses = JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]');
+      const remittances = JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]');
+      const archives = JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]');
+      const catalog = getMaterialsCatalog();
+
+      const payload = {
+        sites: arrayToIdMap(sites.length ? sites : DEFAULT_ACCOUNTS),
+        clients: arrayToIdMap(clients),
+        entries: arrayToIdMap(entries),
+        expenses: arrayToIdMap(expenses),
+        remittances: arrayToIdMap(remittances),
+        archives: arrayToIdMap(archives),
+        catalog: catalog
+      };
+      return fbDb.ref('raed_db').set(payload);
+    }
+
+    function applyCloudSnapshotToLocal(val) {
+      if (!val || typeof val !== 'object') return;
+
+      if (val.sites) {
+        const cloudSitesMap = val.sites;
+        const mergedSites = DEFAULT_ACCOUNTS.map(def => cloudSitesMap[def.id] ? { ...def, ...cloudSitesMap[def.id] } : def);
+        Object.values(cloudSitesMap).forEach(s => {
+          if (s && s.id && !mergedSites.some(m => m.id === s.id)) mergedSites.push(s);
+        });
+        localStorage.setItem(KEY_SITES, JSON.stringify(mergedSites));
+      }
+
+      const clientsArr = mapToSortedArray(val.clients, (a, b) => (a.order ?? 999999) - (b.order ?? 999999));
+      localStorage.setItem(KEY_CLIENTS, JSON.stringify(clientsArr));
+
+      const entriesArr = mapToSortedArray(val.entries, (a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+        .map(e => ({ ...e, items: Array.isArray(e.items) ? e.items : [] }));
+      localStorage.setItem(KEY_ENTRIES, JSON.stringify(entriesArr));
+
+      const expensesArr = mapToSortedArray(val.expenses, (a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      localStorage.setItem(KEY_EXPENSES, JSON.stringify(expensesArr));
+
+      const remitsArr = mapToSortedArray(val.remittances, (a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      localStorage.setItem(KEY_REMITTANCES, JSON.stringify(remitsArr));
+
+      const archivesArr = mapToSortedArray(val.archives, (a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      localStorage.setItem(KEY_ARCHIVES, JSON.stringify(archivesArr));
+
+      if (val.catalog) {
+        const catArr = Array.isArray(val.catalog) ? val.catalog.filter(Boolean) : Object.values(val.catalog).filter(Boolean);
+        if (catArr.length > 0) localStorage.setItem(KEY_MATERIALS_CATALOG, JSON.stringify(catArr));
+      }
+
+      const activeUser = getCurrentUser();
+      if (activeUser && activeUser.role === 'site') {
+        ensureDefaultClientsForSite(activeUser.id);
+      }
+
+      refreshAllViews();
+      if (currentClientId) renderClientHistory();
+    }
+
+    function initCloudSync() {
+      const dbUrl = getActiveFirebaseUrl();
+      if (!dbUrl || typeof firebase === 'undefined') {
+        updateCloudBadgeUI('offline');
+        return;
+      }
+
+      updateCloudBadgeUI('connecting');
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp({ databaseURL: dbUrl });
+        }
+        fbDb = firebase.database();
+
+        fbDb.ref('.info/connected').on('value', snap => {
+          isCloudConnected = snap.val() === true;
+          updateCloudBadgeUI(isCloudConnected ? 'connected' : 'connecting');
+        });
+
+        fbDb.ref('raed_db').once('value').then(snap => {
+          isCloudInitialLoaded = true;
+          if (!snap.exists()) {
+            return pushAllLocalDataToCloud();
+          } else {
+            applyCloudSnapshotToLocal(snap.val());
+          }
+        }).then(() => {
+          fbDb.ref('raed_db').on('value', snap => {
+            if (snap.exists()) {
+              applyCloudSnapshotToLocal(snap.val());
+            }
+          });
+        }).catch(err => {
+          console.error('Firebase Init Error:', err);
+          updateCloudBadgeUI('offline');
+        });
+      } catch (err) {
+        console.error('Firebase Error:', err);
+        updateCloudBadgeUI('offline');
+      }
+    }
+
+    function openCloudSettingsModal() {
+      const currentUrl = getActiveFirebaseUrl();
+      const statusText = isCloudConnected
+        ? '<span class="text-emerald-600 font-black">🟢 متصل ويعمل بالمزامنة الفورية</span>'
+        : '<span class="text-rose-600 font-black">🔴 غير متصل (يعمل محلياً فقط)</span>';
+
+      Swal.fire({
+        title: '☁️ إعدادات قاعدة البيانات السحابية',
+        html: `
+          <div class="text-right space-y-3 text-xs">
+            <div class="p-2.5 rounded-xl bg-slate-100 border flex justify-between items-center">
+              <span class="font-bold text-slate-700">حالة الاتصال:</span>
+              ${statusText}
+            </div>
+            <div>
+              <label class="block font-bold mb-1 text-slate-700">رابط Firebase Realtime Database:</label>
+              <input type="url" id="swal-fb-url" value="${currentUrl}" placeholder="https://your-project-default-rtdb.firebasedatabase.app" class="w-full border rounded-xl p-2.5 text-slate-900 font-bold text-left" dir="ltr">
+              <p class="text-[10px] text-slate-500 mt-1">لربط كل التليفونات تلقائياً، الرابط مثبت بالفعل داخل الكود.</p>
+            </div>
+          </div>
+        `,
+        showDenyButton: !!fbDb,
+        showCancelButton: true,
+        confirmButtonText: '💾 حفظ واتصال',
+        denyButtonText: '⬆️ رفع البيانات المحلية للسحابة',
+        cancelButtonText: 'إغلاق',
+        confirmButtonColor: '#0891b2',
+        denyButtonColor: '#d97706',
+        preConfirm: () => {
+          const url = (document.getElementById('swal-fb-url').value || '').trim().replace(/\/+$/, '');
+          if (url && !url.startsWith('https://')) {
+            Swal.showValidationMessage('يجب أن يبدأ الرابط بـ https://');
+            return false;
+          }
+          return url;
+        }
+      }).then(res => {
+        if (res.isConfirmed) {
+          localStorage.setItem(KEY_CLOUD_URL, res.value || '');
+          Swal.fire({ icon: 'success', title: 'تم حفظ الرابط، جاري إعادة التحميل للاتصال...', timer: 1200, showConfirmButton: false })
+            .then(() => location.reload());
+        } else if (res.isDenied && fbDb) {
+          pushAllLocalDataToCloud().then(() => {
+            Swal.fire({ icon: 'success', title: 'تم رفع جميع البيانات المحلية إلى السحابة بنجاح!', timer: 1500, showConfirmButton: false });
+          });
+        }
+      });
+    }
+
+    // =========================================================
+    // دوال تنسيق التاريخ الرقمي
     // =========================================================
     function getLocalDateISO(dateObj = new Date()) {
       const y = dateObj.getFullYear();
@@ -940,6 +1174,7 @@
       if (new Date().getDay() === 4) {
         document.getElementById('thursdayAlertBox').classList.remove('hidden');
       }
+      initCloudSync();
       checkAuth();
     });
 
@@ -1080,7 +1315,8 @@
           if (idx !== -1) {
             accounts[idx].pass = res.value;
             localStorage.setItem(KEY_SITES, JSON.stringify(accounts));
-            Swal.fire({ icon: 'success', title: 'تم تغيير كلمة المرور بنجاح!', timer: 1400, showConfirmButton: false });
+            cloudSet(`sites/${user.id}`, accounts[idx]);
+            Swal.fire({ icon: 'success', title: 'تم تغيير كلمة المرور ومزامنتها بنجاح!', timer: 1400, showConfirmButton: false });
           }
         }
       });
@@ -1107,7 +1343,9 @@
         document.getElementById('dailyAccountantName').innerText = user.name;
         document.getElementById('adminNavItems').classList.add('hidden');
         document.getElementById('siteNavItems').classList.remove('hidden');
-        ensureDefaultClientsForSite(user.id);
+        if (!getActiveFirebaseUrl() || isCloudInitialLoaded) {
+          ensureDefaultClientsForSite(user.id);
+        }
         const savedView = localStorage.getItem(KEY_LAST_VIEW) || 'dashboard';
         switchView(savedView === 'admin' ? 'dashboard' : savedView, false);
       }
@@ -1117,14 +1355,19 @@
       let allClients = JSON.parse(localStorage.getItem(KEY_CLIENTS) || '[]');
       const myClients = allClients.filter(c => c.siteId === siteId);
       if (myClients.length === 0) {
+        const updates = {};
         for (let i = 1; i <= 50; i++) {
-          allClients.push({
+          const newClient = {
             id: `CL-${siteId}-${i}`,
             siteId: siteId,
-            name: `عميل رقم ${i}`
-          });
+            name: `عميل رقم ${i}`,
+            order: i
+          };
+          allClients.push(newClient);
+          updates[`clients/${newClient.id}`] = newClient;
         }
         localStorage.setItem(KEY_CLIENTS, JSON.stringify(allClients));
+        cloudUpdate(updates);
       }
     }
 
@@ -1174,7 +1417,10 @@
       const user = getCurrentUser();
       if (!user) return;
 
-      renderMaterialsPricingTable();
+      const pricingBody = document.getElementById('materialsPricingTableBody');
+      if (!pricingBody || !pricingBody.contains(document.activeElement)) {
+        renderMaterialsPricingTable();
+      }
 
       if (user.role === 'admin') {
         renderAdminDashboard();
@@ -1223,6 +1469,7 @@
       if (catalog[index]) {
         catalog[index].buyPrice = parseFloat(newPrice) || 0;
         localStorage.setItem(KEY_MATERIALS_CATALOG, JSON.stringify(catalog));
+        cloudSet('catalog', catalog);
         refreshAllViews();
       }
     }
@@ -1261,6 +1508,7 @@
           if (!catalog.some(m => m.name === res.value.name)) {
             catalog.push({ name: res.value.name, buyPrice: res.value.price });
             localStorage.setItem(KEY_MATERIALS_CATALOG, JSON.stringify(catalog));
+            cloudSet('catalog', catalog);
           }
           if (currentClientId) {
             const currentData = collectVerticalItemsData();
@@ -1277,6 +1525,7 @@
       const catalog = getMaterialsCatalog();
       catalog.splice(index, 1);
       localStorage.setItem(KEY_MATERIALS_CATALOG, JSON.stringify(catalog));
+      cloudSet('catalog', catalog);
       refreshAllViews();
     }
 
@@ -1380,7 +1629,7 @@
     }
 
     // =========================================================
-    // 7. توريد النقدية للشركة (م/ حماده أو أ/ أحمد)
+    // 7. توريد النقدية للشركة
     // =========================================================
     function getMyRemittances() {
       const user = getCurrentUser();
@@ -1441,17 +1690,20 @@
         }
       }).then(res => {
         if (res.isConfirmed) {
-          const allRemits = JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]');
-          allRemits.unshift({
-            id: 'REM-' + Date.now(),
+          const newRemit = {
+            id: uid('REM'),
+            createdAt: Date.now(),
             siteId: user.id,
             siteName: user.name,
             recipient: res.value.recipient,
             date: res.value.date,
             amount: res.value.amount,
             note: res.value.note || 'توريد نقدية'
-          });
+          };
+          const allRemits = JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]');
+          allRemits.unshift(newRemit);
           localStorage.setItem(KEY_REMITTANCES, JSON.stringify(allRemits));
+          cloudSet(`remittances/${newRemit.id}`, newRemit);
           refreshAllViews();
           Swal.fire({
             icon: 'success',
@@ -1479,6 +1731,7 @@
       if (!confirm('حذف سجل التوريد هذا؟')) return;
       const all = JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]').filter(r => r.id !== id);
       localStorage.setItem(KEY_REMITTANCES, JSON.stringify(all));
+      cloudRemove(`remittances/${id}`);
       refreshAllViews();
     }
 
@@ -1527,7 +1780,6 @@
       document.getElementById('dashRemitAhmed').innerText = `${m.remitAhmed.toLocaleString()} ج.م`;
       document.getElementById('dashCashInHand').innerText = `${m.cashInHand.toLocaleString()} ج.م`;
 
-      // 1. جدول التوريدات
       const weekRemits = allMyRemits.filter(r => r.date >= bounds.start && r.date <= bounds.end);
       const remitBody = document.getElementById('remittancesTableBody');
       if (weekRemits.length === 0) {
@@ -1558,7 +1810,6 @@
         }).join('');
       }
 
-      // 2. كشف مصروفات الموقع خلال الأسبوع
       const weekExpenses = allMyExpenses.filter(ex => ex.date >= bounds.start && ex.date <= bounds.end);
       const expBody = document.getElementById('expensesTableBody');
       if (weekExpenses.length === 0) {
@@ -1579,7 +1830,6 @@
         `).join('');
       }
 
-      // 3. جدول حصر الكميات المباعة خلال الأسبوع
       const weekEntries = allMyEntries.filter(e => e.date >= bounds.start && e.date <= bounds.end);
       const soldMap = {};
       weekEntries.forEach(e => {
@@ -1629,7 +1879,6 @@
         `).join('');
       }
 
-      // 4. جدول العملاء
       const clients = getMyClients();
       const activeRows = [];
       clients.forEach(c => {
@@ -1704,16 +1953,19 @@
         }
       }).then(res => {
         if (res.isConfirmed) {
-          const allExp = JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]');
-          allExp.unshift({
-            id: 'EXP-' + Date.now(),
+          const newExp = {
+            id: uid('EXP'),
+            createdAt: Date.now(),
             siteId: user.id,
             siteName: user.name,
             date: res.value.date,
             note: res.value.note,
             amount: res.value.amount
-          });
+          };
+          const allExp = JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]');
+          allExp.unshift(newExp);
           localStorage.setItem(KEY_EXPENSES, JSON.stringify(allExp));
+          cloudSet(`expenses/${newExp.id}`, newExp);
           refreshAllViews();
           Swal.fire({ icon: 'success', title: 'تم تسجيل المصروف', timer: 1100, showConfirmButton: false });
         }
@@ -1724,6 +1976,7 @@
       if (!confirm('هل أنت متأكد من حذف هذا المصروف؟')) return;
       const all = JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]').filter(e => e.id !== id);
       localStorage.setItem(KEY_EXPENSES, JSON.stringify(all));
+      cloudRemove(`expenses/${id}`);
       refreshAllViews();
     }
 
@@ -1733,8 +1986,10 @@
     function populateAdminSiteFilter() {
       const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]').filter(a => a.role === 'site');
       const sel = document.getElementById('adminSiteFilter');
+      const prev = sel.value || 'ALL';
       sel.innerHTML = `<option value="ALL">عرض كل المواقع (10 مواقع)</option>` +
         accounts.map(s => `<option value="${s.id}">${s.name} (${s.username})</option>`).join('');
+      sel.value = prev;
     }
 
     function renderAdminDashboard() {
@@ -1824,7 +2079,6 @@
         }).join('');
       }
 
-      // جدول مصروفات المواقع للإدارة
       const periodExpenses = rawAllExpenses.filter(ex => ex.date >= start && ex.date <= end);
       const filteredExpenses = filterSite === 'ALL' ? periodExpenses : periodExpenses.filter(ex => ex.siteId === filterSite);
       const admExpBody = document.getElementById('adminAllExpensesBody');
@@ -1989,9 +2243,16 @@
       if (!user) return;
       const name = prompt('اكتب اسم العميل / المهندس الجديد:');
       if (!name || !name.trim()) return;
+      const newClient = {
+        id: uid('CL'),
+        siteId: user.id,
+        name: name.trim(),
+        order: -Date.now()
+      };
       const all = JSON.parse(localStorage.getItem(KEY_CLIENTS) || '[]');
-      all.unshift({ id: 'CL-' + Date.now(), siteId: user.id, name: name.trim() });
+      all.unshift(newClient);
       localStorage.setItem(KEY_CLIENTS, JSON.stringify(all));
+      cloudSet(`clients/${newClient.id}`, newClient);
       refreshAllViews();
     }
 
@@ -2003,6 +2264,7 @@
       if (newName && newName.trim()) {
         client.name = newName.trim();
         localStorage.setItem(KEY_CLIENTS, JSON.stringify(all));
+        cloudSet(`clients/${client.id}`, client);
         refreshAllViews();
       }
     }
@@ -2048,9 +2310,9 @@
         }
       }).then((res) => {
         if (res.isConfirmed) {
-          const allEntries = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]');
-          allEntries.unshift({
-            id: 'ENT-' + Date.now(),
+          const newEntry = {
+            id: uid('ENT'),
+            createdAt: Date.now(),
             siteId: user.id,
             clientId: client.id,
             clientName: client.name,
@@ -2059,8 +2321,11 @@
             total: 0,
             paid: res.value.amt,
             remaining: -res.value.amt
-          });
+          };
+          const allEntries = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]');
+          allEntries.unshift(newEntry);
           localStorage.setItem(KEY_ENTRIES, JSON.stringify(allEntries));
+          cloudSet(`entries/${newEntry.id}`, newEntry);
           if (currentClientId === client.id) renderClientHistory();
           refreshAllViews();
           Swal.fire({ icon: 'success', title: `تم تحصيل ${res.value.amt.toLocaleString()} ج.م`, timer: 1300, showConfirmButton: false });
@@ -2211,10 +2476,9 @@
       }
 
       const client = getMyClients().find(c => c.id === currentClientId);
-      const allEntries = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]');
-
-      allEntries.unshift({
-        id: 'ENT-' + Date.now(),
+      const newEntry = {
+        id: uid('ENT'),
+        createdAt: Date.now(),
         siteId: user.id,
         clientId: currentClientId,
         clientName: client ? client.name : 'عميل',
@@ -2223,9 +2487,13 @@
         total: grandTotal,
         paid,
         remaining: grandTotal - paid
-      });
+      };
 
+      const allEntries = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]');
+      allEntries.unshift(newEntry);
       localStorage.setItem(KEY_ENTRIES, JSON.stringify(allEntries));
+      cloudSet(`entries/${newEntry.id}`, newEntry);
+
       itemRowsCount = 14;
       buildVerticalInputs();
       document.getElementById('workersAmount').value = '';
@@ -2235,7 +2503,7 @@
       renderClientHistory();
       refreshAllViews();
 
-      Swal.fire({ icon: 'success', title: 'تم حفظ الكشف بنجاح', timer: 1100, showConfirmButton: false });
+      Swal.fire({ icon: 'success', title: 'تم حفظ الكشف ومزامنته بنجاح', timer: 1100, showConfirmButton: false });
     }
 
     function formatItemsHorizontalHTML(items) {
@@ -2302,6 +2570,7 @@
       if (!confirm('هل أنت متأكد من حذف هذا السجل؟')) return;
       const all = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]').filter(e => e.id !== id);
       localStorage.setItem(KEY_ENTRIES, JSON.stringify(all));
+      cloudRemove(`entries/${id}`);
       if (currentClientId) renderClientHistory();
       refreshAllViews();
     }
@@ -2431,7 +2700,7 @@
       const clientsMap = {};
 
       weekEntries.forEach(e => {
-        e.items.forEach(it => {
+        (e.items || []).forEach(it => {
           const isFix = it.isFixedAmount || it.name === 'العمال' || it.name === 'من العمال';
           if (!itemsMap[it.name]) itemsMap[it.name] = { qty: 0, total: 0, buyCost: 0, isFixed: isFix };
           itemsMap[it.name].qty += it.qty;
@@ -2512,9 +2781,9 @@
 
       const sales = weekEntries.reduce((s, e) => s + e.total, 0);
       const collected = weekEntries.reduce((s, e) => s + e.paid, 0);
-      const archives = JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]');
-      archives.unshift({
-        id: 'ARC-' + Date.now(),
+      const newArc = {
+        id: uid('ARC'),
+        createdAt: Date.now(),
         siteId: user.id,
         closedDate: todayStr,
         startDate: start,
@@ -2523,8 +2792,11 @@
         sales,
         collected,
         remaining: sales - collected
-      });
+      };
+      const archives = JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]');
+      archives.unshift(newArc);
       localStorage.setItem(KEY_ARCHIVES, JSON.stringify(archives));
+      cloudSet(`archives/${newArc.id}`, newArc);
       renderWeeklyArchives();
       Swal.fire({ icon: 'success', title: 'تم اعتماد وحفظ تقفيل الخميس في الأرشيف!', timer: 1300, showConfirmButton: false });
     }
@@ -2555,6 +2827,7 @@
       if (!confirm('حذف سجل التقفيل؟')) return;
       const all = JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]').filter(a => a.id !== id);
       localStorage.setItem(KEY_ARCHIVES, JSON.stringify(all));
+      cloudRemove(`archives/${id}`);
       renderWeeklyArchives();
     }
 
@@ -2571,11 +2844,12 @@
 
       const rows = entries.map(e => {
         const sObj = accounts.find(a => a.id === e.siteId);
+        const itemsList = Array.isArray(e.items) ? e.items : [];
         return {
           "الموقع": sObj ? sObj.name : '-',
           "التاريخ": formatArabicPipeDate(e.date),
           "العميل": e.clientName,
-          "الأصناف والعمال": e.items.length > 0 ? e.items.map(i => (i.isFixedAmount || i.name === 'العمال' || i.name === 'من العمال') ? `${i.name}: ${i.total}` : `${i.name}: ${i.qty} × ${i.price} = ${i.total}`).join(' | ') : 'تحصيل دفعة نقدية',
+          "الأصناف والعمال": itemsList.length > 0 ? itemsList.map(i => (i.isFixedAmount || i.name === 'العمال' || i.name === 'من العمال') ? `${i.name}: ${i.total}` : `${i.name}: ${i.qty} × ${i.price} = ${i.total}`).join(' | ') : 'تحصيل دفعة نقدية',
           "الإجمالي": e.total,
           "المحصّل": e.paid,
           "المتبقي": e.remaining
@@ -2647,8 +2921,9 @@
           if (data.remittances) localStorage.setItem(KEY_REMITTANCES, JSON.stringify(data.remittances));
           if (data.archives) localStorage.setItem(KEY_ARCHIVES, JSON.stringify(data.archives));
           if (data.catalog) localStorage.setItem(KEY_MATERIALS_CATALOG, JSON.stringify(data.catalog));
+          pushAllLocalDataToCloud();
           refreshAllViews();
-          Swal.fire({ icon: 'success', title: 'تم استرجاع النسخة الاحتياطية بنجاح!', timer: 1400, showConfirmButton: false });
+          Swal.fire({ icon: 'success', title: 'تم استرجاع النسخة الاحتياطية ومزامنتها سحابياً!', timer: 1400, showConfirmButton: false });
         } catch (err) {
           alert('ملف النسخة الاحتياطية غير صالح.');
         }
