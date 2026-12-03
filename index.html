@@ -63,7 +63,9 @@
         <div>
           <div class="flex justify-between items-center mb-1">
             <label class="text-xs font-bold text-slate-700 dark:text-slate-300">كلمة المرور</label>
-            <button type="button" onclick="openForgotPasswordModal()" class="text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline">نسيت كلمة المرور؟</button>
+            <button type="button" onclick="openForgotPasswordModal()" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1">
+              <i class="fa-brands fa-whatsapp"></i> نسيت كلمة المرور؟
+            </button>
           </div>
           <div class="relative">
             <input type="password" id="loginPass" onkeydown="if(event.key==='Enter') handleLogin()" placeholder="••••" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl p-2.5 pl-9 text-xs text-slate-900 dark:text-white outline-none focus:border-amber-500 text-left" dir="ltr">
@@ -237,6 +239,65 @@
               </tr>
             </thead>
             <tbody id="adminSitesBreakdownBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- متابعة العملاء ومشترياتهم لكل موقع -->
+      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
+          <div>
+            <h3 class="text-sm md:text-base font-black text-slate-900 dark:text-white">👷 متابعة العملاء ومشترياتهم لكل موقع</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">استعراض قيمة مشتريات كل عميل وتحصيلاته ومتبقياته حسب الموقع، مع إمكانية فتح تفاصيل مشترياته</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto text-xs">
+            <select id="adminClientsSiteFilter" onchange="renderAdminClientsOverview()" class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 font-bold">
+              <option value="ALL">كل المواقع</option>
+            </select>
+            <select id="adminClientsBalanceFilter" onchange="renderAdminClientsOverview()" class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 font-bold">
+              <option value="ALL">كل العملاء</option>
+              <option value="DEBT">عليهم متبقي فقط</option>
+              <option value="SETTLED">مسددين بالكامل</option>
+            </select>
+            <input type="text" id="adminClientSearchInput" oninput="renderAdminClientsOverview()" placeholder="بحث باسم العميل..." class="flex-1 sm:w-44 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 font-bold outline-none focus:border-amber-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">عدد العملاء</span>
+            <b id="admClientsCount" class="text-base md:text-lg font-black text-slate-900 dark:text-white">0</b>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">قيمة مشتريات الفترة</span>
+            <b id="admClientsPeriodPurchases" class="text-base md:text-lg font-black text-amber-600 dark:text-amber-400">0 ج.م</b>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">إجمالي المحصّل منهم</span>
+            <b id="admClientsPeriodPaid" class="text-base md:text-lg font-black text-emerald-600 dark:text-emerald-400">0 ج.م</b>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-rose-500/30">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">إجمالي المتبقي عليهم (كلي)</span>
+            <b id="admClientsTotalRemaining" class="text-base md:text-lg font-black text-rose-600 dark:text-rose-400">0 ج.م</b>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-[420px] custom-scrollbar border border-slate-200 dark:border-slate-800 rounded-xl">
+          <table class="w-full text-right text-xs min-w-[980px]">
+            <thead class="bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-10">
+              <tr>
+                <th class="p-2.5">الموقع</th>
+                <th class="p-2.5">العميل</th>
+                <th class="p-2.5 text-amber-600 dark:text-amber-400">مشتريات الفترة</th>
+                <th class="p-2.5 text-emerald-600 dark:text-emerald-400">المحصّل (الفترة)</th>
+                <th class="p-2.5 text-rose-600 dark:text-rose-400">متبقي الفترة</th>
+                <th class="p-2.5 text-pink-600 dark:text-pink-400">المتبقي القديم</th>
+                <th class="p-2.5 bg-rose-500/10 text-rose-700 dark:text-rose-300 font-black">إجمالي المتبقي</th>
+                <th class="p-2.5">آخر حركة</th>
+                <th class="p-2.5 text-center">مشترياته</th>
+              </tr>
+            </thead>
+            <tbody id="adminClientsOverviewBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
           </table>
         </div>
       </div>
@@ -751,6 +812,8 @@
 
   <script>
     const FIREBASE_DATABASE_URL = "https://alraed-system-default-rtdb.europe-west1.firebasedatabase.app";
+    // ضع رقم واتساب الإدارة بالصيغة الدولية بدون أصفار بادئة (مثال: 2010xxxxxxxx) أو اتركه فارغاً لفتح اختيار جهة الإرسال في واتساب
+    const ADMIN_WHATSAPP_NUMBER = "";
 
     const KEY_SITES = 'raed_sites_accounts_v2';
     const KEY_ACTIVE_USER = 'raed_active_user_v2';
@@ -762,7 +825,7 @@
     const KEY_ARCHIVES = 'raed_sites_archives_v2';
     const KEY_MATERIALS_CATALOG = 'raed_materials_catalog_v2';
     const KEY_RESET_REQUESTS = 'raed_reset_requests_v2';
-    const KEY_ADMIN_PIN = 'raed_admin_recovery_pin_v2';
+    const KEY_ADMIN_WA = 'raed_admin_whatsapp_v2';
     const KEY_THEME = 'raed_ui_theme_v2';
     const KEY_LAST_VIEW = 'raed_last_view_v2';
     const KEY_CLOUD_URL = 'raed_firebase_url_v2';
@@ -812,8 +875,24 @@
       }
     }
 
-    function getAdminRecoveryPin() {
-      return localStorage.getItem(KEY_ADMIN_PIN) || '9999';
+    function normalizeWhatsAppPhone(raw) {
+      let digits = String(raw || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('00')) digits = digits.slice(2);
+      if (digits.length === 11 && digits.startsWith('01')) digits = '20' + digits.slice(1);
+      return digits;
+    }
+
+    function getAdminWhatsAppNumber() {
+      const saved = (localStorage.getItem(KEY_ADMIN_WA) || '').trim();
+      if (saved) return normalizeWhatsAppPhone(saved);
+      return normalizeWhatsAppPhone(ADMIN_WHATSAPP_NUMBER);
+    }
+
+    function buildWhatsAppUrl(messageText, phoneOverride = '') {
+      const phone = normalizeWhatsAppPhone(phoneOverride || getAdminWhatsAppNumber());
+      const encoded = encodeURIComponent(messageText);
+      return phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
     }
 
     function getActiveFirebaseUrl() {
@@ -879,7 +958,7 @@
         remittances: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]')),
         archives: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]')),
         reset_requests: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_RESET_REQUESTS) || '[]')),
-        settings: { adminRecoveryPin: getAdminRecoveryPin() },
+        settings: { adminWhatsapp: getAdminWhatsAppNumber() },
         catalog: getMaterialsCatalog()
       });
     }
@@ -906,8 +985,8 @@
       localStorage.setItem(KEY_REMITTANCES, JSON.stringify(mapToSortedArray(val.remittances, (a, b) => (b.createdAt || 0) - (a.createdAt || 0))));
       localStorage.setItem(KEY_ARCHIVES, JSON.stringify(mapToSortedArray(val.archives, (a, b) => (b.createdAt || 0) - (a.createdAt || 0))));
       localStorage.setItem(KEY_RESET_REQUESTS, JSON.stringify(mapToSortedArray(val.reset_requests, (a, b) => (b.requestedAt || 0) - (a.requestedAt || 0))));
-      if (val.settings && val.settings.adminRecoveryPin) {
-        localStorage.setItem(KEY_ADMIN_PIN, String(val.settings.adminRecoveryPin));
+      if (val.settings && val.settings.adminWhatsapp) {
+        localStorage.setItem(KEY_ADMIN_WA, normalizeWhatsAppPhone(val.settings.adminWhatsapp));
       }
       if (val.catalog) {
         const catArr = Array.isArray(val.catalog) ? val.catalog.filter(Boolean) : Object.values(val.catalog).filter(Boolean);
@@ -1173,141 +1252,63 @@
       }
 
       const preUsername = (document.getElementById('loginUsername').value || '').trim();
+      const adminWa = getAdminWhatsAppNumber();
+
       Swal.fire({
-        title: '🔑 استعادة كلمة المرور',
+        title: '<i class="fa-brands fa-whatsapp text-emerald-600"></i> طلب استرداد كلمة المرور عبر الواتساب',
         html: `
           <div class="text-right space-y-3 text-xs">
-            <p class="text-slate-600">اكتب اسم المستخدم (الموقع أو admin) للمتابعة:</p>
-            <input type="text" id="swal-forgot-user" value="${preUsername}" placeholder="مثال: batyo أو admin" class="w-full border rounded-xl p-2.5 text-slate-900 font-bold text-left" dir="ltr">
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 leading-relaxed">
+              اكتب <b>اسم المستخدم</b> (الموقع أو الإدارة) ليتم إرسال طلب استعادة كلمة المرور عبر <b>الواتساب</b> فقط.
+            </div>
+            <div>
+              <label class="block font-bold mb-1 text-slate-700">اسم المستخدم (الموقع أو admin):</label>
+              <input type="text" id="swal-forgot-user" value="${preUsername}" placeholder="مثال: batyo أو admin" class="w-full border rounded-xl p-2.5 text-slate-900 font-bold text-left" dir="ltr">
+            </div>
+            ${adminWa ? `<p class="text-[11px] text-slate-500 font-bold">رقم واتساب الإدارة المرتبط: <span dir="ltr" class="font-mono text-emerald-700">+${adminWa}</span></p>` : ''}
           </div>
         `,
         showCancelButton: true,
-        confirmButtonText: 'متابعة',
+        confirmButtonText: '<i class="fa-brands fa-whatsapp"></i> إرسال طلب استرداد عبر الواتساب',
         cancelButtonText: 'إلغاء',
-        confirmButtonColor: '#d97706',
+        confirmButtonColor: '#16a34a',
         preConfirm: () => {
           const uname = (document.getElementById('swal-forgot-user').value || '').trim().toLowerCase();
-          if (!uname) { Swal.showValidationMessage('اكتب اسم المستخدم أولاً'); return false; }
+          if (!uname) {
+            Swal.showValidationMessage('اكتب اسم المستخدم أولاً');
+            return false;
+          }
           const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]');
           const found = accounts.find(a => a.username.toLowerCase() === uname || a.name === uname);
-          if (!found) { Swal.showValidationMessage('اسم المستخدم غير موجود في النظام'); return false; }
+          if (!found) {
+            Swal.showValidationMessage('اسم المستخدم غير موجود في النظام');
+            return false;
+          }
           return found;
         }
       }).then(res => {
         if (!res.isConfirmed) return;
         const targetUser = res.value;
-        if (targetUser.role === 'admin') openAdminRecoveryPinFlow(targetUser);
-        else openSitePasswordResetFlow(targetUser);
-      });
-    }
 
-    function openAdminRecoveryPinFlow(adminUser) {
-      Swal.fire({
-        title: '👑 استعادة باسورد الإدارة الرئيسية',
-        html: `
-          <div class="text-right space-y-3 text-xs">
-            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
-              أدخل <b>كود الاستعادة السري للإدارة (Recovery PIN)</b> لتعيين كلمة مرور جديدة فوراً:
-            </div>
-            <div>
-              <label class="block font-bold mb-1">كود الاستعادة السري للإدارة:</label>
-              <input type="password" id="swal-admin-pin" placeholder="••••" class="w-full border rounded-xl p-2 text-slate-900 font-black text-left" dir="ltr">
-            </div>
-            <div>
-              <label class="block font-bold mb-1">كلمة المرور الجديدة للإدارة:</label>
-              <input type="text" id="swal-admin-newpass" placeholder="اكتب الباسورد الجديد..." class="w-full border rounded-xl p-2 text-slate-900 font-bold text-left" dir="ltr">
-            </div>
-          </div>
-        `,
-        showCancelButton: true,
-        confirmButtonText: '💾 تعيين كلمة المرور الجديدة',
-        cancelButtonText: 'إلغاء',
-        confirmButtonColor: '#10b981',
-        preConfirm: () => {
-          const pin = (document.getElementById('swal-admin-pin').value || '').trim();
-          const newPass = (document.getElementById('swal-admin-newpass').value || '').trim();
-          if (pin !== getAdminRecoveryPin()) { Swal.showValidationMessage('كود الاستعادة السري غير صحيح'); return false; }
-          if (newPass.length < 3) { Swal.showValidationMessage('كلمة المرور يجب أن تكون 3 أحرف أو أرقام على الأقل'); return false; }
-          return newPass;
-        }
-      }).then(r => {
-        if (r.isConfirmed) {
-          const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]');
-          const idx = accounts.findIndex(a => a.id === adminUser.id);
-          if (idx !== -1) {
-            accounts[idx].pass = r.value;
-            localStorage.setItem(KEY_SITES, JSON.stringify(accounts));
-            cloudSet(`sites/${adminUser.id}`, accounts[idx]);
-            document.getElementById('loginUsername').value = adminUser.username;
-            document.getElementById('loginPass').value = r.value;
-            Swal.fire({ icon: 'success', title: 'تم تحديث كلمة مرور الإدارة بنجاح!', text: 'يمكنك تسجيل الدخول الآن.', timer: 1600, showConfirmButton: false });
-          }
-        }
-      });
-    }
+        const reqObj = {
+          id: targetUser.id,
+          siteId: targetUser.id,
+          siteName: targetUser.name,
+          accountantName: targetUser.accountantName || '',
+          username: targetUser.username,
+          date: todayStr,
+          requestedAt: Date.now()
+        };
+        const allReqs = JSON.parse(localStorage.getItem(KEY_RESET_REQUESTS) || '[]').filter(x => x.id !== targetUser.id);
+        allReqs.unshift(reqObj);
+        localStorage.setItem(KEY_RESET_REQUESTS, JSON.stringify(allReqs));
+        cloudSet(`reset_requests/${targetUser.id}`, reqObj);
 
-    function openSitePasswordResetFlow(siteUser) {
-      Swal.fire({
-        title: `استعادة باسورد موقع: ${siteUser.name}`,
-        html: `
-          <div class="text-right space-y-3 text-xs">
-            <div class="p-2.5 rounded-xl bg-slate-100 border text-slate-700 leading-relaxed">
-              <b>الطريقة 1:</b> إرسال طلب استعادة للإدارة (يظهر في لوحة الإدارة + واتساب) ليقوم المدير بتعيين باسورد جديد لك.<br>
-              <b>الطريقة 2:</b> إذا كان معك كود الاستعادة السري للإدارة، أدخله بالأسفل لتغيير الباسورد فوراً.
-            </div>
-            <div class="border-t pt-2 space-y-2">
-              <label class="block font-bold text-slate-700">تعيين فوري بكود الإدارة (اختياري):</label>
-              <input type="password" id="swal-site-adminpin" placeholder="كود الاستعادة السري للإدارة" class="w-full border rounded-xl p-2 text-slate-900 text-left" dir="ltr">
-              <input type="text" id="swal-site-newpass" placeholder="كلمة المرور الجديدة للموقع" class="w-full border rounded-xl p-2 text-slate-900 font-bold text-left" dir="ltr">
-            </div>
-          </div>
-        `,
-        showDenyButton: true,
-        showCancelButton: true,
-        confirmButtonText: '🔑 تعيين فوري بالكود',
-        denyButtonText: '📩 إرسال طلب للإدارة + واتساب',
-        cancelButtonText: 'إلغاء',
-        confirmButtonColor: '#10b981',
-        denyButtonColor: '#4f46e5',
-        preConfirm: () => {
-          const pin = (document.getElementById('swal-site-adminpin').value || '').trim();
-          const newPass = (document.getElementById('swal-site-newpass').value || '').trim();
-          const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]');
-          const adminObj = accounts.find(a => a.role === 'admin');
-          const validPin = pin === getAdminRecoveryPin() || (adminObj && pin === String(adminObj.pass));
-          if (!validPin) { Swal.showValidationMessage('كود الإدارة غير صحيح — استخدم زر "إرسال طلب للإدارة" بالأسفل'); return false; }
-          if (newPass.length < 3) { Swal.showValidationMessage('اكتب كلمة مرور جديدة لا تقل عن 3 أحرف أو أرقام'); return false; }
-          return newPass;
-        }
-      }).then(r => {
-        if (r.isConfirmed) {
-          const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]');
-          const idx = accounts.findIndex(a => a.id === siteUser.id);
-          if (idx !== -1) {
-            accounts[idx].pass = r.value;
-            localStorage.setItem(KEY_SITES, JSON.stringify(accounts));
-            cloudSet(`sites/${siteUser.id}`, accounts[idx]);
-            cloudRemove(`reset_requests/${siteUser.id}`);
-            document.getElementById('loginUsername').value = siteUser.username;
-            document.getElementById('loginPass').value = r.value;
-            Swal.fire({ icon: 'success', title: `تم تغيير باسورد (${siteUser.name}) بنجاح!`, timer: 1500, showConfirmButton: false });
-          }
-        } else if (r.isDenied) {
-          const reqObj = { id: siteUser.id, siteId: siteUser.id, siteName: siteUser.name, accountantName: siteUser.accountantName || '', username: siteUser.username, date: todayStr, requestedAt: Date.now() };
-          const allReqs = JSON.parse(localStorage.getItem(KEY_RESET_REQUESTS) || '[]').filter(x => x.id !== siteUser.id);
-          allReqs.unshift(reqObj);
-          localStorage.setItem(KEY_RESET_REQUESTS, JSON.stringify(allReqs));
-          cloudSet(`reset_requests/${siteUser.id}`, reqObj);
+        const waMsg = targetUser.role === 'admin'
+          ? `*شركة الرائد - طلب استرداد كلمة مرور الإدارة* 🔐\n👤 الحساب: *${targetUser.name}* (\`${targetUser.username}\`)\n📅 التاريخ: ${formatArabicPipeDate(todayStr)}\nبرجاء إرسال كلمة المرور الخاصة بالإدارة عبر الواتساب.`
+          : `*شركة الرائد - طلب استرداد كلمة المرور* 🔐\n📍 الموقع: *${targetUser.name}*\n${targetUser.accountantName ? `👷 المحاسب: *${targetUser.accountantName}*\n` : ''}👤 اسم المستخدم: \`${targetUser.username}\`\n📅 التاريخ: ${formatArabicPipeDate(todayStr)}\nبرجاء إعادة تعيين كلمة المرور وإرسالها عبر الواتساب.`;
 
-          const waMsg = `*شركة الرائد - طلب استعادة كلمة المرور* 🔑\n📍 الموقع: *${siteUser.name}*\n${siteUser.accountantName ? `👤 المحاسب: *${siteUser.accountantName}*\n` : ''}👤 اسم المستخدم: \`${siteUser.username}\`\n📅 التاريخ: ${formatArabicPipeDate(todayStr)}\nبرجاء إعادة تعيين كلمة المرور من لوحة الإدارة.`;
-          Swal.fire({
-            icon: 'success',
-            title: 'تم تسجيل الطلب في لوحة الإدارة',
-            text: 'اضغط موافق لإرسال إشعار للإدارة على واتساب أيضاً.',
-            confirmButtonText: '<i class="fa-brands fa-whatsapp"></i> إرسال واتساب للإدارة',
-            confirmButtonColor: '#10b981'
-          }).then(() => window.open(`https://wa.me/?text=${encodeURIComponent(waMsg)}`, '_blank'));
-        }
+        window.open(buildWhatsAppUrl(waMsg), '_blank');
       });
     }
 
@@ -1346,18 +1347,18 @@
       }).join('');
 
       Swal.fire({
-        title: '👥 إدارة المحاسبين وكلمات المرور لكل موقع',
+        title: '👥 إدارة المحاسبين وكلمات المرور وواتساب الإدارة',
         width: 720,
         html: `
           <div class="text-right space-y-3 text-xs">
-            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap justify-between items-center gap-2">
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap justify-between items-center gap-2">
               <div>
-                <span class="font-black text-amber-900 block">🛡️ كود الاستعادة السري للإدارة (Recovery PIN):</span>
-                <span class="text-[10px] text-amber-700">يُستخدم لاستعادة باسورد الإدارة أو المواقع عند النسيان</span>
+                <span class="font-black text-emerald-900 block"><i class="fa-brands fa-whatsapp text-emerald-600"></i> رقم واتساب الإدارة لاستقبال طلبات استرداد الباسورد:</span>
+                <span class="text-[10px] text-emerald-700">تُوجّه جميع طلبات «نسيت كلمة المرور؟» إلى هذا الرقم مباشرة</span>
               </div>
               <div class="flex items-center gap-1.5">
-                <input type="text" id="swal-edit-admin-pin" value="${getAdminRecoveryPin()}" class="w-24 border rounded-lg p-1.5 text-center font-black text-slate-900" dir="ltr">
-                <button type="button" onclick="saveNewAdminRecoveryPin()" class="px-2.5 py-1.5 bg-amber-600 text-white rounded-lg font-bold">حفظ</button>
+                <input type="text" id="swal-edit-admin-wa" value="${getAdminWhatsAppNumber()}" placeholder="2010xxxxxxxx" class="w-36 border rounded-lg p-1.5 text-center font-mono font-black text-slate-900" dir="ltr">
+                <button type="button" onclick="saveNewAdminWhatsApp()" class="px-2.5 py-1.5 bg-emerald-600 text-white rounded-lg font-bold">حفظ</button>
               </div>
             </div>
             <div class="max-h-80 overflow-y-auto border rounded-xl">
@@ -1376,12 +1377,16 @@
       });
     }
 
-    function saveNewAdminRecoveryPin() {
-      const val = (document.getElementById('swal-edit-admin-pin')?.value || '').trim();
-      if (val.length < 3) { alert('أدخل كود لا يقل عن 3 أرقام أو حروف'); return; }
-      localStorage.setItem(KEY_ADMIN_PIN, val);
-      cloudSet('settings/adminRecoveryPin', val);
-      Swal.fire({ icon: 'success', title: 'تم تحديث كود الاستعادة السري للإدارة!', timer: 1200, showConfirmButton: false })
+    function saveNewAdminWhatsApp() {
+      const raw = (document.getElementById('swal-edit-admin-wa')?.value || '').trim();
+      const clean = normalizeWhatsAppPhone(raw);
+      if (raw && clean.length < 8) {
+        alert('أدخل رقم واتساب صحيح بالصيغة الدولية (مثال: 2010xxxxxxxx)');
+        return;
+      }
+      localStorage.setItem(KEY_ADMIN_WA, clean);
+      cloudSet('settings/adminWhatsapp', clean);
+      Swal.fire({ icon: 'success', title: clean ? `تم ربط واتساب الإدارة: +${clean}` : 'تم تحديث إعداد واتساب الإدارة', timer: 1300, showConfirmButton: false })
         .then(() => openAdminPasswordsManager());
     }
 
@@ -1409,7 +1414,7 @@
       if (!acc) return;
       const accLine = (acc.accountantName || '').trim() ? `👷 المحاسب: *${acc.accountantName}*\n` : '';
       const msg = `*شركة الرائد - بيانات الدخول للنظام* 🔐\n📍 الموقع: *${acc.name}*\n${accLine}👤 اسم المستخدم: \`${acc.username}\`\n🔑 كلمة المرور: \`${acc.pass}\`\n🌐 رابط النظام: ${window.location.origin + window.location.pathname}`;
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+      window.open(buildWhatsAppUrl(msg, ''), '_blank');
     }
 
     function handleLogout() {
@@ -1708,7 +1713,7 @@
       const accName = (user && user.accountantName) || r.accountantName || '';
       let msg = `*شركة الرائد - إيصال توريد نقدية* 🏦\n📍 الموقع: ${r.siteName}\n${accName ? `👷 المحاسب: ${accName}\n` : ''}📅 التاريخ: ${formatArabicPipeDate(r.date)}\n👤 المستلم: *${r.recipient}*\n💰 المبلغ المُورّد: *${Number(r.amount).toLocaleString()} ج.م*`;
       if (r.note) msg += `\n📝 ملاحظات: ${r.note}`;
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+      window.open(buildWhatsAppUrl(msg, ''), '_blank');
     }
 
     function deleteRemittance(id) {
@@ -1993,6 +1998,225 @@
       const prev = sel.value || 'ALL';
       sel.innerHTML = `<option value="ALL">عرض كل المواقع</option>` + accounts.map(s => `<option value="${s.id}">${s.name}${s.accountantName ? ' - ' + s.accountantName : ''}</option>`).join('');
       sel.value = prev;
+
+      const cSel = document.getElementById('adminClientsSiteFilter');
+      if (cSel) {
+        const cPrev = cSel.value || 'ALL';
+        cSel.innerHTML = `<option value="ALL">كل المواقع</option>` + accounts.map(s => `<option value="${s.id}">${s.name}${s.accountantName ? ' - ' + s.accountantName : ''}</option>`).join('');
+        cSel.value = cPrev;
+      }
+    }
+
+    function renderAdminClientsOverview() {
+      const tbody = document.getElementById('adminClientsOverviewBody');
+      if (!tbody) return;
+
+      const start = document.getElementById('adminStartDate')?.value || getCurrentWeekBounds().start;
+      const end = document.getElementById('adminEndDate')?.value || getCurrentWeekBounds().end;
+      const siteFilter = document.getElementById('adminClientsSiteFilter')?.value || 'ALL';
+      const balFilter = document.getElementById('adminClientsBalanceFilter')?.value || 'ALL';
+      const searchQ = (document.getElementById('adminClientSearchInput')?.value || '').trim().toLowerCase();
+
+      const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]').filter(a => a.role === 'site');
+      const allClients = JSON.parse(localStorage.getItem(KEY_CLIENTS) || '[]');
+      const allEntries = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]');
+
+      const siteMap = {};
+      accounts.forEach(a => { siteMap[a.id] = a; });
+
+      const targetSites = siteFilter === 'ALL' ? accounts : accounts.filter(a => a.id === siteFilter);
+      const targetSiteIds = new Set(targetSites.map(s => s.id));
+
+      const clientAggList = [];
+      allClients.filter(c => targetSiteIds.has(c.siteId)).forEach(c => {
+        const cEntries = allEntries.filter(e => e.clientId === c.id || (e.siteId === c.siteId && !e.clientId && e.clientName === c.name));
+        const periodE = cEntries.filter(e => e.date >= start && e.date <= end);
+        const oldE = cEntries.filter(e => e.date < start);
+
+        const periodSales = periodE.reduce((s, e) => s + (Number(e.total) || 0), 0);
+        const periodPaid = periodE.reduce((s, e) => s + (Number(e.paid) || 0), 0);
+        const periodRem = periodSales - periodPaid;
+        const oldRem = oldE.reduce((s, e) => s + (Number(e.total) || 0), 0) - oldE.reduce((s, e) => s + (Number(e.paid) || 0), 0);
+        const totalRem = periodRem + oldRem;
+
+        const hasAnyActivity = cEntries.length > 0 || totalRem !== 0;
+        if (!hasAnyActivity) return;
+
+        const latestEntry = cEntries.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0))[0];
+        const siteObj = siteMap[c.siteId];
+
+        clientAggList.push({
+          siteId: c.siteId,
+          siteName: siteObj ? siteObj.name : '-',
+          clientId: c.id,
+          clientName: c.name,
+          periodSales,
+          periodPaid,
+          periodRem,
+          oldRem,
+          totalRem,
+          lastDate: latestEntry ? latestEntry.date : '',
+          txCount: cEntries.length
+        });
+      });
+
+      // تضمين أي عملاء مسجلين في الحركات ولم يكونوا ضمن قائمة العملاء
+      allEntries.filter(e => targetSiteIds.has(e.siteId)).forEach(e => {
+        const already = clientAggList.some(x => x.siteId === e.siteId && (x.clientId === e.clientId || x.clientName === e.clientName));
+        if (already) return;
+        const cEntries = allEntries.filter(x => x.siteId === e.siteId && x.clientName === e.clientName);
+        const periodE = cEntries.filter(x => x.date >= start && x.date <= end);
+        const oldE = cEntries.filter(x => x.date < start);
+        const periodSales = periodE.reduce((s, x) => s + (Number(x.total) || 0), 0);
+        const periodPaid = periodE.reduce((s, x) => s + (Number(x.paid) || 0), 0);
+        const periodRem = periodSales - periodPaid;
+        const oldRem = oldE.reduce((s, x) => s + (Number(x.total) || 0), 0) - oldE.reduce((s, x) => s + (Number(x.paid) || 0), 0);
+        const latestEntry = cEntries.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0];
+        const siteObj = siteMap[e.siteId];
+        clientAggList.push({
+          siteId: e.siteId,
+          siteName: siteObj ? siteObj.name : '-',
+          clientId: e.clientId || '',
+          clientName: e.clientName,
+          periodSales,
+          periodPaid,
+          periodRem,
+          oldRem,
+          totalRem: periodRem + oldRem,
+          lastDate: latestEntry ? latestEntry.date : '',
+          txCount: cEntries.length
+        });
+      });
+
+      const filtered = clientAggList.filter(item => {
+        if (searchQ && !item.clientName.toLowerCase().includes(searchQ) && !item.siteName.toLowerCase().includes(searchQ)) return false;
+        if (balFilter === 'DEBT' && item.totalRem <= 0) return false;
+        if (balFilter === 'SETTLED' && item.totalRem > 0) return false;
+        return true;
+      }).sort((a, b) => b.totalRem - a.totalRem || b.periodSales - a.periodSales);
+
+      const sumSales = filtered.reduce((s, x) => s + x.periodSales, 0);
+      const sumPaid = filtered.reduce((s, x) => s + x.periodPaid, 0);
+      const sumTotalRem = filtered.reduce((s, x) => s + x.totalRem, 0);
+
+      document.getElementById('admClientsCount').innerText = filtered.length.toLocaleString();
+      document.getElementById('admClientsPeriodPurchases').innerText = `${sumSales.toLocaleString()} ج.م`;
+      document.getElementById('admClientsPeriodPaid').innerText = `${sumPaid.toLocaleString()} ج.م`;
+      document.getElementById('admClientsTotalRemaining').innerText = `${sumTotalRem.toLocaleString()} ج.م`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="p-6 text-center text-slate-400">لا توجد بيانات عملاء مطابقة للبحث أو الفلترة المحددة.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="p-2.5 font-black text-amber-600 dark:text-amber-400 whitespace-nowrap">${item.siteName}</td>
+          <td class="p-2.5 font-black text-slate-900 dark:text-white whitespace-nowrap">
+            ${item.clientName}
+            <span class="text-[10px] text-slate-400 font-bold">(${item.txCount})</span>
+          </td>
+          <td class="p-2.5 font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">${item.periodSales.toLocaleString()} ج.م</td>
+          <td class="p-2.5 font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${item.periodPaid.toLocaleString()} ج.م</td>
+          <td class="p-2.5 font-bold ${item.periodRem > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400'} whitespace-nowrap">${item.periodRem.toLocaleString()} ج.م</td>
+          <td class="p-2.5 font-bold ${item.oldRem > 0 ? 'text-pink-600 dark:text-pink-400' : 'text-slate-400'} whitespace-nowrap">${item.oldRem.toLocaleString()} ج.م</td>
+          <td class="p-2.5 bg-rose-500/5 font-black ${item.totalRem > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'} whitespace-nowrap">${item.totalRem.toLocaleString()} ج.م</td>
+          <td class="p-2.5 text-slate-600 dark:text-slate-400 whitespace-nowrap">${item.lastDate ? renderDateBadgeHTML(item.lastDate) : '-'}</td>
+          <td class="p-2 text-center whitespace-nowrap">
+            <button type="button" onclick="openAdminClientPurchasesModal('${item.siteId}', '${item.clientId || ''}', '${encodeURIComponent(item.clientName)}')" class="px-2.5 py-1 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-[11px] font-bold transition">
+              مشترياته
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openAdminClientPurchasesModal(siteId, clientId, encodedClientName) {
+      const clientName = decodeURIComponent(encodedClientName || '');
+      const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]');
+      const siteObj = accounts.find(a => a.id === siteId);
+      const allEntries = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]');
+
+      const cEntries = allEntries.filter(e =>
+        e.siteId === siteId && ((clientId && e.clientId === clientId) || e.clientName === clientName)
+      );
+
+      const totalPurchases = cEntries.reduce((s, e) => s + (Number(e.total) || 0), 0);
+      const totalPaid = cEntries.reduce((s, e) => s + (Number(e.paid) || 0), 0);
+      const totalRem = totalPurchases - totalPaid;
+
+      // حصر إجمالي الأصناف المشتراة للعميل
+      const itemSummary = {};
+      cEntries.forEach(e => {
+        (e.items || []).forEach(it => {
+          const isFix = it.isFixedAmount || it.name === 'العمال' || it.name === 'من العمال';
+          if (!itemSummary[it.name]) itemSummary[it.name] = { qty: 0, total: 0, isFixed: isFix };
+          itemSummary[it.name].qty += Number(it.qty) || 0;
+          itemSummary[it.name].total += Number(it.total) || 0;
+        });
+      });
+
+      const itemsSummaryHtml = Object.keys(itemSummary).length === 0
+        ? '<p class="text-[11px] text-slate-400">لا توجد أصناف مشتراة مسجلة.</p>'
+        : `<div class="flex flex-wrap gap-1.5">` + Object.entries(itemSummary).map(([name, d]) =>
+            `<span class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-slate-800 text-[11px] font-bold">
+              ${name}: ${d.isFixed ? '' : `<b class="text-amber-700">${d.qty}</b> × `}<b class="text-emerald-700">${d.total.toLocaleString()} ج.م</b>
+            </span>`
+          ).join('') + `</div>`;
+
+      const historyRowsHtml = cEntries.length === 0
+        ? '<tr><td colspan="5" class="p-4 text-center text-slate-400">لا توجد حركات لهذا العميل.</td></tr>'
+        : cEntries.map(e => `
+            <tr class="border-b">
+              <td class="p-2 text-slate-700 whitespace-nowrap" dir="ltr">${formatArabicPipeDate(e.date)}</td>
+              <td class="p-2 text-slate-800">${formatItemsHorizontalHTML(e.items)}</td>
+              <td class="p-2 font-bold text-amber-700 whitespace-nowrap">${(Number(e.total) || 0).toLocaleString()} ج.م</td>
+              <td class="p-2 font-bold text-emerald-700 whitespace-nowrap">${(Number(e.paid) || 0).toLocaleString()} ج.م</td>
+              <td class="p-2 font-black text-rose-600 whitespace-nowrap">${(Number(e.remaining) || 0).toLocaleString()} ج.م</td>
+            </tr>
+          `).join('');
+
+      Swal.fire({
+        title: `📦 مشتريات العميل: ${clientName}`,
+        width: 760,
+        html: `
+          <div class="text-right space-y-3 text-xs">
+            <div class="flex flex-wrap justify-between items-center gap-2 pb-2 border-b text-slate-600 font-bold">
+              <span>📍 الموقع: <b class="text-slate-900">${siteObj ? siteObj.name : '-'}</b></span>
+              ${siteObj && siteObj.accountantName ? `<span>👷 المحاسب: <b class="text-cyan-700">${siteObj.accountantName}</b></span>` : ''}
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+                <span class="text-[10px] text-slate-500 block">إجمالي المشتريات</span>
+                <b class="text-sm font-black text-amber-700">${totalPurchases.toLocaleString()} ج.م</b>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                <span class="text-[10px] text-slate-500 block">إجمالي المحصّل</span>
+                <b class="text-sm font-black text-emerald-700">${totalPaid.toLocaleString()} ج.م</b>
+              </div>
+              <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200">
+                <span class="text-[10px] text-slate-500 block">إجمالي المتبقي</span>
+                <b class="text-sm font-black text-rose-700">${totalRem.toLocaleString()} ج.م</b>
+              </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border space-y-1.5">
+              <span class="font-black text-slate-700 block">📊 إجمالي الأصناف المشتراة:</span>
+              ${itemsSummaryHtml}
+            </div>
+            <div class="max-h-64 overflow-y-auto border rounded-xl">
+              <table class="w-full text-right text-xs min-w-[560px]">
+                <thead class="bg-slate-100 text-slate-700 sticky top-0">
+                  <tr><th class="p-2">التاريخ</th><th class="p-2">الأصناف والبيان</th><th class="p-2">الإجمالي</th><th class="p-2">المحصّل</th><th class="p-2">المتبقي</th></tr>
+                </thead>
+                <tbody>${historyRowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        `,
+        showConfirmButton: true,
+        confirmButtonText: 'إغلاق',
+        confirmButtonColor: '#d97706'
+      });
     }
 
     function renderAdminDashboard() {
@@ -2062,6 +2286,8 @@
         </tr>`;
       }).join('');
 
+      renderAdminClientsOverview();
+
       const filterSite = document.getElementById('adminSiteFilter').value;
       const periodEntries = rawAllEntries.filter(e => e.date >= start && e.date <= end);
       const filteredEntries = filterSite === 'ALL' ? periodEntries : periodEntries.filter(e => e.siteId === filterSite);
@@ -2101,7 +2327,7 @@
       }).then(res => {
         if (res.isConfirmed) {
           let msg = `*شركة الرائد - كشف تقفيل حساب موقع (${site.name})* ⚖️\n${site.accountantName ? `👷 المحاسب المسؤول: *${site.accountantName}*\n` : ''}📅 من ${formatArabicPipeDate(start)} إلى ${formatArabicPipeDate(end)}\n──────────────────\n✅ إجمالي التحصيل: ${m.collected.toLocaleString()} ج.م\n🤝 توريد م/ حماده: ${m.remitHamada.toLocaleString()} ج.م\n🤝 توريد أ/ أحمد: ${m.remitAhmed.toLocaleString()} ج.م\n🧾 المصاريف: ${m.expensesTotal.toLocaleString()} ج.م\n${deductWorkers ? `👷 العمال: ${m.workersTotal.toLocaleString()} ج.م\n` : ''}──────────────────\n💰 *المستحق للشركة كاش باليد:* ${m.dueCashFromAccountant.toLocaleString()} ج.م\n⚠️ *آجل العملاء (أسبوعي + قديم):* ${(m.remaining + m.oldDebt).toLocaleString()} ج.م\n💎 *إجمالي حق الشركة الكلي:* ${m.totalOwnerEquity.toLocaleString()} ج.م`;
-          window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+          window.open(buildWhatsAppUrl(msg, ''), '_blank');
         }
       });
     }
@@ -2393,8 +2619,8 @@
         title: 'اختر جهة إرسال الفاتورة', text: `العميل: ${e.clientName}`,
         showDenyButton: true, showCancelButton: true, confirmButtonText: 'إرسال للعميل', denyButtonText: 'إرسال للحسابات', cancelButtonText: 'إلغاء', confirmButtonColor: '#10b981', denyButtonColor: '#3b82f6'
       }).then(r => {
-        if (r.isConfirmed) window.open(`https://wa.me/?text=${encodeURIComponent(buildWhatsAppMessage(e, 'client'))}`, '_blank');
-        else if (r.isDenied) window.open(`https://wa.me/?text=${encodeURIComponent(buildWhatsAppMessage(e, 'accounts'))}`, '_blank');
+        if (r.isConfirmed) window.open(buildWhatsAppUrl(buildWhatsAppMessage(e, 'client'), ''), '_blank');
+        else if (r.isDenied) window.open(buildWhatsAppUrl(buildWhatsAppMessage(e, 'accounts'), ''), '_blank');
       });
     }
 
@@ -2458,7 +2684,7 @@
       if (dayExpTotal > 0 || dayRemitTotal > 0) msg += `💵 *صافي نقدية اليوم باليد:* ${(dayCollected - dayExpTotal - dayRemitTotal).toLocaleString()} ج.م\n`;
       msg += `══════════════════`;
 
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+      window.open(buildWhatsAppUrl(msg, ''), '_blank');
     }
 
     function selectDayInDailyView(dateISO) {
@@ -2541,29 +2767,14 @@
       document.getElementById('dayTotalRemaining').innerText = `${rem.toLocaleString()} ج.م`;
 
       document.getElementById('dailyClosingTableBody').innerHTML = dayEntries.length === 0
-        ? '<tr><td colspan="6" class="p-6 text-center text-slate-400">لا توجد حركات مسجلة في هذا اليوم.</td></tr>'
-        : dayEntries.map(e => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold whitespace-nowrap">${e.clientName}</td><td class="p-2.5 border-l border-slate-200 dark:border-slate-800">${formatItemsHorizontalHTML(e.items)}</td><td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">${e.total.toLocaleString()} ج.م</td><td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${e.paid.toLocaleString()} ج.م</td><td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">${e.remaining.toLocaleString()} ج.م</td><td class="p-2.5 text-center whitespace-nowrap"><div class="inline-flex items-center gap-1.5"><button onclick="openWhatsAppChoice('${e.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold inline-flex items-center gap-1 transition"><i class="fa-brands fa-whatsapp"></i> واتساب</button><button onclick="deleteEntry('${e.id}')" class="p-1.5 text-rose-500 hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button></div></td></tr>`).join('');
+        ? '<tr><td colspan="6" class="p-6 text-center text-slate-400">لا توجد كشوفات مسجلة في هذا التاريخ.</td></tr>'
+        : dayEntries.map(e => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold whitespace-nowrap">${e.clientName}</td><td class="p-2.5 border-l border-slate-200 dark:border-slate-800">${formatItemsHorizontalHTML(e.items)}</td><td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">${e.total.toLocaleString()} ج.م</td><td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${e.paid.toLocaleString()} ج.م</td><td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">${e.remaining.toLocaleString()} ج.م</td><td class="p-2.5 text-center whitespace-nowrap"><div class="inline-flex items-center gap-1.5"><button onclick="openWhatsAppChoice('${e.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> إرسال</button><button onclick="deleteEntry('${e.id}')" class="p-1.5 text-rose-500 hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button></div></td></tr>`).join('');
     }
 
     function renderWeeklyView() {
       const start = document.getElementById('weekStart').value, end = document.getElementById('weekEnd').value;
-      document.getElementById('weeklyRangeFormattedLabel').innerHTML = `حصر مبيعات وتحصيلات وتوريدات الموقع: من ${renderDateBadgeHTML(start)} إلى ${renderDateBadgeHTML(end)}`;
-      const allMyEntries = getMyEntries(), allMyExpenses = getMyExpenses(), allMyRemits = getMyRemittances();
-      const weekEntries = allMyEntries.filter(e => e.date >= start && e.date <= end);
-      const m = calculatePeriodAndOldDebt(allMyEntries, allMyExpenses, allMyRemits, start, end, true);
-      const itemsMap = {}, clientsMap = {};
-
-      weekEntries.forEach(e => {
-        (e.items || []).forEach(it => {
-          const isFix = it.isFixedAmount || it.name === 'العمال' || it.name === 'من العمال';
-          if (!itemsMap[it.name]) itemsMap[it.name] = { qty: 0, total: 0, buyCost: 0, isFixed: isFix };
-          itemsMap[it.name].qty += it.qty; itemsMap[it.name].total += it.total;
-          if (!isFix) itemsMap[it.name].buyCost += (Number(it.qty) || 0) * getMaterialBuyPrice(it.name);
-        });
-        if (!clientsMap[e.clientName]) clientsMap[e.clientName] = { total: 0, paid: 0, rem: 0 };
-        clientsMap[e.clientName].total += e.total; clientsMap[e.clientName].paid += e.paid; clientsMap[e.clientName].rem += e.remaining;
-      });
-
+      document.getElementById('weeklyRangeFormattedLabel').innerHTML = `الفترة: من ${renderDateBadgeHTML(start)} إلى ${renderDateBadgeHTML(end)}`;
+      const m = calculatePeriodAndOldDebt(getMyEntries(), getMyExpenses(), getMyRemittances(), start, end, true);
       document.getElementById('weekSalesTotal').innerText = `${m.sales.toLocaleString()} ج.م`;
       document.getElementById('weekCollectedTotal').innerText = `${m.collected.toLocaleString()} ج.م`;
       document.getElementById('weekRemainingTotal').innerText = `${m.remaining.toLocaleString()} ج.م`;
@@ -2571,8 +2782,25 @@
       document.getElementById('weekRemitAhmed').innerText = `${m.remitAhmed.toLocaleString()} ج.م`;
       document.getElementById('weekCashInHand').innerText = `${m.cashInHand.toLocaleString()} ج.م`;
 
-      document.getElementById('weeklyItemsSummary').innerHTML = Object.entries(itemsMap).map(([name, d]) => `<tr><td class="p-2 font-bold">${name}</td><td class="p-2 text-center text-amber-600 dark:text-amber-400 font-bold">${d.isFixed ? '-' : d.qty}</td><td class="p-2">${d.total.toLocaleString()} ج</td><td class="p-2 ${isSandGroupItem(name) ? 'text-yellow-600 dark:text-yellow-400' : 'text-cyan-600 dark:text-cyan-400'} font-bold">${d.isFixed ? '-' : d.buyCost.toLocaleString() + ' ج'}</td></tr>`).join('') || '<tr><td colspan="4" class="p-3 text-center text-slate-400">لا توجد بنود</td></tr>';
-      document.getElementById('weeklyClientsSummary').innerHTML = Object.entries(clientsMap).map(([name, d]) => `<tr><td class="p-2 font-bold">${name}</td><td class="p-2">${d.total.toLocaleString()}</td><td class="p-2 text-emerald-600 dark:text-emerald-400">${d.paid.toLocaleString()}</td><td class="p-2 text-rose-600 dark:text-rose-400 font-bold">${d.rem.toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="4" class="p-3 text-center text-slate-400">لا توجد تعاملات</td></tr>';
+      const weekEntries = getMyEntries().filter(e => e.date >= start && e.date <= end);
+      const itemMap = {};
+      weekEntries.forEach(e => (e.items || []).forEach(it => {
+        if (!itemMap[it.name]) itemMap[it.name] = { qty: 0, total: 0, cost: 0, isFixed: it.isFixedAmount || it.name === 'العمال' || it.name === 'من العمال' };
+        itemMap[it.name].qty += Number(it.qty) || 0;
+        itemMap[it.name].total += Number(it.total) || 0;
+        if (!itemMap[it.name].isFixed) itemMap[it.name].cost += (Number(it.qty) || 0) * getMaterialBuyPrice(it.name);
+      }));
+      document.getElementById('weeklyItemsSummary').innerHTML = Object.keys(itemMap).length === 0
+        ? '<tr><td colspan="4" class="p-3 text-center text-slate-400">لا توجد مبيعات في هذه الفترة</td></tr>'
+        : Object.entries(itemMap).map(([n, d]) => `<tr><td class="p-2 font-bold">${n}</td><td class="p-2 text-center text-amber-600 dark:text-amber-400 font-bold">${d.isFixed ? '-' : d.qty}</td><td class="p-2 font-bold">${d.total.toLocaleString()} ج.م</td><td class="p-2 text-cyan-600 dark:text-cyan-400 font-bold">${d.isFixed ? '-' : d.cost.toLocaleString()} ج.م</td></tr>`).join('');
+
+      const cRows = [];
+      getMyClients().forEach(c => {
+        const ce = weekEntries.filter(e => e.clientId === c.id);
+        const s = ce.reduce((a, b) => a + b.total, 0), p = ce.reduce((a, b) => a + b.paid, 0);
+        if (s > 0 || p > 0) cRows.push(`<tr><td class="p-2 font-bold">${c.name}</td><td class="p-2">${s.toLocaleString()}</td><td class="p-2 text-emerald-600 dark:text-emerald-400">${p.toLocaleString()}</td><td class="p-2 text-rose-600 dark:text-rose-400 font-bold">${(s - p).toLocaleString()}</td></tr>`);
+      });
+      document.getElementById('weeklyClientsSummary').innerHTML = cRows.length === 0 ? '<tr><td colspan="4" class="p-3 text-center text-slate-400">لا توجد حركات عملاء</td></tr>' : cRows.join('');
       renderWeeklyArchives();
     }
 
@@ -2580,35 +2808,32 @@
       const user = getCurrentUser(), start = document.getElementById('weekStart').value, end = document.getElementById('weekEnd').value;
       const m = calculatePeriodAndOldDebt(getMyEntries(), getMyExpenses(), getMyRemittances(), start, end, true);
       const accLine = (user && user.accountantName) ? `👷 المحاسب: *${user.accountantName}*\n` : '';
-      let msg = `*شركة الرائد - التقفيل الأسبوعي للحسابات* 📊\n📍 الموقع: ${user ? user.name : '-'}\n${accLine}📅 من ${formatArabicPipeDate(start)} إلى ${formatArabicPipeDate(end)}\n══════════════════\n1️⃣ *الإجمالي الأسبوعي:* ${m.sales.toLocaleString()} ج.م\n2️⃣ *إجمالي التحصيل:* ${m.collected.toLocaleString()} ج.م\n3️⃣ *المتبقي خلال الأسبوع:* ${m.remaining.toLocaleString()} ج.م\n4️⃣ *المتبقي القديم (مرحل):* ${m.oldDebt.toLocaleString()} ج.م\n5️⃣ *إجمالي تشوين الرمل:* ${m.sandCostTotal.toLocaleString()} ج.م\n6️⃣ *إجمالي تشوين المون:* ${m.monaCostTotal.toLocaleString()} ج.م\n7️⃣ *إجمالي العمال:* ${m.workersTotal.toLocaleString()} ج.م\n8️⃣ *إجمالي من العمال:* ${m.fromWorkersTotal.toLocaleString()} ج.م\n9️⃣ *إجمالي المصاريف:* ${m.expensesTotal.toLocaleString()} ج.م\n──────────────────\n🤝 *توريد لـ م/ حماده:* ${m.remitHamada.toLocaleString()} ج.م\n🤝 *توريد لـ أ/ أحمد:* ${m.remitAhmed.toLocaleString()} ج.م\n💵 *المستحق للشركة كاش باليد:* ${m.dueCashFromAccountant.toLocaleString()} ج.م\n══════════════════\n`;
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+      let msg = `*شركة الرائد - التقفيل الأسبوعي للحسابات* 📊\n📍 الموقع: ${user ? user.name : '-'}\n${accLine}📅 الفترة: من ${formatArabicPipeDate(start)} إلى ${formatArabicPipeDate(end)}\n══════════════════\n💰 *الإجمالي الأسبوعي:* ${m.sales.toLocaleString()} ج.م\n✅ *إجمالي التحصيل:* ${m.collected.toLocaleString()} ج.م\n⚠️ *المتبقي خلال الأسبوع:* ${m.remaining.toLocaleString()} ج.م\n📌 *المتبقي القديم (مرحل):* ${m.oldDebt.toLocaleString()} ج.م\n──────────────────\n🏗️ *تشوين الرمل:* ${m.sandCostTotal.toLocaleString()} ج.م\n🧱 *تشوين المون:* ${m.monaCostTotal.toLocaleString()} ج.م\n👷 *العمال:* ${m.workersTotal.toLocaleString()} ج.م\n🧾 *المصاريف:* ${m.expensesTotal.toLocaleString()} ج.م\n──────────────────\n🤝 *توريدات م/ حماده:* ${m.remitHamada.toLocaleString()} ج.م\n🤝 *توريدات أ/ أحمد:* ${m.remitAhmed.toLocaleString()} ج.م\n💵 *المتبقي عهدة باليد:* ${m.cashInHand.toLocaleString()} ج.م\n══════════════════`;
+      window.open(buildWhatsAppUrl(msg, ''), '_blank');
     }
 
     function saveWeeklyArchive() {
       const user = getCurrentUser(), start = document.getElementById('weekStart').value, end = document.getElementById('weekEnd').value;
-      const weekEntries = getMyEntries().filter(e => e.date >= start && e.date <= end);
-      if (weekEntries.length === 0) { alert('لا توجد حركات مسجلة في هذا الأسبوع.'); return; }
-      const sales = weekEntries.reduce((s, e) => s + e.total, 0), collected = weekEntries.reduce((s, e) => s + e.paid, 0);
-      const newArc = { id: uid('ARC'), createdAt: Date.now(), siteId: user.id, accountantName: user.accountantName || '', closedDate: todayStr, startDate: start, endDate: end, period: `${formatArabicPipeDate(start)} إلى ${formatArabicPipeDate(end)}`, sales, collected, remaining: sales - collected };
-      const archives = JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]');
-      archives.unshift(newArc);
-      localStorage.setItem(KEY_ARCHIVES, JSON.stringify(archives));
-      cloudSet(`archives/${newArc.id}`, newArc);
+      const m = calculatePeriodAndOldDebt(getMyEntries(), getMyExpenses(), getMyRemittances(), start, end, true);
+      const newArch = { id: uid('ARCH'), createdAt: Date.now(), siteId: user.id, closingDate: todayStr, start, end, sales: m.sales, collected: m.collected, remaining: m.remaining };
+      const all = JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]');
+      all.unshift(newArch);
+      localStorage.setItem(KEY_ARCHIVES, JSON.stringify(all));
+      cloudSet(`archives/${newArch.id}`, newArch);
       renderWeeklyArchives();
-      Swal.fire({ icon: 'success', title: 'تم اعتماد وحفظ تقفيل الخميس في الأرشيف!', timer: 1300, showConfirmButton: false });
+      Swal.fire({ icon: 'success', title: 'تم اعتماد وحفظ تقفيل الأسبوع!', timer: 1400, showConfirmButton: false });
     }
 
     function renderWeeklyArchives() {
       const user = getCurrentUser();
-      const archives = JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]').filter(a => a.siteId === user.id);
-      document.getElementById('weeklyArchivesBody').innerHTML = archives.map(a => {
-        const periodText = (a.startDate && a.endDate) ? `${renderDateBadgeHTML(a.startDate)} <span class="mx-1">إلى</span> ${renderDateBadgeHTML(a.endDate)}` : a.period;
-        return `<tr><td class="p-2.5 text-slate-700 dark:text-slate-300 whitespace-nowrap">${renderDateBadgeHTML(a.closedDate)}</td><td class="p-2.5 font-bold whitespace-nowrap">${periodText}</td><td class="p-2.5 text-amber-600 dark:text-amber-400 font-bold">${a.sales.toLocaleString()} ج</td><td class="p-2.5 text-emerald-600 dark:text-emerald-400 font-bold">${a.collected.toLocaleString()} ج</td><td class="p-2.5 text-rose-600 dark:text-rose-400 font-bold">${a.remaining.toLocaleString()} ج</td><td class="p-2.5 text-center"><button onclick="deleteArchive('${a.id}')" class="text-rose-500 hover:text-rose-400 px-1"><i class="fa-solid fa-trash-can"></i></button></td></tr>`;
-      }).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-400">لا توجد تقفيلات مؤرشفة بعد.</td></tr>';
+      const list = JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]').filter(a => a.siteId === user.id);
+      document.getElementById('weeklyArchivesBody').innerHTML = list.length === 0
+        ? '<tr><td colspan="6" class="p-4 text-center text-slate-400">لا توجد تقفيلات محفوظة بعد.</td></tr>'
+        : list.map(a => `<tr><td class="p-2.5 font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">${renderDateBadgeHTML(a.closingDate)}</td><td class="p-2.5 text-slate-700 dark:text-slate-300 whitespace-nowrap"><span dir="ltr">${formatArabicPipeDate(a.start)} → ${formatArabicPipeDate(a.end)}</span></td><td class="p-2.5 font-bold whitespace-nowrap">${a.sales.toLocaleString()} ج.م</td><td class="p-2.5 font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${a.collected.toLocaleString()} ج.م</td><td class="p-2.5 font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">${a.remaining.toLocaleString()} ج.م</td><td class="p-2.5 text-center"><button onclick="deleteArchive('${a.id}')" class="text-rose-500 hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button></td></tr>`).join('');
     }
 
     function deleteArchive(id) {
-      if (!confirm('حذف سجل التقفيل؟')) return;
+      if (!confirm('حذف هذا الأرشيف؟')) return;
       localStorage.setItem(KEY_ARCHIVES, JSON.stringify(JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]').filter(a => a.id !== id)));
       cloudRemove(`archives/${id}`);
       renderWeeklyArchives();
@@ -2617,61 +2842,32 @@
     function exportCurrentExcel() {
       const user = getCurrentUser();
       if (!user) return;
-      const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]');
-      const entries = user.role === 'admin' ? JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]') : getMyEntries();
-      const rows = entries.map(e => {
-        const sObj = accounts.find(a => a.id === e.siteId);
-        const itemsList = Array.isArray(e.items) ? e.items : [];
-        return {
-          "الموقع": sObj ? sObj.name : '-',
-          "المحاسب": sObj ? (sObj.accountantName || '-') : '-',
-          "التاريخ": formatArabicPipeDate(e.date),
-          "العميل": e.clientName,
-          "الأصناف والعمال": itemsList.length > 0 ? itemsList.map(i => (i.isFixedAmount || i.name === 'العمال' || i.name === 'من العمال') ? `${i.name}: ${i.total}` : `${i.name}: ${i.qty} × ${i.price} = ${i.total}`).join(' | ') : 'تحصيل دفعة نقدية',
-          "الإجمالي": e.total, "المحصّل": e.paid, "المتبقي": e.remaining
-        };
-      });
-      const remits = user.role === 'admin' ? JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]') : getMyRemittances();
-      const remitRows = remits.map(r => {
-        const sObj = accounts.find(a => a.id === r.siteId);
-        return { "الموقع": r.siteName, "المحاسب": (sObj && sObj.accountantName) || r.accountantName || '-', "التاريخ": formatArabicPipeDate(r.date), "المستلم في الشركة": r.recipient, "المبلغ المُورّد": r.amount, "ملاحظات": r.note || '-' };
-      });
-      const exps = user.role === 'admin' ? JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]') : getMyExpenses();
-      const expRows = exps.map(ex => {
-        const sObj = accounts.find(a => a.id === ex.siteId);
-        return { "الموقع": sObj ? sObj.name : (ex.siteName || '-'), "المحاسب": sObj ? (sObj.accountantName || '-') : '-', "التاريخ": formatArabicPipeDate(ex.date), "بيان المصروف": ex.note, "المبلغ": ex.amount };
-      });
-
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "المبيعات والتحصيل");
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(remitRows), "توريدات النقدية");
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expRows), "المصاريف");
-
       if (user.role === 'admin') {
-        const pOuts = JSON.parse(localStorage.getItem(KEY_PARTY_OUT) || '[]');
-        const pRows = pOuts.map(o => ({
-          "التاريخ": formatArabicPipeDate(o.date),
-          "الطرف": o.party,
-          "المبلغ": o.amount,
-          "الجهة": o.dest
-        }));
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(pRows), "خارج أحمد وحماده");
+        const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]').filter(a => a.role === 'site');
+        const allE = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]'), allEx = JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]'), allR = JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]');
+        const start = document.getElementById('adminStartDate').value, end = document.getElementById('adminEndDate').value;
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(accounts.map(s => {
+          const sm = calculatePeriodAndOldDebt(allE.filter(e => e.siteId === s.id), allEx.filter(ex => ex.siteId === s.id), allR.filter(r => r.siteId === s.id), start, end, true);
+          return { 'الموقع': s.name, 'المحاسب': s.accountantName || '-', 'المبيعات': sm.sales, 'التحصيل': sm.collected, 'توريد حماده': sm.remitHamada, 'توريد أحمد': sm.remitAhmed, 'المصاريف': sm.expensesTotal, 'العمال': sm.workersTotal, 'المستحق كاش': sm.dueCashFromAccountant, 'آجل العملاء': sm.remaining + sm.oldDebt, 'صافي الربح': sm.netOperatingProfit };
+        })), 'تقفيل_المواقع');
+      } else {
+        const rows = [];
+        getMyEntries().forEach(e => {
+          if (!e.items || e.items.length === 0) rows.push({ 'التاريخ': formatArabicPipeDate(e.date), 'العميل': e.clientName, 'النوع': 'تحصيل دفعة', 'الصنف': 'نقدي', 'الكمية': 0, 'السعر': 0, 'الإجمالي': e.total, 'المحصّل': e.paid, 'المتبقي': e.remaining });
+          else e.items.forEach(i => rows.push({ 'التاريخ': formatArabicPipeDate(e.date), 'العميل': e.clientName, 'النوع': i.isFixedAmount ? 'بند عمال' : 'مبيعات', 'الصنف': i.name, 'الكمية': i.qty, 'السعر': i.price, 'الإجمالي': i.total, 'المحصّل': e.paid, 'المتبقي': e.remaining }));
+        });
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ 'ملاحظة': 'لا توجد بيانات' }]), 'حركات_الموقع');
       }
-
       XLSX.writeFile(wb, `شركة_الرائد_${user.name}_${todayStr}.xlsx`);
     }
 
     function downloadFullBackup() {
-      const backupData = {
-        sites: JSON.parse(localStorage.getItem(KEY_SITES) || '[]'), clients: JSON.parse(localStorage.getItem(KEY_CLIENTS) || '[]'),
-        entries: JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]'), expenses: JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]'),
-        party_out: JSON.parse(localStorage.getItem(KEY_PARTY_OUT) || '[]'),
-        remittances: JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]'), archives: JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]'),
-        catalog: JSON.parse(localStorage.getItem(KEY_MATERIALS_CATALOG) || '[]')
-      };
+      const backup = { exportedAt: new Date().toISOString(), sites: JSON.parse(localStorage.getItem(KEY_SITES) || '[]'), clients: JSON.parse(localStorage.getItem(KEY_CLIENTS) || '[]'), entries: JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]'), expenses: JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]'), party_out: JSON.parse(localStorage.getItem(KEY_PARTY_OUT) || '[]'), remittances: JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]'), archives: JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]'), catalog: getMaterialsCatalog() };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' }));
-      a.download = `نسخة_كاملة_شركة_الرائد_${todayStr}.json`;
+      a.href = URL.createObjectURL(blob);
+      a.download = `نسخة_احتياطية_الرائد_${todayStr}.json`;
       a.click();
     }
 
@@ -2679,21 +2875,21 @@
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = e => {
         try {
-          const data = JSON.parse(e.target.result);
-          if (data.sites) localStorage.setItem(KEY_SITES, JSON.stringify(data.sites));
-          if (data.clients) localStorage.setItem(KEY_CLIENTS, JSON.stringify(data.clients));
-          if (data.entries) localStorage.setItem(KEY_ENTRIES, JSON.stringify(data.entries));
-          if (data.expenses) localStorage.setItem(KEY_EXPENSES, JSON.stringify(data.expenses));
-          if (data.party_out) localStorage.setItem(KEY_PARTY_OUT, JSON.stringify(data.party_out));
-          if (data.remittances) localStorage.setItem(KEY_REMITTANCES, JSON.stringify(data.remittances));
-          if (data.archives) localStorage.setItem(KEY_ARCHIVES, JSON.stringify(data.archives));
-          if (data.catalog) localStorage.setItem(KEY_MATERIALS_CATALOG, JSON.stringify(data.catalog));
+          const d = JSON.parse(e.target.result);
+          if (d.sites) localStorage.setItem(KEY_SITES, JSON.stringify(d.sites));
+          if (d.clients) localStorage.setItem(KEY_CLIENTS, JSON.stringify(d.clients));
+          if (d.entries) localStorage.setItem(KEY_ENTRIES, JSON.stringify(d.entries));
+          if (d.expenses) localStorage.setItem(KEY_EXPENSES, JSON.stringify(d.expenses));
+          if (d.party_out) localStorage.setItem(KEY_PARTY_OUT, JSON.stringify(d.party_out));
+          if (d.remittances) localStorage.setItem(KEY_REMITTANCES, JSON.stringify(d.remittances));
+          if (d.archives) localStorage.setItem(KEY_ARCHIVES, JSON.stringify(d.archives));
+          if (d.catalog) localStorage.setItem(KEY_MATERIALS_CATALOG, JSON.stringify(d.catalog));
           pushAllLocalDataToCloud();
           refreshAllViews();
-          Swal.fire({ icon: 'success', title: 'تم استرجاع النسخة الاحتياطية ومزامنتها سحابياً!', timer: 1400, showConfirmButton: false });
-        } catch (err) { alert('ملف النسخة الاحتياطية غير صالح'); }
+          Swal.fire({ icon: 'success', title: 'تم استرجاع النسخة الاحتياطية ومزامنتها!', timer: 1400, showConfirmButton: false });
+        } catch (err) { Swal.fire({ icon: 'error', title: 'ملف غير صالح' }); }
       };
       reader.readAsText(file);
     }
