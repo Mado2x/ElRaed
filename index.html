@@ -541,6 +541,33 @@
         </div>
       </div>
 
+      <!-- جدول الأيام الـ 6 للأسبوع (السبت إلى الخميس) -->
+      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h3 class="text-sm font-black text-slate-900 dark:text-white">📅 ملخص تقفيلات الأيام الـ 6 للأسبوع (السبت → الخميس)</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">كل أيام الأسبوع ظاهرة مباشرة — اضغط «عرض» لفتح تفاصيل أي يوم أو «واتساب» لإرسال تقفيله</p>
+          </div>
+          <span id="dailySixDaysWeekBadge" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-black" dir="ltr"></span>
+        </div>
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-right text-xs border-collapse min-w-[680px]">
+            <thead class="bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800 font-black">
+              <tr>
+                <th class="p-2.5 border-l border-slate-200 dark:border-slate-800">اليوم والتاريخ</th>
+                <th class="p-2.5 border-l border-slate-200 dark:border-slate-800">المبيعات</th>
+                <th class="p-2.5 border-l border-slate-200 dark:border-slate-800 text-emerald-600 dark:text-emerald-400">المحصّل</th>
+                <th class="p-2.5 border-l border-slate-200 dark:border-slate-800 text-rose-600 dark:text-rose-400">المتبقي</th>
+                <th class="p-2.5 border-l border-slate-200 dark:border-slate-800 text-orange-600 dark:text-orange-400">المصاريف</th>
+                <th class="p-2.5 border-l border-slate-200 dark:border-slate-800 text-indigo-600 dark:text-indigo-400">التوريدات</th>
+                <th class="p-2.5 text-center">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="dailySixDaysSummaryBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="grid grid-cols-3 gap-3">
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center shadow-sm"><span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">إجمالي مبيعات اليوم</span><b class="text-base md:text-xl font-black text-amber-600 dark:text-amber-400" id="dayTotalSales">0 ج.م</b></div>
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center shadow-sm"><span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">الكاش المحصّل اليوم</span><b class="text-base md:text-xl font-black text-emerald-600 dark:text-emerald-400" id="dayTotalCollected">0 ج.م</b></div>
@@ -1577,6 +1604,20 @@
       return { start: getLocalDateISO(sat), end: getLocalDateISO(thu) };
     }
 
+    function getWeekSixDays(startDateStr) {
+      const base = parseISODateLocal(startDateStr || getCurrentWeekBounds().start);
+      const days = [];
+      for (let i = 0; i < 6; i++) {
+        const dt = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+        days.push({
+          iso: getLocalDateISO(dt),
+          dayName: ARABIC_DAYS[dt.getDay()],
+          shortDate: `${dt.getDate()} / ${dt.getMonth() + 1} / ${dt.getFullYear()}`
+        });
+      }
+      return days;
+    }
+
     function setCurrentWeekRange() {
       const bounds = getCurrentWeekBounds();
       document.getElementById('weekStart').value = bounds.start;
@@ -2357,9 +2398,9 @@
       });
     }
 
-    function sendDailyClosingToAccounts() {
+    function sendDailyClosingToAccounts(targetDate = null) {
       const user = getCurrentUser();
-      const date = document.getElementById('dailyFilterDate').value || todayStr;
+      const date = targetDate || document.getElementById('dailyFilterDate').value || todayStr;
       const dayEntries = getMyEntries().filter(e => e.date === date).slice().reverse();
       const dayExpenses = getMyExpenses().filter(ex => ex.date === date).slice().reverse();
       const dayRemits = getMyRemittances().filter(r => r.date === date).slice().reverse();
@@ -2420,9 +2461,78 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
+    function selectDayInDailyView(dateISO) {
+      const inp = document.getElementById('dailyFilterDate');
+      if (inp) inp.value = dateISO;
+      renderDailyTable();
+    }
+
+    function renderSixDaysSummaryTable(selectedDate) {
+      const tbody = document.getElementById('dailySixDaysSummaryBody');
+      if (!tbody) return;
+
+      const weekBounds = getCurrentWeekBounds();
+      const weekBadge = document.getElementById('dailySixDaysWeekBadge');
+      if (weekBadge) {
+        const satDt = parseISODateLocal(weekBounds.start);
+        const thuDt = parseISODateLocal(weekBounds.end);
+        weekBadge.innerText = `${satDt.getDate()}/${satDt.getMonth() + 1} → ${thuDt.getDate()}/${thuDt.getMonth() + 1}`;
+      }
+
+      const days = getWeekSixDays(weekBounds.start);
+      const entries = getMyEntries();
+      const expenses = getMyExpenses();
+      const remittances = getMyRemittances();
+
+      tbody.innerHTML = days.map(d => {
+        const dEntries = entries.filter(e => e.date === d.iso);
+        const dExpenses = expenses.filter(ex => ex.date === d.iso);
+        const dRemits = remittances.filter(r => r.date === d.iso);
+
+        const sales = dEntries.reduce((s, e) => s + (Number(e.total) || 0), 0);
+        const collected = dEntries.reduce((s, e) => s + (Number(e.paid) || 0), 0);
+        const remaining = sales - collected;
+        const expTotal = dExpenses.reduce((s, ex) => s + (Number(ex.amount) || 0), 0);
+        const remitTotal = dRemits.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        const hasActivity = dEntries.length > 0 || dExpenses.length > 0 || dRemits.length > 0;
+        const isSelected = d.iso === selectedDate;
+        const isToday = d.iso === todayStr;
+
+        const rowClass = isSelected
+          ? 'bg-amber-500/15 dark:bg-amber-500/20'
+          : 'bg-white dark:bg-slate-950 hover:bg-slate-50 dark:hover:bg-slate-900/60';
+
+        return `
+          <tr class="${rowClass} transition">
+            <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 whitespace-nowrap">
+              <div class="flex items-center gap-1.5">
+                <span class="font-black text-slate-900 dark:text-white">${d.dayName}</span>
+                <span class="text-[11px] text-slate-500 dark:text-slate-400 font-bold" dir="ltr">(${d.shortDate})</span>
+                ${isToday ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[9px] font-black">اليوم</span>' : ''}
+                ${isSelected ? '<span class="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[9px] font-black">محدد</span>' : ''}
+              </div>
+            </td>
+            <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">${sales.toLocaleString()} ج.م</td>
+            <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${collected.toLocaleString()} ج.م</td>
+            <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-black ${remaining > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400'} whitespace-nowrap">${remaining.toLocaleString()} ج.م</td>
+            <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-orange-600 dark:text-orange-400 whitespace-nowrap">${expTotal.toLocaleString()} ج.م</td>
+            <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">${remitTotal.toLocaleString()} ج.م</td>
+            <td class="p-2 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="selectDayInDailyView('${d.iso}')" class="px-2.5 py-1 bg-slate-200 dark:bg-slate-800 hover:bg-amber-600 text-slate-800 dark:text-slate-200 hover:text-white rounded-lg text-[11px] font-bold transition">عرض</button>
+                ${hasActivity ? `<button type="button" onclick="sendDailyClosingToAccounts('${d.iso}')" title="إرسال تقفيل اليوم واتساب" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold transition"><i class="fa-brands fa-whatsapp"></i></button>` : '<span class="text-slate-300 dark:text-slate-700 text-[10px]">-</span>'}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
     function renderDailyTable() {
       const date = document.getElementById('dailyFilterDate').value || todayStr;
-      document.getElementById('dailySelectedDateLabel').innerHTML = `التاريخ المحدد: ${renderDateBadgeHTML(date)}`;
+      document.getElementById('dailySelectedDateLabel').innerHTML = `التاريخ المحدد للتفاصيل: ${renderDateBadgeHTML(date)}`;
+      renderSixDaysSummaryTable(date);
+
       const dayEntries = getMyEntries().filter(e => e.date === date);
       let sales = 0, collected = 0, rem = 0;
       dayEntries.forEach(e => { sales += e.total; collected += e.paid; rem += e.remaining; });
@@ -2583,7 +2693,7 @@
           pushAllLocalDataToCloud();
           refreshAllViews();
           Swal.fire({ icon: 'success', title: 'تم استرجاع النسخة الاحتياطية ومزامنتها سحابياً!', timer: 1400, showConfirmButton: false });
-        } catch (err) { alert('ملف النسخة الاحتياطية غير صالح.'); }
+        } catch (err) { alert('ملف النسخة الاحتياطية غير صالح'); }
       };
       reader.readAsText(file);
     }
