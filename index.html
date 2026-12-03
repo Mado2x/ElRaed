@@ -208,6 +208,56 @@
         <div class="p-4 rounded-2xl bg-sky-500/10 border border-sky-500/30 flex justify-between items-center"><span class="text-xs font-black text-sky-800 dark:text-sky-300">🤝 إجمالي توريدات أ/ أحمد:</span><b class="text-base md:text-lg font-black text-sky-700 dark:text-sky-400" id="admRemitAhmed">0 ج.م</b></div>
       </div>
 
+      <!-- مصروفات الجهات (حماده وأحمد) والمتبقي الصافي -->
+      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h3 class="text-sm font-black text-slate-900 dark:text-white">💼 مصروفات الجهات (حماده وأحمد) والمتبقي الصافي</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">الداخل من المحاسبين ناقص مصروفات كل جهة = المتبقي (والباقي يؤول لحماده مدير الشغل)</p>
+          </div>
+          <button onclick="openAddAdminOrgExpenseModal()" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-black transition shadow flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i> تسجيل مصروف (حماده / أحمد)
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30 space-y-1 text-xs">
+            <div class="font-black text-indigo-800 dark:text-indigo-300">جهة م/ حماده</div>
+            <div class="flex justify-between"><span>الداخل من المحاسبين:</span><b id="orgHamadaIn">0 ج.م</b></div>
+            <div class="flex justify-between"><span>مصاريف حماده:</span><b class="text-rose-600 dark:text-rose-400" id="orgHamadaOut">0 ج.م</b></div>
+            <div class="flex justify-between border-t border-indigo-500/20 pt-1 font-black text-emerald-700 dark:text-emerald-400"><span>المتبقي:</span><b id="orgHamadaNet">0 ج.م</b></div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-sky-500/10 border border-sky-500/30 space-y-1 text-xs">
+            <div class="font-black text-sky-800 dark:text-sky-300">جهة أ/ أحمد</div>
+            <div class="flex justify-between"><span>الداخل من المحاسبين:</span><b id="orgAhmedIn">0 ج.م</b></div>
+            <div class="flex justify-between"><span>مصاريف أحمد:</span><b class="text-rose-600 dark:text-rose-400" id="orgAhmedOut">0 ج.م</b></div>
+            <div class="flex justify-between border-t border-sky-500/20 pt-1 font-black text-emerald-700 dark:text-emerald-400"><span>المتبقي:</span><b id="orgAhmedNet">0 ج.م</b></div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/40 flex flex-col justify-between text-xs">
+            <div class="font-black text-emerald-900 dark:text-emerald-200">👑 إجمالي المتبقي لحماده (مدير الشغل)</div>
+            <div class="text-lg md:text-xl font-black text-emerald-700 dark:text-emerald-400 my-1" id="orgManagerTotalNet">0 ج.م</div>
+            <span class="text-[10px] text-slate-500">متبقي حماده + متبقي أحمد</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-72 custom-scrollbar">
+          <table class="w-full text-right text-xs min-w-[540px]">
+            <thead class="bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 sticky top-0">
+              <tr>
+                <th class="p-2.5">التاريخ</th>
+                <th class="p-2.5">الجهة</th>
+                <th class="p-2.5">بيان المصروف</th>
+                <th class="p-2.5 text-rose-600 dark:text-rose-400">المبلغ</th>
+                <th class="p-2.5 text-center w-16">حذف</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrgExpensesBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <h3 class="text-sm font-black text-slate-900 dark:text-white">📊 جدول تقفيل حسابات المواقع (المستحق لك لدى كل محاسب)</h3>
@@ -594,6 +644,7 @@
     const KEY_CLIENTS = 'raed_sites_clients_v2';
     const KEY_ENTRIES = 'raed_sites_entries_v2';
     const KEY_EXPENSES = 'raed_sites_expenses_v2';
+    const KEY_ADMIN_EXPENSES = 'raed_admin_org_expenses_v2';
     const KEY_REMITTANCES = 'raed_sites_remittances_v2';
     const KEY_ARCHIVES = 'raed_sites_archives_v2';
     const KEY_MATERIALS_CATALOG = 'raed_materials_catalog_v2';
@@ -711,6 +762,7 @@
         clients: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_CLIENTS) || '[]')),
         entries: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]')),
         expenses: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]')),
+        admin_expenses: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_ADMIN_EXPENSES) || '[]')),
         remittances: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]')),
         archives: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]')),
         reset_requests: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_RESET_REQUESTS) || '[]')),
@@ -737,6 +789,7 @@
       localStorage.setItem(KEY_CLIENTS, JSON.stringify(mapToSortedArray(val.clients, (a, b) => (a.order ?? 999999) - (b.order ?? 999999))));
       localStorage.setItem(KEY_ENTRIES, JSON.stringify(mapToSortedArray(val.entries, (a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map(e => ({ ...e, items: Array.isArray(e.items) ? e.items : [] }))));
       localStorage.setItem(KEY_EXPENSES, JSON.stringify(mapToSortedArray(val.expenses, (a, b) => (b.createdAt || 0) - (a.createdAt || 0))));
+      localStorage.setItem(KEY_ADMIN_EXPENSES, JSON.stringify(mapToSortedArray(val.admin_expenses, (a, b) => (b.createdAt || 0) - (a.createdAt || 0))));
       localStorage.setItem(KEY_REMITTANCES, JSON.stringify(mapToSortedArray(val.remittances, (a, b) => (b.createdAt || 0) - (a.createdAt || 0))));
       localStorage.setItem(KEY_ARCHIVES, JSON.stringify(mapToSortedArray(val.archives, (a, b) => (b.createdAt || 0) - (a.createdAt || 0))));
       localStorage.setItem(KEY_RESET_REQUESTS, JSON.stringify(mapToSortedArray(val.reset_requests, (a, b) => (b.requestedAt || 0) - (a.requestedAt || 0))));
@@ -1625,6 +1678,120 @@
       refreshAllViews();
     }
 
+    function openAddAdminOrgExpenseModal() {
+      Swal.fire({
+        title: 'تسجيل مصروف لجهة (حماده / أحمد)',
+        html: `
+          <div class="text-right space-y-3 text-xs">
+            <div>
+              <label class="block font-bold mb-1">الجهة:</label>
+              <select id="swal-org-party" class="w-full border rounded-xl p-2.5 text-slate-900 font-black">
+                <option value="أحمد">أحمد (جاز سيارة، صيانة، رواتب عمال...)</option>
+                <option value="حماده">حماده (رواتب محاسبين، مشتريات، التزامات...)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">التاريخ:</label>
+              <input type="date" id="swal-org-date" value="${todayStr}" class="w-full border rounded-xl p-2 text-slate-900 font-bold">
+            </div>
+            <div>
+              <label class="block font-bold mb-1">بيان المصروف:</label>
+              <input type="text" id="swal-org-note" placeholder="مثال: جاز عربية / صيانة / رواتب عمال / مشتريات..." class="w-full border rounded-xl p-2 text-slate-900">
+            </div>
+            <div>
+              <label class="block font-bold mb-1">المبلغ (ج.م):</label>
+              <input type="number" step="any" id="swal-org-amount" placeholder="0" class="w-full border rounded-xl p-2.5 text-base text-rose-700 font-black">
+            </div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'تأكيد وحفظ المصروف',
+        cancelButtonText: 'إلغاء',
+        confirmButtonColor: '#e11d48',
+        preConfirm: () => {
+          const party = document.getElementById('swal-org-party').value;
+          const date = document.getElementById('swal-org-date').value || todayStr;
+          const note = (document.getElementById('swal-org-note').value || '').trim();
+          const amount = parseFloat(document.getElementById('swal-org-amount').value) || 0;
+          if (!note || amount <= 0) {
+            Swal.showValidationMessage('أدخل بيان المصروف والمبلغ بشكل صحيح');
+            return false;
+          }
+          return { party, date, note, amount };
+        }
+      }).then(async res => {
+        if (!res.isConfirmed) return;
+        const item = {
+          id: uid('ORGEXP'),
+          createdAt: Date.now(),
+          party: res.value.party,
+          date: res.value.date,
+          note: res.value.note,
+          amount: res.value.amount
+        };
+        const list = JSON.parse(localStorage.getItem(KEY_ADMIN_EXPENSES) || '[]');
+        list.unshift(item);
+        localStorage.setItem(KEY_ADMIN_EXPENSES, JSON.stringify(list));
+        if (fbDb) {
+          try { await fbDb.ref(`raed_db/admin_expenses/${item.id}`).set(item); } catch (e) { console.error(e); }
+        }
+        renderAdminDashboard();
+        Swal.fire({ icon: 'success', title: 'تم حفظ المصروف وتحديث المتبقي!', timer: 1200, showConfirmButton: false });
+      });
+    }
+
+    async function deleteAdminOrgExpense(id) {
+      if (!confirm('حذف هذا المصروف؟')) return;
+      const list = JSON.parse(localStorage.getItem(KEY_ADMIN_EXPENSES) || '[]').filter(x => x.id !== id);
+      localStorage.setItem(KEY_ADMIN_EXPENSES, JSON.stringify(list));
+      if (fbDb) {
+        try { await fbDb.ref(`raed_db/admin_expenses/${id}`).remove(); } catch (e) { console.error(e); }
+      }
+      renderAdminDashboard();
+    }
+
+    function renderAdminOrgExpenses(gm, start, end) {
+      const allOrg = JSON.parse(localStorage.getItem(KEY_ADMIN_EXPENSES) || '[]');
+      const periodOrg = allOrg.filter(x => x.date >= start && x.date <= end);
+
+      const hamadaOut = periodOrg.filter(x => x.party === 'حماده').reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const ahmedOut = periodOrg.filter(x => x.party === 'أحمد').reduce((s, x) => s + (Number(x.amount) || 0), 0);
+
+      const hamadaIn = gm.remitHamada || 0;
+      const ahmedIn = gm.remitAhmed || 0;
+
+      const hamadaNet = hamadaIn - hamadaOut;
+      const ahmedNet = ahmedIn - ahmedOut;
+      const managerTotalNet = hamadaNet + ahmedNet;
+
+      document.getElementById('orgHamadaIn').innerText = `${hamadaIn.toLocaleString()} ج.م`;
+      document.getElementById('orgHamadaOut').innerText = `${hamadaOut.toLocaleString()} ج.م`;
+      document.getElementById('orgHamadaNet').innerText = `${hamadaNet.toLocaleString()} ج.م`;
+
+      document.getElementById('orgAhmedIn').innerText = `${ahmedIn.toLocaleString()} ج.م`;
+      document.getElementById('orgAhmedOut').innerText = `${ahmedOut.toLocaleString()} ج.م`;
+      document.getElementById('orgAhmedNet').innerText = `${ahmedNet.toLocaleString()} ج.م`;
+
+      document.getElementById('orgManagerTotalNet').innerText = `${managerTotalNet.toLocaleString()} ج.م`;
+
+      const tbody = document.getElementById('adminOrgExpensesBody');
+      if (!tbody) return;
+      tbody.innerHTML = periodOrg.length === 0
+        ? '<tr><td colspan="5" class="p-4 text-center text-slate-400">لا توجد مصروفات مسجلة لحماده أو أحمد في هذه الفترة.</td></tr>'
+        : periodOrg.map(x => {
+            const badge = x.party === 'حماده'
+              ? '<span class="px-2 py-0.5 rounded-lg bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-black">حماده</span>'
+              : '<span class="px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-300 font-black">أحمد</span>';
+            return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+              <td class="p-2.5 whitespace-nowrap">${renderDateBadgeHTML(x.date)}</td>
+              <td class="p-2.5 whitespace-nowrap">${badge}</td>
+              <td class="p-2.5 font-bold">${x.note}</td>
+              <td class="p-2.5 font-black text-rose-600 dark:text-rose-400 whitespace-nowrap">${Number(x.amount).toLocaleString()} ج.م</td>
+              <td class="p-2.5 text-center"><button onclick="deleteAdminOrgExpense('${x.id}')" class="text-rose-500 hover:text-rose-400 p-1"><i class="fa-solid fa-trash-can"></i></button></td>
+            </tr>`;
+          }).join('');
+    }
+
     function populateAdminSiteFilter() {
       const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]').filter(a => a.role === 'site');
       const sel = document.getElementById('adminSiteFilter');
@@ -1671,6 +1838,8 @@
       document.getElementById('admTotalExpenses').innerText = `${gm.expensesTotal.toLocaleString()} ج.م`;
       document.getElementById('admRemitHamada').innerText = `${gm.remitHamada.toLocaleString()} ج.م`;
       document.getElementById('admRemitAhmed').innerText = `${gm.remitAhmed.toLocaleString()} ج.م`;
+
+      renderAdminOrgExpenses(gm, start, end);
 
       document.getElementById('adminSitesBreakdownBody').innerHTML = accounts.map(site => {
         const sm = calculatePeriodAndOldDebt(rawAllEntries.filter(e => e.siteId === site.id), rawAllExpenses.filter(ex => ex.siteId === site.id), rawAllRemits.filter(r => r.siteId === site.id), start, end, deductWorkers);
@@ -2215,6 +2384,18 @@
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "المبيعات والتحصيل");
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(remitRows), "توريدات النقدية");
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expRows), "المصاريف");
+
+      if (user.role === 'admin') {
+        const orgExps = JSON.parse(localStorage.getItem(KEY_ADMIN_EXPENSES) || '[]');
+        const orgRows = orgExps.map(o => ({
+          "التاريخ": formatArabicPipeDate(o.date),
+          "الجهة": o.party,
+          "بيان المصروف": o.note,
+          "المبلغ": o.amount
+        }));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(orgRows), "مصروفات الجهات");
+      }
+
       XLSX.writeFile(wb, `شركة_الرائد_${user.name}_${todayStr}.xlsx`);
     }
 
@@ -2222,6 +2403,7 @@
       const backupData = {
         sites: JSON.parse(localStorage.getItem(KEY_SITES) || '[]'), clients: JSON.parse(localStorage.getItem(KEY_CLIENTS) || '[]'),
         entries: JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]'), expenses: JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]'),
+        admin_expenses: JSON.parse(localStorage.getItem(KEY_ADMIN_EXPENSES) || '[]'),
         remittances: JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]'), archives: JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]'),
         catalog: JSON.parse(localStorage.getItem(KEY_MATERIALS_CATALOG) || '[]')
       };
@@ -2242,6 +2424,7 @@
           if (data.clients) localStorage.setItem(KEY_CLIENTS, JSON.stringify(data.clients));
           if (data.entries) localStorage.setItem(KEY_ENTRIES, JSON.stringify(data.entries));
           if (data.expenses) localStorage.setItem(KEY_EXPENSES, JSON.stringify(data.expenses));
+          if (data.admin_expenses) localStorage.setItem(KEY_ADMIN_EXPENSES, JSON.stringify(data.admin_expenses));
           if (data.remittances) localStorage.setItem(KEY_REMITTANCES, JSON.stringify(data.remittances));
           if (data.archives) localStorage.setItem(KEY_ARCHIVES, JSON.stringify(data.archives));
           if (data.catalog) localStorage.setItem(KEY_MATERIALS_CATALOG, JSON.stringify(data.catalog));
