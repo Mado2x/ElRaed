@@ -208,60 +208,13 @@
         <div class="p-4 rounded-2xl bg-sky-500/10 border border-sky-500/30 flex justify-between items-center"><span class="text-xs font-black text-sky-800 dark:text-sky-300">🤝 إجمالي توريدات أ/ أحمد:</span><b class="text-base md:text-lg font-black text-sky-700 dark:text-sky-400" id="admRemitAhmed">0 ج.م</b></div>
       </div>
 
-      <!-- مصروفات الجهات (حماده وأحمد) والمتبقي الصافي -->
-      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-        <div class="flex flex-wrap justify-between items-center gap-2">
-          <div>
-            <h3 class="text-sm font-black text-slate-900 dark:text-white">💼 مصروفات الجهات (حماده وأحمد) والمتبقي الصافي</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">الداخل من المحاسبين ناقص مصروفات كل جهة = المتبقي (والباقي يؤول لحماده مدير الشغل)</p>
-          </div>
-          <button onclick="openAddAdminOrgExpenseModal()" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-black transition shadow flex items-center gap-1.5">
-            <i class="fa-solid fa-plus"></i> تسجيل مصروف (حماده / أحمد)
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div class="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30 space-y-1 text-xs">
-            <div class="font-black text-indigo-800 dark:text-indigo-300">جهة م/ حماده</div>
-            <div class="flex justify-between"><span>الداخل من المحاسبين:</span><b id="orgHamadaIn">0 ج.م</b></div>
-            <div class="flex justify-between"><span>مصاريف حماده:</span><b class="text-rose-600 dark:text-rose-400" id="orgHamadaOut">0 ج.م</b></div>
-            <div class="flex justify-between border-t border-indigo-500/20 pt-1 font-black text-emerald-700 dark:text-emerald-400"><span>المتبقي:</span><b id="orgHamadaNet">0 ج.م</b></div>
-          </div>
-
-          <div class="p-3.5 rounded-xl bg-sky-500/10 border border-sky-500/30 space-y-1 text-xs">
-            <div class="font-black text-sky-800 dark:text-sky-300">جهة أ/ أحمد</div>
-            <div class="flex justify-between"><span>الداخل من المحاسبين:</span><b id="orgAhmedIn">0 ج.م</b></div>
-            <div class="flex justify-between"><span>مصاريف أحمد:</span><b class="text-rose-600 dark:text-rose-400" id="orgAhmedOut">0 ج.م</b></div>
-            <div class="flex justify-between border-t border-sky-500/20 pt-1 font-black text-emerald-700 dark:text-emerald-400"><span>المتبقي:</span><b id="orgAhmedNet">0 ج.م</b></div>
-          </div>
-
-          <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/40 flex flex-col justify-between text-xs">
-            <div class="font-black text-emerald-900 dark:text-emerald-200">👑 إجمالي المتبقي لحماده (مدير الشغل)</div>
-            <div class="text-lg md:text-xl font-black text-emerald-700 dark:text-emerald-400 my-1" id="orgManagerTotalNet">0 ج.م</div>
-            <span class="text-[10px] text-slate-500">متبقي حماده + متبقي أحمد</span>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto max-h-72 custom-scrollbar">
-          <table class="w-full text-right text-xs min-w-[540px]">
-            <thead class="bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 sticky top-0">
-              <tr>
-                <th class="p-2.5">التاريخ</th>
-                <th class="p-2.5">الجهة</th>
-                <th class="p-2.5">بيان المصروف</th>
-                <th class="p-2.5 text-rose-600 dark:text-rose-400">المبلغ</th>
-                <th class="p-2.5 text-center w-16">حذف</th>
-              </tr>
-            </thead>
-            <tbody id="adminOrgExpensesBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
-          </table>
-        </div>
-      </div>
-
       <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <h3 class="text-sm font-black text-slate-900 dark:text-white">📊 جدول تقفيل حسابات المواقع (المستحق لك لدى كل محاسب)</h3>
-          <button onclick="switchView('pricing')" class="px-3 py-1.5 bg-cyan-600/15 hover:bg-cyan-600 text-cyan-700 dark:text-cyan-400 hover:text-white border border-cyan-500/30 rounded-xl text-xs font-bold transition">💰 جدول تسعير التشوينات والمون</button>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchView('parties')" class="px-3 py-1.5 bg-indigo-600/15 hover:bg-indigo-600 text-indigo-700 dark:text-indigo-300 hover:text-white border border-indigo-500/30 rounded-xl text-xs font-bold transition">💼 جدول أحمد أشرف وحماده</button>
+            <button onclick="switchView('pricing')" class="px-3 py-1.5 bg-cyan-600/15 hover:bg-cyan-600 text-cyan-700 dark:text-cyan-400 hover:text-white border border-cyan-500/30 rounded-xl text-xs font-bold transition">💰 جدول تسعير التشوينات والمون</button>
+          </div>
         </div>
         <div class="overflow-x-auto custom-scrollbar">
           <table class="w-full text-right text-xs min-w-[1480px]">
@@ -311,6 +264,124 @@
             <tbody id="adminAllExpensesBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <!-- جدول ثالث: حسابات أحمد أشرف وحماده (الداخل والخارج والمتبقي) -->
+    <section id="view-parties" class="hidden space-y-4">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl shadow-sm">
+        <div>
+          <h2 class="text-base md:text-lg font-black text-slate-900 dark:text-white">💼 جدول حسابات أحمد أشرف وحماده (الداخل والخارج)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">يُخصم الخارج من الداخل لكل طرف والباقي يؤول لحماده مدير الشغل</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-slate-500 dark:text-slate-400 font-bold">من:</span>
+          <input type="date" id="partyStartDate" onchange="renderPartiesLedger()" class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1.5 font-bold">
+          <span class="text-slate-500 dark:text-slate-400 font-bold">إلى:</span>
+          <input type="date" id="partyEndDate" onchange="renderPartiesLedger()" class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-2.5 py-1.5 font-bold">
+        </div>
+      </div>
+
+      <!-- الجدولان المتجاوران: أحمد أشرف | حماده -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+        <!-- الجدول الأول: أحمد أشرف -->
+        <div class="bg-white dark:bg-slate-900 border-2 border-sky-500/40 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="bg-sky-600 text-white p-3.5 flex justify-between items-center">
+              <h3 class="text-sm md:text-base font-black">أحمد أشرف</h3>
+              <button onclick="openAddPartyOutModal('أحمد أشرف')" class="px-3 py-1.5 bg-white text-sky-700 hover:bg-sky-50 rounded-xl text-xs font-black transition shadow">
+                + إضافة خارج
+              </button>
+            </div>
+
+            <div class="p-3.5 bg-sky-500/10 border-b border-sky-500/20 flex justify-between items-center">
+              <span class="text-xs font-black text-sky-900 dark:text-sky-200">الداخل</span>
+              <b id="partyAhmedInAmount" class="text-base md:text-lg font-black text-emerald-600 dark:text-emerald-400">0 ج.م</b>
+            </div>
+
+            <div class="p-3 space-y-2">
+              <div class="text-xs font-black text-rose-600 dark:text-rose-400 px-1">الخارج (يُخصم من الداخل لدى أحمد)</div>
+              <div class="overflow-x-auto max-h-80 custom-scrollbar border border-slate-200 dark:border-slate-800 rounded-xl">
+                <table class="w-full text-right text-xs">
+                  <thead class="bg-slate-100 dark:bg-slate-950 text-slate-700 dark:text-slate-300 font-black border-b border-slate-200 dark:border-slate-800 sticky top-0">
+                    <tr>
+                      <th class="p-2.5 border-l border-slate-200 dark:border-slate-800">المبلغ</th>
+                      <th class="p-2.5 border-l border-slate-200 dark:border-slate-800">الجهة</th>
+                      <th class="p-2.5 text-center w-12">حذف</th>
+                    </tr>
+                  </thead>
+                  <tbody id="partyAhmedOutBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3.5 bg-slate-100 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 space-y-1.5 text-xs">
+            <div class="flex justify-between">
+              <span class="text-slate-500">إجمالي الخارج لدى أحمد:</span>
+              <b id="partyAhmedOutTotal" class="text-rose-600 dark:text-rose-400 font-black">0 ج.م</b>
+            </div>
+            <div class="flex justify-between pt-1.5 border-t border-slate-300 dark:border-slate-800 text-sm font-black">
+              <span class="text-sky-800 dark:text-sky-300">المتبقي لدى أحمد:</span>
+              <b id="partyAhmedRem" class="text-emerald-700 dark:text-emerald-400">0 ج.م</b>
+            </div>
+          </div>
+        </div>
+
+        <!-- الجدول الثاني: حماده -->
+        <div class="bg-white dark:bg-slate-900 border-2 border-indigo-500/40 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="bg-indigo-600 text-white p-3.5 flex justify-between items-center">
+              <h3 class="text-sm md:text-base font-black">حماده</h3>
+              <button onclick="openAddPartyOutModal('حماده')" class="px-3 py-1.5 bg-white text-indigo-700 hover:bg-indigo-50 rounded-xl text-xs font-black transition shadow">
+                + إضافة خارج
+              </button>
+            </div>
+
+            <div class="p-3.5 bg-indigo-500/10 border-b border-indigo-500/20 flex justify-between items-center">
+              <span class="text-xs font-black text-indigo-900 dark:text-indigo-200">الداخل</span>
+              <b id="partyHamadaInAmount" class="text-base md:text-lg font-black text-emerald-600 dark:text-emerald-400">0 ج.م</b>
+            </div>
+
+            <div class="p-3 space-y-2">
+              <div class="text-xs font-black text-rose-600 dark:text-rose-400 px-1">الخارج (يُخصم من الداخل لدى حماده)</div>
+              <div class="overflow-x-auto max-h-80 custom-scrollbar border border-slate-200 dark:border-slate-800 rounded-xl">
+                <table class="w-full text-right text-xs">
+                  <thead class="bg-slate-100 dark:bg-slate-950 text-slate-700 dark:text-slate-300 font-black border-b border-slate-200 dark:border-slate-800 sticky top-0">
+                    <tr>
+                      <th class="p-2.5 border-l border-slate-200 dark:border-slate-800">المبلغ</th>
+                      <th class="p-2.5 border-l border-slate-200 dark:border-slate-800">الجهة</th>
+                      <th class="p-2.5 text-center w-12">حذف</th>
+                    </tr>
+                  </thead>
+                  <tbody id="partyHamadaOutBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3.5 bg-slate-100 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 space-y-1.5 text-xs">
+            <div class="flex justify-between">
+              <span class="text-slate-500">إجمالي الخارج لدى حماده:</span>
+              <b id="partyHamadaOutTotal" class="text-rose-600 dark:text-rose-400 font-black">0 ج.م</b>
+            </div>
+            <div class="flex justify-between pt-1.5 border-t border-slate-300 dark:border-slate-800 text-sm font-black">
+              <span class="text-indigo-800 dark:text-indigo-300">المتبقي لدى حماده:</span>
+              <b id="partyHamadaRem" class="text-emerald-700 dark:text-emerald-400">0 ج.م</b>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- إجمالي المتبقي -->
+      <div class="p-4 rounded-2xl bg-gradient-to-l from-emerald-500/20 to-teal-500/15 border-2 border-emerald-500/40 shadow-sm flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <span class="text-xs font-black text-emerald-900 dark:text-emerald-200 block">إجمالي المتبقي</span>
+          <span class="text-[11px] text-slate-600 dark:text-slate-400">متبقي أحمد أشرف + متبقي حماده (الباقي يؤول لحماده مدير الشغل)</span>
+        </div>
+        <b id="partyGrandTotalRem" class="text-xl md:text-2xl font-black text-emerald-700 dark:text-emerald-400">0 ج.م</b>
       </div>
     </section>
 
@@ -544,9 +615,10 @@
       <button onclick="switchView('daily')" id="bnav-daily" class="flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 hover:text-amber-500 font-bold transition"><i class="fa-solid fa-table-list text-base"></i><span class="text-[10px]">اليومية</span></button>
       <button onclick="switchView('weekly')" id="bnav-weekly" class="flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 hover:text-amber-500 font-bold transition"><i class="fa-solid fa-calendar-check text-base"></i><span class="text-[10px]">الخميس</span></button>
     </div>
-    <div id="adminNavItems" class="hidden max-w-md mx-auto grid grid-cols-2 h-16">
-      <button onclick="switchView('admin')" id="bnav-admin" class="flex flex-col items-center justify-center gap-1 text-amber-600 dark:text-amber-400 font-black transition"><i class="fa-solid fa-crown text-base"></i><span class="text-[11px]">إجماليات وتقفيل المواقع</span></button>
-      <button onclick="switchView('pricing')" id="bnav-admin-pricing" class="flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 hover:text-amber-500 font-bold transition"><i class="fa-solid fa-tags text-base"></i><span class="text-[11px]">تسعير التشوينات والمون</span></button>
+    <div id="adminNavItems" class="hidden max-w-2xl mx-auto grid grid-cols-3 h-16">
+      <button onclick="switchView('admin')" id="bnav-admin" class="flex flex-col items-center justify-center gap-1 text-amber-600 dark:text-amber-400 font-black transition"><i class="fa-solid fa-crown text-base"></i><span class="text-[10px] sm:text-[11px]">إجماليات المواقع</span></button>
+      <button onclick="switchView('pricing')" id="bnav-admin-pricing" class="flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 hover:text-amber-500 font-bold transition"><i class="fa-solid fa-tags text-base"></i><span class="text-[10px] sm:text-[11px]">تسعير التشوينات والمون</span></button>
+      <button onclick="switchView('parties')" id="bnav-admin-parties" class="flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 hover:text-amber-500 font-bold transition"><i class="fa-solid fa-scale-balanced text-base"></i><span class="text-[10px] sm:text-[11px]">أحمد أشرف وحماده</span></button>
     </div>
   </nav>
 
@@ -644,7 +716,7 @@
     const KEY_CLIENTS = 'raed_sites_clients_v2';
     const KEY_ENTRIES = 'raed_sites_entries_v2';
     const KEY_EXPENSES = 'raed_sites_expenses_v2';
-    const KEY_ADMIN_EXPENSES = 'raed_admin_org_expenses_v2';
+    const KEY_PARTY_OUT = 'raed_party_out_v2';
     const KEY_REMITTANCES = 'raed_sites_remittances_v2';
     const KEY_ARCHIVES = 'raed_sites_archives_v2';
     const KEY_MATERIALS_CATALOG = 'raed_materials_catalog_v2';
@@ -762,7 +834,7 @@
         clients: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_CLIENTS) || '[]')),
         entries: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]')),
         expenses: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]')),
-        admin_expenses: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_ADMIN_EXPENSES) || '[]')),
+        party_out: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_PARTY_OUT) || '[]')),
         remittances: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]')),
         archives: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]')),
         reset_requests: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_RESET_REQUESTS) || '[]')),
@@ -789,7 +861,7 @@
       localStorage.setItem(KEY_CLIENTS, JSON.stringify(mapToSortedArray(val.clients, (a, b) => (a.order ?? 999999) - (b.order ?? 999999))));
       localStorage.setItem(KEY_ENTRIES, JSON.stringify(mapToSortedArray(val.entries, (a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map(e => ({ ...e, items: Array.isArray(e.items) ? e.items : [] }))));
       localStorage.setItem(KEY_EXPENSES, JSON.stringify(mapToSortedArray(val.expenses, (a, b) => (b.createdAt || 0) - (a.createdAt || 0))));
-      localStorage.setItem(KEY_ADMIN_EXPENSES, JSON.stringify(mapToSortedArray(val.admin_expenses, (a, b) => (b.createdAt || 0) - (a.createdAt || 0))));
+      localStorage.setItem(KEY_PARTY_OUT, JSON.stringify(mapToSortedArray(val.party_out, (a, b) => (b.createdAt || 0) - (a.createdAt || 0))));
       localStorage.setItem(KEY_REMITTANCES, JSON.stringify(mapToSortedArray(val.remittances, (a, b) => (b.createdAt || 0) - (a.createdAt || 0))));
       localStorage.setItem(KEY_ARCHIVES, JSON.stringify(mapToSortedArray(val.archives, (a, b) => (b.createdAt || 0) - (a.createdAt || 0))));
       localStorage.setItem(KEY_RESET_REQUESTS, JSON.stringify(mapToSortedArray(val.reset_requests, (a, b) => (b.requestedAt || 0) - (a.requestedAt || 0))));
@@ -1356,7 +1428,7 @@
         document.getElementById('siteNavItems').classList.remove('hidden');
         if (!getActiveFirebaseUrl() || isCloudInitialLoaded) ensureDefaultClientsForSite(user.id);
         const savedView = localStorage.getItem(KEY_LAST_VIEW) || 'dashboard';
-        switchView(savedView === 'admin' ? 'dashboard' : savedView, false);
+        switchView(['admin', 'parties'].includes(savedView) ? 'dashboard' : savedView, false);
       }
     }
 
@@ -1377,7 +1449,7 @@
     function switchView(viewId, saveState = true) {
       const user = getCurrentUser();
       if (!user) return;
-      ['admin', 'dashboard', 'clients', 'pricing', 'daily', 'weekly'].forEach(s => {
+      ['admin', 'parties', 'dashboard', 'clients', 'pricing', 'daily', 'weekly'].forEach(s => {
         const el = document.getElementById(`view-${s}`);
         if (el) el.classList.add('hidden');
       });
@@ -1392,15 +1464,15 @@
       });
 
       if (user.role === 'admin') {
-        const bAdm = document.getElementById('bnav-admin');
-        const bAdmP = document.getElementById('bnav-admin-pricing');
-        if (viewId === 'admin') {
-          bAdm.className = 'flex flex-col items-center justify-center gap-1 text-amber-600 dark:text-amber-400 font-black transition';
-          bAdmP.className = 'flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 hover:text-amber-500 font-bold transition';
-        } else {
-          bAdmP.className = 'flex flex-col items-center justify-center gap-1 text-amber-600 dark:text-amber-400 font-black transition';
-          bAdm.className = 'flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 hover:text-amber-500 font-bold transition';
-        }
+        ['admin', 'pricing', 'parties'].forEach(av => {
+          const btnId = av === 'admin' ? 'bnav-admin' : (av === 'pricing' ? 'bnav-admin-pricing' : 'bnav-admin-parties');
+          const b = document.getElementById(btnId);
+          if (b) {
+            b.className = av === viewId
+              ? 'flex flex-col items-center justify-center gap-1 text-amber-600 dark:text-amber-400 font-black transition'
+              : 'flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 hover:text-amber-500 font-bold transition';
+          }
+        });
       }
       if (saveState) localStorage.setItem(KEY_LAST_VIEW, viewId);
       refreshAllViews();
@@ -1411,8 +1483,15 @@
       if (!user) return;
       const pricingBody = document.getElementById('materialsPricingTableBody');
       if (!pricingBody || !pricingBody.contains(document.activeElement)) renderMaterialsPricingTable();
-      if (user.role === 'admin') renderAdminDashboard();
-      else { renderSiteDashboard(); renderClientsGrid(); renderDailyTable(); renderWeeklyView(); }
+      if (user.role === 'admin') {
+        renderAdminDashboard();
+        renderPartiesLedger();
+      } else {
+        renderSiteDashboard();
+        renderClientsGrid();
+        renderDailyTable();
+        renderWeeklyView();
+      }
     }
 
     function renderMaterialsPricingTable() {
@@ -1486,6 +1565,8 @@
       document.getElementById('weekEnd').value = bounds.end;
       document.getElementById('adminStartDate').value = bounds.start;
       document.getElementById('adminEndDate').value = bounds.end;
+      document.getElementById('partyStartDate').value = bounds.start;
+      document.getElementById('partyEndDate').value = bounds.end;
     }
 
     function calculatePeriodAndOldDebt(allSiteEntries, allSiteExpenses, allSiteRemittances, startDate, endDate, deductWorkers = true) {
@@ -1678,118 +1759,130 @@
       refreshAllViews();
     }
 
-    function openAddAdminOrgExpenseModal() {
+    /* دوال الجدول الثالث: أحمد أشرف وحماده (الداخل والخارج والمتبقي) */
+    function openAddPartyOutModal(partyName) {
       Swal.fire({
-        title: 'تسجيل مصروف لجهة (حماده / أحمد)',
+        title: `إضافة خارج لدى: ${partyName}`,
         html: `
           <div class="text-right space-y-3 text-xs">
             <div>
+              <label class="block font-bold mb-1">المبلغ (ج.م):</label>
+              <input type="number" step="any" id="swal-pout-amount" placeholder="0" class="w-full border rounded-xl p-2.5 text-base text-rose-700 font-black">
+            </div>
+            <div>
               <label class="block font-bold mb-1">الجهة:</label>
-              <select id="swal-org-party" class="w-full border rounded-xl p-2.5 text-slate-900 font-black">
-                <option value="أحمد">أحمد (جاز سيارة، صيانة، رواتب عمال...)</option>
-                <option value="حماده">حماده (رواتب محاسبين، مشتريات، التزامات...)</option>
-              </select>
+              <input type="text" id="swal-pout-dest" placeholder="مثال: جاز عربية / صيانة / رواتب عمال / مشتريات..." class="w-full border rounded-xl p-2 text-slate-900 font-bold">
             </div>
             <div>
               <label class="block font-bold mb-1">التاريخ:</label>
-              <input type="date" id="swal-org-date" value="${todayStr}" class="w-full border rounded-xl p-2 text-slate-900 font-bold">
-            </div>
-            <div>
-              <label class="block font-bold mb-1">بيان المصروف:</label>
-              <input type="text" id="swal-org-note" placeholder="مثال: جاز عربية / صيانة / رواتب عمال / مشتريات..." class="w-full border rounded-xl p-2 text-slate-900">
-            </div>
-            <div>
-              <label class="block font-bold mb-1">المبلغ (ج.م):</label>
-              <input type="number" step="any" id="swal-org-amount" placeholder="0" class="w-full border rounded-xl p-2.5 text-base text-rose-700 font-black">
+              <input type="date" id="swal-pout-date" value="${todayStr}" class="w-full border rounded-xl p-2 text-slate-900 font-bold">
             </div>
           </div>
         `,
         showCancelButton: true,
-        confirmButtonText: 'تأكيد وحفظ المصروف',
+        confirmButtonText: 'تأكيد وحفظ',
         cancelButtonText: 'إلغاء',
         confirmButtonColor: '#e11d48',
         preConfirm: () => {
-          const party = document.getElementById('swal-org-party').value;
-          const date = document.getElementById('swal-org-date').value || todayStr;
-          const note = (document.getElementById('swal-org-note').value || '').trim();
-          const amount = parseFloat(document.getElementById('swal-org-amount').value) || 0;
-          if (!note || amount <= 0) {
-            Swal.showValidationMessage('أدخل بيان المصروف والمبلغ بشكل صحيح');
+          const amount = parseFloat(document.getElementById('swal-pout-amount').value) || 0;
+          const dest = (document.getElementById('swal-pout-dest').value || '').trim();
+          const date = document.getElementById('swal-pout-date').value || todayStr;
+          if (amount <= 0 || !dest) {
+            Swal.showValidationMessage('أدخل المبلغ والجهة بشكل صحيح');
             return false;
           }
-          return { party, date, note, amount };
+          return { amount, dest, date };
         }
       }).then(async res => {
         if (!res.isConfirmed) return;
-        const item = {
-          id: uid('ORGEXP'),
+        const rec = {
+          id: uid('POUT'),
           createdAt: Date.now(),
-          party: res.value.party,
-          date: res.value.date,
-          note: res.value.note,
-          amount: res.value.amount
+          party: partyName,
+          amount: res.value.amount,
+          dest: res.value.dest,
+          date: res.value.date
         };
-        const list = JSON.parse(localStorage.getItem(KEY_ADMIN_EXPENSES) || '[]');
-        list.unshift(item);
-        localStorage.setItem(KEY_ADMIN_EXPENSES, JSON.stringify(list));
+        const list = JSON.parse(localStorage.getItem(KEY_PARTY_OUT) || '[]');
+        list.unshift(rec);
+        localStorage.setItem(KEY_PARTY_OUT, JSON.stringify(list));
         if (fbDb) {
-          try { await fbDb.ref(`raed_db/admin_expenses/${item.id}`).set(item); } catch (e) { console.error(e); }
+          try { await fbDb.ref(`raed_db/party_out/${rec.id}`).set(rec); } catch (e) { console.error(e); }
         }
-        renderAdminDashboard();
-        Swal.fire({ icon: 'success', title: 'تم حفظ المصروف وتحديث المتبقي!', timer: 1200, showConfirmButton: false });
+        renderPartiesLedger();
+        Swal.fire({ icon: 'success', title: 'تم إضافة الخارج وتحديث المتبقي', timer: 1100, showConfirmButton: false });
       });
     }
 
-    async function deleteAdminOrgExpense(id) {
-      if (!confirm('حذف هذا المصروف؟')) return;
-      const list = JSON.parse(localStorage.getItem(KEY_ADMIN_EXPENSES) || '[]').filter(x => x.id !== id);
-      localStorage.setItem(KEY_ADMIN_EXPENSES, JSON.stringify(list));
+    async function deletePartyOut(id) {
+      if (!confirm('حذف هذا البند من الخارج؟')) return;
+      const list = JSON.parse(localStorage.getItem(KEY_PARTY_OUT) || '[]').filter(x => x.id !== id);
+      localStorage.setItem(KEY_PARTY_OUT, JSON.stringify(list));
       if (fbDb) {
-        try { await fbDb.ref(`raed_db/admin_expenses/${id}`).remove(); } catch (e) { console.error(e); }
+        try { await fbDb.ref(`raed_db/party_out/${id}`).remove(); } catch (e) { console.error(e); }
       }
-      renderAdminDashboard();
+      renderPartiesLedger();
     }
 
-    function renderAdminOrgExpenses(gm, start, end) {
-      const allOrg = JSON.parse(localStorage.getItem(KEY_ADMIN_EXPENSES) || '[]');
-      const periodOrg = allOrg.filter(x => x.date >= start && x.date <= end);
+    function renderPartiesLedger() {
+      const startEl = document.getElementById('partyStartDate');
+      const endEl = document.getElementById('partyEndDate');
+      const start = startEl?.value || document.getElementById('adminStartDate')?.value || getCurrentWeekBounds().start;
+      const end = endEl?.value || document.getElementById('adminEndDate')?.value || getCurrentWeekBounds().end;
+      if (startEl && !startEl.value) startEl.value = start;
+      if (endEl && !endEl.value) endEl.value = end;
 
-      const hamadaOut = periodOrg.filter(x => x.party === 'حماده').reduce((s, x) => s + (Number(x.amount) || 0), 0);
-      const ahmedOut = periodOrg.filter(x => x.party === 'أحمد').reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const remits = JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]').filter(r => r.date >= start && r.date <= end);
+      const ahmedIn = remits.filter(r => r.recipient === 'أ/ أحمد').reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      const hamadaIn = remits.filter(r => r.recipient === 'م/ حماده').reduce((s, r) => s + (Number(r.amount) || 0), 0);
 
-      const hamadaIn = gm.remitHamada || 0;
-      const ahmedIn = gm.remitAhmed || 0;
+      const outs = JSON.parse(localStorage.getItem(KEY_PARTY_OUT) || '[]').filter(x => x.date >= start && x.date <= end);
+      const ahmedOuts = outs.filter(x => x.party === 'أحمد أشرف');
+      const hamadaOuts = outs.filter(x => x.party === 'حماده');
 
-      const hamadaNet = hamadaIn - hamadaOut;
-      const ahmedNet = ahmedIn - ahmedOut;
-      const managerTotalNet = hamadaNet + ahmedNet;
+      const ahmedOutTotal = ahmedOuts.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const hamadaOutTotal = hamadaOuts.reduce((s, x) => s + (Number(x.amount) || 0), 0);
 
-      document.getElementById('orgHamadaIn').innerText = `${hamadaIn.toLocaleString()} ج.م`;
-      document.getElementById('orgHamadaOut').innerText = `${hamadaOut.toLocaleString()} ج.م`;
-      document.getElementById('orgHamadaNet').innerText = `${hamadaNet.toLocaleString()} ج.م`;
+      const ahmedRem = ahmedIn - ahmedOutTotal;
+      const hamadaRem = hamadaIn - hamadaOutTotal;
+      const grandRem = ahmedRem + hamadaRem;
 
-      document.getElementById('orgAhmedIn').innerText = `${ahmedIn.toLocaleString()} ج.م`;
-      document.getElementById('orgAhmedOut').innerText = `${ahmedOut.toLocaleString()} ج.م`;
-      document.getElementById('orgAhmedNet').innerText = `${ahmedNet.toLocaleString()} ج.م`;
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+      setTxt('partyAhmedInAmount', `${ahmedIn.toLocaleString()} ج.م`);
+      setTxt('partyAhmedOutTotal', `${ahmedOutTotal.toLocaleString()} ج.م`);
+      setTxt('partyAhmedRem', `${ahmedRem.toLocaleString()} ج.م`);
 
-      document.getElementById('orgManagerTotalNet').innerText = `${managerTotalNet.toLocaleString()} ج.م`;
+      setTxt('partyHamadaInAmount', `${hamadaIn.toLocaleString()} ج.م`);
+      setTxt('partyHamadaOutTotal', `${hamadaOutTotal.toLocaleString()} ج.م`);
+      setTxt('partyHamadaRem', `${hamadaRem.toLocaleString()} ج.م`);
 
-      const tbody = document.getElementById('adminOrgExpensesBody');
-      if (!tbody) return;
-      tbody.innerHTML = periodOrg.length === 0
-        ? '<tr><td colspan="5" class="p-4 text-center text-slate-400">لا توجد مصروفات مسجلة لحماده أو أحمد في هذه الفترة.</td></tr>'
-        : periodOrg.map(x => {
-            const badge = x.party === 'حماده'
-              ? '<span class="px-2 py-0.5 rounded-lg bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-black">حماده</span>'
-              : '<span class="px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-300 font-black">أحمد</span>';
-            return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-              <td class="p-2.5 whitespace-nowrap">${renderDateBadgeHTML(x.date)}</td>
-              <td class="p-2.5 whitespace-nowrap">${badge}</td>
-              <td class="p-2.5 font-bold">${x.note}</td>
-              <td class="p-2.5 font-black text-rose-600 dark:text-rose-400 whitespace-nowrap">${Number(x.amount).toLocaleString()} ج.م</td>
-              <td class="p-2.5 text-center"><button onclick="deleteAdminOrgExpense('${x.id}')" class="text-rose-500 hover:text-rose-400 p-1"><i class="fa-solid fa-trash-can"></i></button></td>
-            </tr>`;
-          }).join('');
+      setTxt('partyGrandTotalRem', `${grandRem.toLocaleString()} ج.م`);
+
+      const ahmedBody = document.getElementById('partyAhmedOutBody');
+      if (ahmedBody) {
+        ahmedBody.innerHTML = ahmedOuts.length === 0
+          ? '<tr><td colspan="3" class="p-4 text-center text-slate-400">لا يوجد خارج مسجل لدى أحمد أشرف</td></tr>'
+          : ahmedOuts.map(x => `
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-black text-rose-600 dark:text-rose-400 whitespace-nowrap">${Number(x.amount).toLocaleString()} ج.م</td>
+                <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold">${x.dest}</td>
+                <td class="p-2.5 text-center"><button onclick="deletePartyOut('${x.id}')" class="text-rose-500 hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button></td>
+              </tr>
+            `).join('');
+      }
+
+      const hamadaBody = document.getElementById('partyHamadaOutBody');
+      if (hamadaBody) {
+        hamadaBody.innerHTML = hamadaOuts.length === 0
+          ? '<tr><td colspan="3" class="p-4 text-center text-slate-400">لا يوجد خارج مسجل لدى حماده</td></tr>'
+          : hamadaOuts.map(x => `
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-black text-rose-600 dark:text-rose-400 whitespace-nowrap">${Number(x.amount).toLocaleString()} ج.م</td>
+                <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold">${x.dest}</td>
+                <td class="p-2.5 text-center"><button onclick="deletePartyOut('${x.id}')" class="text-rose-500 hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button></td>
+              </tr>
+            `).join('');
+      }
     }
 
     function populateAdminSiteFilter() {
@@ -1838,8 +1931,6 @@
       document.getElementById('admTotalExpenses').innerText = `${gm.expensesTotal.toLocaleString()} ج.م`;
       document.getElementById('admRemitHamada').innerText = `${gm.remitHamada.toLocaleString()} ج.م`;
       document.getElementById('admRemitAhmed').innerText = `${gm.remitAhmed.toLocaleString()} ج.م`;
-
-      renderAdminOrgExpenses(gm, start, end);
 
       document.getElementById('adminSitesBreakdownBody').innerHTML = accounts.map(site => {
         const sm = calculatePeriodAndOldDebt(rawAllEntries.filter(e => e.siteId === site.id), rawAllExpenses.filter(ex => ex.siteId === site.id), rawAllRemits.filter(r => r.siteId === site.id), start, end, deductWorkers);
@@ -2386,14 +2477,14 @@
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expRows), "المصاريف");
 
       if (user.role === 'admin') {
-        const orgExps = JSON.parse(localStorage.getItem(KEY_ADMIN_EXPENSES) || '[]');
-        const orgRows = orgExps.map(o => ({
+        const pOuts = JSON.parse(localStorage.getItem(KEY_PARTY_OUT) || '[]');
+        const pRows = pOuts.map(o => ({
           "التاريخ": formatArabicPipeDate(o.date),
-          "الجهة": o.party,
-          "بيان المصروف": o.note,
-          "المبلغ": o.amount
+          "الطرف": o.party,
+          "المبلغ": o.amount,
+          "الجهة": o.dest
         }));
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(orgRows), "مصروفات الجهات");
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(pRows), "خارج أحمد وحماده");
       }
 
       XLSX.writeFile(wb, `شركة_الرائد_${user.name}_${todayStr}.xlsx`);
@@ -2403,7 +2494,7 @@
       const backupData = {
         sites: JSON.parse(localStorage.getItem(KEY_SITES) || '[]'), clients: JSON.parse(localStorage.getItem(KEY_CLIENTS) || '[]'),
         entries: JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]'), expenses: JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]'),
-        admin_expenses: JSON.parse(localStorage.getItem(KEY_ADMIN_EXPENSES) || '[]'),
+        party_out: JSON.parse(localStorage.getItem(KEY_PARTY_OUT) || '[]'),
         remittances: JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]'), archives: JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]'),
         catalog: JSON.parse(localStorage.getItem(KEY_MATERIALS_CATALOG) || '[]')
       };
@@ -2424,7 +2515,7 @@
           if (data.clients) localStorage.setItem(KEY_CLIENTS, JSON.stringify(data.clients));
           if (data.entries) localStorage.setItem(KEY_ENTRIES, JSON.stringify(data.entries));
           if (data.expenses) localStorage.setItem(KEY_EXPENSES, JSON.stringify(data.expenses));
-          if (data.admin_expenses) localStorage.setItem(KEY_ADMIN_EXPENSES, JSON.stringify(data.admin_expenses));
+          if (data.party_out) localStorage.setItem(KEY_PARTY_OUT, JSON.stringify(data.party_out));
           if (data.remittances) localStorage.setItem(KEY_REMITTANCES, JSON.stringify(data.remittances));
           if (data.archives) localStorage.setItem(KEY_ARCHIVES, JSON.stringify(data.archives));
           if (data.catalog) localStorage.setItem(KEY_MATERIALS_CATALOG, JSON.stringify(data.catalog));
