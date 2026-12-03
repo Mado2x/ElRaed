@@ -290,9 +290,14 @@
         <!-- الجدول الأول: أحمد أشرف -->
         <div class="bg-white dark:bg-slate-900 border-2 border-sky-500/40 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
           <div>
-            <div class="bg-sky-600 text-white p-3.5 flex justify-between items-center">
+            <div class="bg-sky-600 text-white p-3.5 flex justify-between items-center gap-2">
               <h3 class="text-sm md:text-base font-black">أحمد أشرف</h3>
-              <span class="text-[11px] bg-white/15 px-2.5 py-0.5 rounded-lg font-bold">إدخال يدوي مباشر</span>
+              <div class="flex items-center gap-2">
+                <span class="hidden sm:inline text-[11px] bg-white/15 px-2.5 py-0.5 rounded-lg font-bold">إدخال يدوي مباشر</span>
+                <button type="button" onclick="addPartyManualRows('أحمد أشرف', 5)" class="px-2.5 py-1 bg-white text-sky-700 hover:bg-sky-50 rounded-lg text-[11px] font-black transition shadow-sm flex items-center gap-1">
+                  <i class="fa-solid fa-plus"></i> سطر جديد
+                </button>
+              </div>
             </div>
 
             <div class="p-3.5 bg-sky-500/10 border-b border-sky-500/20 flex justify-between items-center">
@@ -301,8 +306,11 @@
             </div>
 
             <div class="p-3 space-y-2">
-              <div class="text-xs font-black text-rose-600 dark:text-rose-400 px-1">الخارج (يُخصم من الداخل لدى أحمد)</div>
-              <div class="overflow-x-auto max-h-96 custom-scrollbar border border-slate-300 dark:border-slate-700 rounded-xl">
+              <div class="flex justify-between items-center px-1">
+                <span class="text-xs font-black text-rose-600 dark:text-rose-400">الخارج (يُخصم من الداخل لدى أحمد)</span>
+                <span class="text-[10px] text-slate-400 font-bold" id="partyAhmedRowCountLabel">15 سطر</span>
+              </div>
+              <div class="overflow-x-auto max-h-[420px] custom-scrollbar border border-slate-300 dark:border-slate-700 rounded-xl">
                 <table class="w-full text-right text-xs border-collapse">
                   <thead class="bg-slate-100 dark:bg-slate-950 text-slate-700 dark:text-slate-300 font-black border-b border-slate-300 dark:border-slate-700 sticky top-0 z-10">
                     <tr>
@@ -332,9 +340,14 @@
         <!-- الجدول الثاني: حماده -->
         <div class="bg-white dark:bg-slate-900 border-2 border-indigo-500/40 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
           <div>
-            <div class="bg-indigo-600 text-white p-3.5 flex justify-between items-center">
+            <div class="bg-indigo-600 text-white p-3.5 flex justify-between items-center gap-2">
               <h3 class="text-sm md:text-base font-black">حماده</h3>
-              <span class="text-[11px] bg-white/15 px-2.5 py-0.5 rounded-lg font-bold">إدخال يدوي مباشر</span>
+              <div class="flex items-center gap-2">
+                <span class="hidden sm:inline text-[11px] bg-white/15 px-2.5 py-0.5 rounded-lg font-bold">إدخال يدوي مباشر</span>
+                <button type="button" onclick="addPartyManualRows('حماده', 5)" class="px-2.5 py-1 bg-white text-indigo-700 hover:bg-indigo-50 rounded-lg text-[11px] font-black transition shadow-sm flex items-center gap-1">
+                  <i class="fa-solid fa-plus"></i> سطر جديد
+                </button>
+              </div>
             </div>
 
             <div class="p-3.5 bg-indigo-500/10 border-b border-indigo-500/20 flex justify-between items-center">
@@ -343,8 +356,11 @@
             </div>
 
             <div class="p-3 space-y-2">
-              <div class="text-xs font-black text-rose-600 dark:text-rose-400 px-1">الخارج (يُخصم من الداخل لدى حماده)</div>
-              <div class="overflow-x-auto max-h-96 custom-scrollbar border border-slate-300 dark:border-slate-700 rounded-xl">
+              <div class="flex justify-between items-center px-1">
+                <span class="text-xs font-black text-rose-600 dark:text-rose-400">الخارج (يُخصم من الداخل لدى حماده)</span>
+                <span class="text-[10px] text-slate-400 font-bold" id="partyHamadaRowCountLabel">15 سطر</span>
+              </div>
+              <div class="overflow-x-auto max-h-[420px] custom-scrollbar border border-slate-300 dark:border-slate-700 rounded-xl">
                 <table class="w-full text-right text-xs border-collapse">
                   <thead class="bg-slate-100 dark:bg-slate-950 text-slate-700 dark:text-slate-300 font-black border-b border-slate-300 dark:border-slate-700 sticky top-0 z-10">
                     <tr>
@@ -935,6 +951,7 @@
     const todayStr = getLocalDateISO();
     let currentClientId = null;
     let itemRowsCount = 14;
+    let extraPartyRows = { 'أحمد أشرف': 0, 'حماده': 0 };
 
     window.addEventListener('DOMContentLoaded', () => {
       applySavedTheme();
@@ -1760,12 +1777,17 @@
       refreshAllViews();
     }
 
-    /* جدول المصروفات اليدوي (أحمد أشرف | حماده - أشبه بالإكسيل) */
+    /* جدول المصروفات اليدوي (أحمد أشرف | حماده - أشبه بالإكسيل مع زر إضافة سطر جديد) */
     function getPartyPeriodDate() {
       const end = document.getElementById('partyEndDate')?.value;
       const start = document.getElementById('partyStartDate')?.value;
       if (end && todayStr <= end && (!start || todayStr >= start)) return todayStr;
       return end || todayStr;
+    }
+
+    function addPartyManualRows(partyName, countToAdd = 5) {
+      extraPartyRows[partyName] = (extraPartyRows[partyName] || 0) + countToAdd;
+      renderPartiesLedger();
     }
 
     async function syncPartyRowFromExcel(partyName, rowId, existingId) {
@@ -1871,7 +1893,8 @@
     }
 
     function buildExcelPartyRowsHTML(partyName, savedRows) {
-      const totalRows = Math.max(10, savedRows.length + 3);
+      const extraCount = extraPartyRows[partyName] || 0;
+      const totalRows = Math.max(15 + extraCount, savedRows.length + 3 + extraCount);
       let html = '';
       for (let i = 0; i < totalRows; i++) {
         const rec = savedRows[i] || null;
@@ -1893,7 +1916,7 @@
           </tr>
         `;
       }
-      return html;
+      return { html, totalRows };
     }
 
     function renderPartiesLedger() {
@@ -1908,11 +1931,17 @@
       const ahmedOuts = outs.filter(x => x.party === 'أحمد أشرف');
       const hamadaOuts = outs.filter(x => x.party === 'حماده');
 
+      const ahmedBuilt = buildExcelPartyRowsHTML('أحمد أشرف', ahmedOuts);
       const ahmedBody = document.getElementById('partyAhmedOutBody');
-      if (ahmedBody) ahmedBody.innerHTML = buildExcelPartyRowsHTML('أحمد أشرف', ahmedOuts);
+      if (ahmedBody) ahmedBody.innerHTML = ahmedBuilt.html;
+      const ahmedLbl = document.getElementById('partyAhmedRowCountLabel');
+      if (ahmedLbl) ahmedLbl.innerText = `${ahmedBuilt.totalRows} سطر`;
 
+      const hamadaBuilt = buildExcelPartyRowsHTML('حماده', hamadaOuts);
       const hamadaBody = document.getElementById('partyHamadaOutBody');
-      if (hamadaBody) hamadaBody.innerHTML = buildExcelPartyRowsHTML('حماده', hamadaOuts);
+      if (hamadaBody) hamadaBody.innerHTML = hamadaBuilt.html;
+      const hamadaLbl = document.getElementById('partyHamadaRowCountLabel');
+      if (hamadaLbl) hamadaLbl.innerText = `${hamadaBuilt.totalRows} سطر`;
 
       recalcPartyTotalsOnly();
     }
