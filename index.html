@@ -233,7 +233,7 @@
                 <th class="p-2.5 text-orange-600 dark:text-orange-400">المصاريف</th>
                 <th class="p-2.5 text-purple-600 dark:text-purple-400">العمال</th>
                 <th class="p-2.5 bg-teal-500/10 text-teal-700 dark:text-teal-300 font-black">المستحق لك (كاش باليد)</th>
-                <th class="p-2.5 text-rose-600 dark:text-rose-400">آجل العملاء (أسبوع+قديم)</th>
+                <th class="p-2.5 text-rose-600 dark:text-rose-400">صافي العملاء (أسبوع+قديم)</th>
                 <th class="p-2.5 text-emerald-700 dark:text-emerald-300 font-black">صافي ربح الموقع</th>
                 <th class="p-2.5 text-center">تقفيل / دخول</th>
               </tr>
@@ -248,7 +248,7 @@
         <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
           <div>
             <h3 class="text-sm md:text-base font-black text-slate-900 dark:text-white">👷 متابعة العملاء ومشترياتهم لكل موقع</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">استعراض قيمة مشتريات كل عميل وتحصيلاته ومتبقياته حسب الموقع، مع إمكانية فتح تفاصيل مشترياته</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">استعراض قيمة مشتريات كل عميل وتحصيلاته ومتبقياته أو رصيده الدائن حسب الموقع</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto text-xs">
             <select id="adminClientsSiteFilter" onchange="renderAdminClientsOverview()" class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 font-bold">
@@ -257,6 +257,7 @@
             <select id="adminClientsBalanceFilter" onchange="renderAdminClientsOverview()" class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 font-bold">
               <option value="ALL">كل العملاء</option>
               <option value="DEBT">عليهم متبقي فقط</option>
+              <option value="CREDIT">لهم رصيد دائن (زيادة)</option>
               <option value="SETTLED">مسددين بالكامل</option>
             </select>
             <input type="text" id="adminClientSearchInput" oninput="renderAdminClientsOverview()" placeholder="بحث باسم العميل..." class="flex-1 sm:w-44 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 font-bold outline-none focus:border-amber-500">
@@ -277,7 +278,7 @@
             <b id="admClientsPeriodPaid" class="text-base md:text-lg font-black text-emerald-600 dark:text-emerald-400">0 ج.م</b>
           </div>
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-rose-500/30">
-            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">إجمالي المتبقي عليهم (كلي)</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 block">صافي الرصيد الكلي عليهم</span>
             <b id="admClientsTotalRemaining" class="text-base md:text-lg font-black text-rose-600 dark:text-rose-400">0 ج.م</b>
           </div>
         </div>
@@ -290,9 +291,9 @@
                 <th class="p-2.5">العميل</th>
                 <th class="p-2.5 text-amber-600 dark:text-amber-400">مشتريات الفترة</th>
                 <th class="p-2.5 text-emerald-600 dark:text-emerald-400">المحصّل (الفترة)</th>
-                <th class="p-2.5 text-rose-600 dark:text-rose-400">متبقي الفترة</th>
-                <th class="p-2.5 text-pink-600 dark:text-pink-400">المتبقي القديم</th>
-                <th class="p-2.5 bg-rose-500/10 text-rose-700 dark:text-rose-300 font-black">إجمالي المتبقي</th>
+                <th class="p-2.5 text-rose-600 dark:text-rose-400">صافي الفترة</th>
+                <th class="p-2.5 text-pink-600 dark:text-pink-400">الرصيد القديم</th>
+                <th class="p-2.5 bg-rose-500/10 text-rose-700 dark:text-rose-300 font-black">صافي الرصيد الكلي</th>
                 <th class="p-2.5">آخر حركة</th>
                 <th class="p-2.5 text-center">مشترياته</th>
               </tr>
@@ -310,7 +311,7 @@
         <div class="overflow-x-auto max-h-96 custom-scrollbar">
           <table class="w-full text-right text-xs min-w-[750px]">
             <thead class="bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 sticky top-0">
-              <tr><th class="p-2.5">الموقع</th><th class="p-2.5">التاريخ</th><th class="p-2.5">العميل</th><th class="p-2.5">التفاصيل</th><th class="p-2.5">الإجمالي</th><th class="p-2.5 text-emerald-600 dark:text-emerald-400">المحصّل</th><th class="p-2.5 text-rose-600 dark:text-rose-400">المتبقي</th></tr>
+              <tr><th class="p-2.5">الموقع</th><th class="p-2.5">التاريخ</th><th class="p-2.5">العميل</th><th class="p-2.5">التفاصيل</th><th class="p-2.5">الإجمالي</th><th class="p-2.5 text-emerald-600 dark:text-emerald-400">المحصّل</th><th class="p-2.5 text-rose-600 dark:text-rose-400">المتبقي / الدائن</th></tr>
             </thead>
             <tbody id="adminAllEntriesBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
           </table>
@@ -325,6 +326,34 @@
               <tr><th class="p-2.5">الموقع</th><th class="p-2.5">التاريخ</th><th class="p-2.5">بيان المصروف</th><th class="p-2.5 text-orange-600 dark:text-orange-400">المبلغ</th></tr>
             </thead>
             <tbody id="adminAllExpensesBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- سجل الحركة والمراجعة (Audit Log) -->
+      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h3 class="text-sm md:text-base font-black text-slate-900 dark:text-white">🕵️ سجل الحركة والمراجعة (العمليات الحساسة والحذف وتغيير الباسورد)</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">يُوثّق كل عملية حذف أو تعديل صلاحيات أو تغيير كلمة مرور بالوقت والمنفّذ</p>
+          </div>
+          <select id="adminAuditTypeFilter" onchange="renderAuditLogTable()" class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold">
+            <option value="ALL">كل الأنشطة</option>
+            <option value="DELETE">عمليات الحذف</option>
+            <option value="PASSWORD">تغيير كلمات المرور</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto max-h-80 custom-scrollbar border border-slate-200 dark:border-slate-800 rounded-xl">
+          <table class="w-full text-right text-xs min-w-[680px]">
+            <thead class="bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-300 sticky top-0">
+              <tr>
+                <th class="p-2.5">الوقت والتاريخ</th>
+                <th class="p-2.5">الحساب / الموقع</th>
+                <th class="p-2.5">النوع</th>
+                <th class="p-2.5">تفاصيل الحركة</th>
+              </tr>
+            </thead>
+            <tbody id="adminAuditLogBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
           </table>
         </div>
       </div>
@@ -345,9 +374,7 @@
         </div>
       </div>
 
-      <!-- الجدولان المتجاوران: أحمد أشرف | حماده -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-
         <!-- الجدول الأول: أحمد أشرف -->
         <div class="bg-white dark:bg-slate-900 border-2 border-sky-500/40 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
           <div>
@@ -447,10 +474,8 @@
             </div>
           </div>
         </div>
-
       </div>
 
-      <!-- إجمالي المتبقي -->
       <div class="p-4 rounded-2xl bg-gradient-to-l from-emerald-500/20 to-teal-500/15 border-2 border-emerald-500/40 shadow-sm flex flex-wrap justify-between items-center gap-3">
         <div>
           <span class="text-xs font-black text-emerald-900 dark:text-emerald-200 block">إجمالي المتبقي</span>
@@ -480,8 +505,8 @@
       <div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm"><span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">1. الإجمالي الأسبوعي</span><b class="text-lg md:text-xl font-black text-amber-600 dark:text-amber-400" id="dashAllSales">0 ج.م</b></div>
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm"><span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">2. إجمالي التحصيل</span><b class="text-lg md:text-xl font-black text-emerald-600 dark:text-emerald-400" id="dashAllCollected">0 ج.م</b></div>
-        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm"><span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">3. المتبقي خلال الأسبوع</span><b class="text-lg md:text-xl font-black text-rose-600 dark:text-rose-400" id="dashAllRemaining">0 ج.م</b></div>
-        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-pink-500/30 shadow-sm"><span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">4. المتبقي القديم <span class="text-[10px] text-pink-500">(مرحل)</span></span><b class="text-lg md:text-xl font-black text-pink-600 dark:text-pink-400" id="dashOldDebt">0 ج.م</b></div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm"><span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">3. صافي الأسبوع (متبقي / دائن)</span><b class="text-lg md:text-xl font-black text-rose-600 dark:text-rose-400" id="dashAllRemaining">0 ج.م</b></div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-pink-500/30 shadow-sm"><span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">4. الرصيد القديم <span class="text-[10px] text-pink-500">(مرحل)</span></span><b class="text-lg md:text-xl font-black text-pink-600 dark:text-pink-400" id="dashOldDebt">0 ج.م</b></div>
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm"><span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">5. إجمالي تشوين الرمل</span><b class="text-lg md:text-xl font-black text-yellow-600 dark:text-yellow-400" id="dashSandCost">0 ج.م</b></div>
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm"><span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">6. إجمالي تشوين المون</span><b class="text-lg md:text-xl font-black text-cyan-600 dark:text-cyan-400" id="dashMonaCost">0 ج.م</b></div>
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm"><span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">7. إجمالي العمال</span><b class="text-lg md:text-xl font-black text-purple-600 dark:text-purple-400" id="dashWorkersTotal">0 ج.م</b></div>
@@ -543,12 +568,12 @@
       <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex justify-between items-center">
           <h3 class="text-sm font-black text-slate-900 dark:text-white">👷 ملخص حسابات العملاء (الأسبوع الحالي + القديم المرحل)</h3>
-          <button onclick="switchView('clients')" class="text-xs text-amber-600 dark:text-amber-400 hover:underline font-bold">عرض كل العملاء (50+) ←</button>
+          <button onclick="switchView('clients')" class="text-xs text-amber-600 dark:text-amber-400 hover:underline font-bold">عرض كل العملاء ومشترياتهم ←</button>
         </div>
         <div class="overflow-x-auto custom-scrollbar">
           <table class="w-full text-right text-xs min-w-[540px]">
             <thead class="bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
-              <tr><th class="p-2.5">اسم العميل</th><th class="p-2.5">شغل الأسبوع</th><th class="p-2.5 text-emerald-600 dark:text-emerald-400">مدفوع الأسبوع</th><th class="p-2.5 text-rose-600 dark:text-rose-400">متبقي الأسبوع</th><th class="p-2.5 text-pink-600 dark:text-pink-400">المتبقي القديم</th><th class="p-2.5 text-center">إجراء سريع</th></tr>
+              <tr><th class="p-2.5">اسم العميل</th><th class="p-2.5">شغل الأسبوع</th><th class="p-2.5 text-emerald-600 dark:text-emerald-400">مدفوع الأسبوع</th><th class="p-2.5 text-rose-600 dark:text-rose-400">صافي الأسبوع</th><th class="p-2.5 text-pink-600 dark:text-pink-400">الرصيد القديم</th><th class="p-2.5 text-center">إجراء سريع</th></tr>
             </thead>
             <tbody id="dashboardBalancesBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
           </table>
@@ -556,15 +581,44 @@
       </div>
     </section>
 
-    <!-- 2. قائمة العملاء -->
+    <!-- 2. قائمة العملاء والمشتريات (محسّنة بالكامل للمحاسب) -->
     <section id="view-clients" class="hidden space-y-4">
-      <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl shadow-sm">
+      <div class="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl shadow-sm">
         <div class="flex-1 relative">
           <i class="fa-solid fa-magnifying-glass absolute right-3 top-3 text-slate-400 text-xs"></i>
           <input type="text" id="clientSearchInput" oninput="renderClientsGrid()" placeholder="ابحث باسم العميل أو المهندس في هذا الموقع..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl pr-9 pl-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-amber-500">
         </div>
-        <button onclick="addNewClientPrompt()" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition shadow">+ إضافة عميل جديد</button>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <select id="clientStatusFilter" onchange="renderClientsGrid()" class="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 font-bold outline-none focus:border-amber-500">
+            <option value="ALL">كل العملاء</option>
+            <option value="DEBT">عليهم متبقي</option>
+            <option value="CREDIT">لهم رصيد دائن (زيادة)</option>
+            <option value="SETTLED">مسددين بالكامل</option>
+          </select>
+          <button onclick="addNewClientPrompt()" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition shadow">+ إضافة عميل جديد</button>
+        </div>
       </div>
+
+      <!-- ملخص حسابات العملاء ومشترياتهم في الموقع -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+        <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <span class="text-[11px] text-slate-500 dark:text-slate-400 block">عدد العملاء المعروضين</span>
+          <b id="siteClientsCount" class="text-base md:text-lg font-black text-slate-900 dark:text-white">0</b>
+        </div>
+        <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <span class="text-[11px] text-slate-500 dark:text-slate-400 block">مشتريات الأسبوع</span>
+          <b id="siteClientsWeekSales" class="text-base md:text-lg font-black text-amber-600 dark:text-amber-400">0 ج.م</b>
+        </div>
+        <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <span class="text-[11px] text-slate-500 dark:text-slate-400 block">المحصّل خلال الأسبوع</span>
+          <b id="siteClientsWeekPaid" class="text-base md:text-lg font-black text-emerald-600 dark:text-emerald-400">0 ج.م</b>
+        </div>
+        <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <span class="text-[11px] text-slate-500 dark:text-slate-400 block">صافي الرصيد الكلي عليهم</span>
+          <b id="siteClientsNetBalance" class="text-base md:text-lg font-black text-rose-600 dark:text-rose-400">0 ج.م</b>
+        </div>
+      </div>
+
       <div id="clientsCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </section>
 
@@ -602,7 +656,6 @@
         </div>
       </div>
 
-      <!-- جدول الأيام الـ 6 للأسبوع (السبت إلى الخميس) -->
       <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <div>
@@ -618,7 +671,7 @@
                 <th class="p-2.5 border-l border-slate-200 dark:border-slate-800">اليوم والتاريخ</th>
                 <th class="p-2.5 border-l border-slate-200 dark:border-slate-800">المبيعات</th>
                 <th class="p-2.5 border-l border-slate-200 dark:border-slate-800 text-emerald-600 dark:text-emerald-400">المحصّل</th>
-                <th class="p-2.5 border-l border-slate-200 dark:border-slate-800 text-rose-600 dark:text-rose-400">المتبقي</th>
+                <th class="p-2.5 border-l border-slate-200 dark:border-slate-800 text-rose-600 dark:text-rose-400">صافي اليوم</th>
                 <th class="p-2.5 border-l border-slate-200 dark:border-slate-800 text-orange-600 dark:text-orange-400">المصاريف</th>
                 <th class="p-2.5 border-l border-slate-200 dark:border-slate-800 text-indigo-600 dark:text-indigo-400">التوريدات</th>
                 <th class="p-2.5 text-center">إجراء</th>
@@ -632,13 +685,13 @@
       <div class="grid grid-cols-3 gap-3">
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center shadow-sm"><span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">إجمالي مبيعات اليوم</span><b class="text-base md:text-xl font-black text-amber-600 dark:text-amber-400" id="dayTotalSales">0 ج.م</b></div>
         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center shadow-sm"><span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">الكاش المحصّل اليوم</span><b class="text-base md:text-xl font-black text-emerald-600 dark:text-emerald-400" id="dayTotalCollected">0 ج.م</b></div>
-        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center shadow-sm"><span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">المتبقي (آجل اليوم)</span><b class="text-base md:text-xl font-black text-rose-600 dark:text-rose-400" id="dayTotalRemaining">0 ج.م</b></div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center shadow-sm"><span class="text-xs text-slate-500 dark:text-slate-400 block mb-1">صافي اليوم (متبقي / دائن)</span><b class="text-base md:text-xl font-black text-rose-600 dark:text-rose-400" id="dayTotalRemaining">0 ج.م</b></div>
       </div>
 
       <div class="p-3 md:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto custom-scrollbar">
         <table class="w-full text-right text-xs border-collapse min-w-[680px]">
           <thead class="text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
-            <tr><th class="p-2.5 border-l border-slate-200 dark:border-slate-800 whitespace-nowrap">العميل</th><th class="p-2.5 border-l border-slate-200 dark:border-slate-800">تفاصيل الأصناف والعمال</th><th class="p-2.5 border-l border-slate-200 dark:border-slate-800 whitespace-nowrap">الإجمالي</th><th class="p-2.5 border-l border-slate-200 dark:border-slate-800 text-emerald-600 dark:text-emerald-400 whitespace-nowrap">المحصّل</th><th class="p-2.5 border-l border-slate-200 dark:border-slate-800 text-rose-600 dark:text-rose-400 whitespace-nowrap">المتبقي</th><th class="p-2.5 text-center whitespace-nowrap">واتساب / حذف</th></tr>
+            <tr><th class="p-2.5 border-l border-slate-200 dark:border-slate-800 whitespace-nowrap">العميل</th><th class="p-2.5 border-l border-slate-200 dark:border-slate-800">تفاصيل الأصناف والعمال</th><th class="p-2.5 border-l border-slate-200 dark:border-slate-800 whitespace-nowrap">الإجمالي</th><th class="p-2.5 border-l border-slate-200 dark:border-slate-800 text-emerald-600 dark:text-emerald-400 whitespace-nowrap">المحصّل</th><th class="p-2.5 border-l border-slate-200 dark:border-slate-800 text-rose-600 dark:text-rose-400 whitespace-nowrap">المتبقي / الدائن</th><th class="p-2.5 text-center whitespace-nowrap">واتساب / حذف</th></tr>
           </thead>
           <tbody id="dailyClosingTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
         </table>
@@ -664,7 +717,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center">
           <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><span class="text-[11px] text-slate-500 dark:text-slate-400 block">1. الإجمالي الأسبوعي</span><b class="text-base md:text-lg font-black text-amber-600 dark:text-amber-400" id="weekSalesTotal">0 ج.م</b></div>
           <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><span class="text-[11px] text-slate-500 dark:text-slate-400 block">2. إجمالي التحصيل</span><b class="text-base md:text-lg font-black text-emerald-600 dark:text-emerald-400" id="weekCollectedTotal">0 ج.م</b></div>
-          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><span class="text-[11px] text-slate-500 dark:text-slate-400 block">3. المتبقي خلال الأسبوع</span><b class="text-base md:text-lg font-black text-rose-600 dark:text-rose-400" id="weekRemainingTotal">0 ج.م</b></div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"><span class="text-[11px] text-slate-500 dark:text-slate-400 block">3. صافي الأسبوع (متبقي / دائن)</span><b class="text-base md:text-lg font-black text-rose-600 dark:text-rose-400" id="weekRemainingTotal">0 ج.م</b></div>
           <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-indigo-500/30"><span class="text-[11px] text-slate-500 dark:text-slate-400 block">🤝 توريدات م/ حماده</span><b class="text-base md:text-lg font-black text-indigo-600 dark:text-indigo-400" id="weekRemitHamada">0 ج.م</b></div>
           <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-sky-500/30"><span class="text-[11px] text-slate-500 dark:text-slate-400 block">🤝 توريدات أ/ أحمد</span><b class="text-base md:text-lg font-black text-sky-600 dark:text-sky-400" id="weekRemitAhmed">0 ج.م</b></div>
           <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-teal-500/40"><span class="text-[11px] text-slate-500 dark:text-slate-400 block">💵 المتبقي عهدة باليد</span><b class="text-base md:text-lg font-black text-teal-600 dark:text-teal-400" id="weekCashInHand">0 ج.م</b></div>
@@ -681,7 +734,7 @@
           <div class="bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
             <h3 class="text-xs font-bold text-emerald-600 dark:text-emerald-400 mb-2">👷 موقف العملاء خلال الأسبوع</h3>
             <table class="w-full text-right text-xs">
-              <thead class="text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800"><tr><th class="p-2">العميل</th><th class="p-2">المسحوبات</th><th class="p-2">المدفوع</th><th class="p-2">المتبقي</th></tr></thead>
+              <thead class="text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800"><tr><th class="p-2">العميل</th><th class="p-2">المسحوبات</th><th class="p-2">المدفوع</th><th class="p-2">المتبقي / الدائن</th></tr></thead>
               <tbody id="weeklyClientsSummary" class="divide-y divide-slate-200 dark:divide-slate-800/50"></tbody>
             </table>
           </div>
@@ -699,7 +752,7 @@
         <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-3">🗄️ أرشيف تقفيلات الخميس السابقة</h3>
         <div class="overflow-x-auto">
           <table class="w-full text-right text-xs">
-            <thead class="text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-950"><tr><th class="p-2.5">تاريخ التقفيل</th><th class="p-2.5">الفترة</th><th class="p-2.5">المبيعات</th><th class="p-2.5 text-emerald-600 dark:text-emerald-400">المحصّل</th><th class="p-2.5 text-rose-600 dark:text-rose-400">المتبقي</th><th class="p-2.5 text-center">إجراءات</th></tr></thead>
+            <thead class="text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-950"><tr><th class="p-2.5">تاريخ التقفيل</th><th class="p-2.5">الفترة</th><th class="p-2.5">المبيعات</th><th class="p-2.5 text-emerald-600 dark:text-emerald-400">المحصّل</th><th class="p-2.5 text-rose-600 dark:text-rose-400">صافي الأسبوع</th><th class="p-2.5 text-center">إجراءات</th></tr></thead>
             <tbody id="weeklyArchivesBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
           </table>
         </div>
@@ -789,7 +842,7 @@
             <input type="number" id="entryPaidAmount" placeholder="0" oninput="recalcVerticalTotals()" class="w-full bg-white dark:bg-slate-900 border border-emerald-500/40 rounded-xl p-2.5 text-sm text-emerald-700 dark:text-emerald-400 font-black outline-none">
           </div>
           <div class="bg-white dark:bg-slate-900 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 flex justify-between items-center">
-            <span class="text-xs text-slate-500 dark:text-slate-400">المتبقي من اليوم:</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">صافي اليوم:</span>
             <b class="text-base font-black text-rose-600 dark:text-rose-400" id="entryLiveRemaining">0 ج.م</b>
           </div>
           <button type="button" onclick="saveClientDailyEntry()" class="py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl text-xs transition shadow-lg shadow-emerald-600/20 h-[44px]">💾 حفظ الكشف اليومي للعميل</button>
@@ -801,7 +854,7 @@
         <div class="overflow-x-auto max-h-60 custom-scrollbar border border-slate-200 dark:border-slate-800 rounded-xl">
           <table class="w-full text-right text-xs min-w-[600px]">
             <thead class="bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 sticky top-0">
-              <tr><th class="p-2 whitespace-nowrap">التاريخ</th><th class="p-2">الأصناف والعمال / البيان</th><th class="p-2 whitespace-nowrap">الإجمالي</th><th class="p-2 text-emerald-600 dark:text-emerald-400 whitespace-nowrap">المحصّل</th><th class="p-2 text-rose-600 dark:text-rose-400 whitespace-nowrap">المتبقي</th><th class="p-2 text-center whitespace-nowrap">واتساب / حذف</th></tr>
+              <tr><th class="p-2 whitespace-nowrap">التاريخ</th><th class="p-2">الأصناف والعمال / البيان</th><th class="p-2 whitespace-nowrap">الإجمالي</th><th class="p-2 text-emerald-600 dark:text-emerald-400 whitespace-nowrap">المحصّل</th><th class="p-2 text-rose-600 dark:text-rose-400 whitespace-nowrap">المتبقي / الدائن</th><th class="p-2 text-center whitespace-nowrap">واتساب / حذف</th></tr>
             </thead>
             <tbody id="clientHistoryTableBody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
           </table>
@@ -812,7 +865,6 @@
 
   <script>
     const FIREBASE_DATABASE_URL = "https://alraed-system-default-rtdb.europe-west1.firebasedatabase.app";
-    // ضع رقم واتساب الإدارة بالصيغة الدولية بدون أصفار بادئة (مثال: 2010xxxxxxxx) أو اتركه فارغاً لفتح اختيار جهة الإرسال في واتساب
     const ADMIN_WHATSAPP_NUMBER = "";
 
     const KEY_SITES = 'raed_sites_accounts_v2';
@@ -825,6 +877,7 @@
     const KEY_ARCHIVES = 'raed_sites_archives_v2';
     const KEY_MATERIALS_CATALOG = 'raed_materials_catalog_v2';
     const KEY_RESET_REQUESTS = 'raed_reset_requests_v2';
+    const KEY_AUDIT_LOGS = 'raed_sites_audit_logs_v2';
     const KEY_ADMIN_WA = 'raed_admin_whatsapp_v2';
     const KEY_THEME = 'raed_ui_theme_v2';
     const KEY_LAST_VIEW = 'raed_last_view_v2';
@@ -861,6 +914,83 @@
     let isCloudInitialLoaded = false;
 
     function uid(prefix) { return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`; }
+
+    function formatNetBalanceBadge(amount, emptyText = '0 ج.م') {
+      const val = Number(amount) || 0;
+      if (val > 0) {
+        return `<span class="text-rose-600 dark:text-rose-400 font-black">عليه: ${val.toLocaleString()} ج.م</span>`;
+      }
+      if (val < 0) {
+        return `<span class="text-emerald-600 dark:text-emerald-400 font-black">له رصيد (دائن): ${Math.abs(val).toLocaleString()} ج.م</span>`;
+      }
+      return `<span class="text-slate-500 dark:text-slate-400 font-bold">${emptyText}</span>`;
+    }
+
+    function recordAuditLog(category, actionTitle, details, targetSiteName = '') {
+      const actor = getCurrentUser();
+      const now = new Date();
+      const logEntry = {
+        id: uid('LOG'),
+        createdAt: Date.now(),
+        date: getLocalDateISO(now),
+        timeText: now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
+        category,
+        actorName: actor ? actor.name : 'غير مسجل',
+        actorRole: actor ? actor.role : 'guest',
+        accountantName: (actor && actor.accountantName) ? actor.accountantName : '',
+        siteName: targetSiteName || (actor ? actor.name : '-'),
+        actionTitle,
+        details
+      };
+      const logs = JSON.parse(localStorage.getItem(KEY_AUDIT_LOGS) || '[]');
+      logs.unshift(logEntry);
+      localStorage.setItem(KEY_AUDIT_LOGS, JSON.stringify(logs.slice(0, 300)));
+      cloudSet(`audit_logs/${logEntry.id}`, logEntry);
+      renderAuditLogTable();
+    }
+
+    async function confirmActionWithPassword(titleText, descriptionText, confirmBtnText = 'تأكيد الحذف') {
+      const user = getCurrentUser();
+      if (!user) return false;
+      const res = await Swal.fire({
+        title: titleText,
+        html: `
+          <div class="text-right space-y-3 text-xs">
+            <p class="text-slate-700 font-bold leading-relaxed">${descriptionText}</p>
+            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200">
+              <label class="block font-black text-rose-800 mb-1">أدخل كلمة مرور الحساب (${user.name}) للتأكيد:</label>
+              <input type="password" id="swal-del-pass" placeholder="••••" class="w-full border border-rose-300 rounded-xl p-2 text-slate-900 font-bold text-left" dir="ltr">
+            </div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: confirmBtnText,
+        cancelButtonText: 'إلغاء',
+        confirmButtonColor: '#e11d48',
+        didOpen: () => {
+          const inp = document.getElementById('swal-del-pass');
+          if (inp) {
+            inp.focus();
+            inp.addEventListener('keydown', e => {
+              if (e.key === 'Enter') Swal.clickConfirm();
+            });
+          }
+        },
+        preConfirm: () => {
+          const entered = (document.getElementById('swal-del-pass').value || '').trim();
+          if (!entered) {
+            Swal.showValidationMessage('يرجى إدخال كلمة المرور أولاً');
+            return false;
+          }
+          if (entered !== String(user.pass)) {
+            Swal.showValidationMessage('كلمة المرور غير صحيحة! تم إلغاء العملية');
+            return false;
+          }
+          return true;
+        }
+      });
+      return Boolean(res.isConfirmed);
+    }
 
     function togglePasswordVisibility(inputId, iconId) {
       const inp = document.getElementById(inputId);
@@ -958,6 +1088,7 @@
         remittances: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]')),
         archives: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]')),
         reset_requests: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_RESET_REQUESTS) || '[]')),
+        audit_logs: arrayToIdMap(JSON.parse(localStorage.getItem(KEY_AUDIT_LOGS) || '[]')),
         settings: { adminWhatsapp: getAdminWhatsAppNumber() },
         catalog: getMaterialsCatalog()
       });
@@ -985,6 +1116,7 @@
       localStorage.setItem(KEY_REMITTANCES, JSON.stringify(mapToSortedArray(val.remittances, (a, b) => (b.createdAt || 0) - (a.createdAt || 0))));
       localStorage.setItem(KEY_ARCHIVES, JSON.stringify(mapToSortedArray(val.archives, (a, b) => (b.createdAt || 0) - (a.createdAt || 0))));
       localStorage.setItem(KEY_RESET_REQUESTS, JSON.stringify(mapToSortedArray(val.reset_requests, (a, b) => (b.requestedAt || 0) - (a.requestedAt || 0))));
+      localStorage.setItem(KEY_AUDIT_LOGS, JSON.stringify(mapToSortedArray(val.audit_logs, (a, b) => (b.createdAt || 0) - (a.createdAt || 0))));
       if (val.settings && val.settings.adminWhatsapp) {
         localStorage.setItem(KEY_ADMIN_WA, normalizeWhatsAppPhone(val.settings.adminWhatsapp));
       }
@@ -1405,6 +1537,7 @@
       localStorage.setItem(KEY_RESET_REQUESTS, JSON.stringify(remReqs));
       cloudRemove(`reset_requests/${acc.id}`);
 
+      recordAuditLog('PASSWORD', 'تغيير كلمة مرور حساب', `تم تعيين كلمة مرور جديدة لحساب (${acc.name}) بواسطة الإدارة`, acc.name);
       renderAdminDashboard();
       openAdminPasswordsManager();
     }
@@ -1450,6 +1583,7 @@
             accounts[idx].pass = res.value;
             localStorage.setItem(KEY_SITES, JSON.stringify(accounts));
             cloudSet(`sites/${user.id}`, accounts[idx]);
+            recordAuditLog('PASSWORD', 'تغيير كلمة المرور', `قام الحساب (${user.name}) بتغيير كلمة المرور الخاصة به`, user.name);
             Swal.fire({ icon: 'success', title: 'تم تغيير كلمة المرور ومزامنتها بنجاح!', timer: 1400, showConfirmButton: false });
           }
         }
@@ -1591,12 +1725,16 @@
       });
     }
 
-    function deleteMaterialCatalogItem(index) {
-      if (!confirm('حذف هذا الصنف من قائمة التسعير؟')) return;
+    async function deleteMaterialCatalogItem(index) {
       const catalog = getMaterialsCatalog();
+      const target = catalog[index];
+      if (!target) return;
+      const ok = await confirmActionWithPassword('تأكيد حذف صنف من التسعير', `سيتم حذف الصنف: <b>${target.name}</b> من قائمة التشوينات والمون.`);
+      if (!ok) return;
       catalog.splice(index, 1);
       localStorage.setItem(KEY_MATERIALS_CATALOG, JSON.stringify(catalog));
       cloudSet('catalog', catalog);
+      recordAuditLog('DELETE', 'حذف صنف من التسعير', `تم حذف الصنف (${target.name}) من جدول التشوينات والمون`);
       refreshAllViews();
     }
 
@@ -1711,15 +1849,19 @@
       if (!r) return;
       const user = getCurrentUser();
       const accName = (user && user.accountantName) || r.accountantName || '';
-      let msg = `*شركة الرائد - إيصال توريد نقدية* 🏦\n📍 الموقع: ${r.siteName}\n${accName ? `👷 المحاسب: ${accName}\n` : ''}📅 التاريخ: ${formatArabicPipeDate(r.date)}\n👤 المستلم: *${r.recipient}*\n💰 المبلغ المُورّد: *${Number(r.amount).toLocaleString()} ج.م*`;
+      let msg = `*شركة الرائد - إيصال توريد نقدية* 🏦\n📍 الموقع: ${r.siteName}\n${accName ? `👷 المحاسب: *${accName}*\n` : ''}📅 التاريخ: ${formatArabicPipeDate(r.date)}\n👤 المستلم: *${r.recipient}*\n💰 المبلغ المُورّد: *${Number(r.amount).toLocaleString()} ج.م*`;
       if (r.note) msg += `\n📝 ملاحظات: ${r.note}`;
       window.open(buildWhatsAppUrl(msg, ''), '_blank');
     }
 
-    function deleteRemittance(id) {
-      if (!confirm('حذف سجل التوريد هذا؟')) return;
+    async function deleteRemittance(id) {
+      const target = JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]').find(r => r.id === id);
+      if (!target) return;
+      const ok = await confirmActionWithPassword('تأكيد حذف توريد نقدي', `سيتم حذف توريد بمبلغ <b>${Number(target.amount).toLocaleString()} ج.م</b> إلى <b>${target.recipient}</b> بتاريخ ${formatArabicPipeDate(target.date)}.`);
+      if (!ok) return;
       localStorage.setItem(KEY_REMITTANCES, JSON.stringify(JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]').filter(r => r.id !== id)));
       cloudRemove(`remittances/${id}`);
+      recordAuditLog('DELETE', 'حذف توريد نقدي', `تم حذف توريد (${Number(target.amount).toLocaleString()} ج.م) لـ (${target.recipient}) بتاريخ ${target.date}`, target.siteName);
       refreshAllViews();
     }
 
@@ -1735,8 +1877,8 @@
 
       document.getElementById('dashAllSales').innerText = `${m.sales.toLocaleString()} ج.م`;
       document.getElementById('dashAllCollected').innerText = `${m.collected.toLocaleString()} ج.م`;
-      document.getElementById('dashAllRemaining').innerText = `${m.remaining.toLocaleString()} ج.م`;
-      document.getElementById('dashOldDebt').innerText = `${m.oldDebt.toLocaleString()} ج.م`;
+      document.getElementById('dashAllRemaining').innerHTML = formatNetBalanceBadge(m.remaining);
+      document.getElementById('dashOldDebt').innerHTML = formatNetBalanceBadge(m.oldDebt);
       document.getElementById('dashSandCost').innerText = `${m.sandCostTotal.toLocaleString()} ج.م`;
       document.getElementById('dashMonaCost').innerText = `${m.monaCostTotal.toLocaleString()} ج.م`;
       document.getElementById('dashWorkersTotal').innerText = `${m.workersTotal.toLocaleString()} ج.م`;
@@ -1785,8 +1927,8 @@
       });
 
       document.getElementById('dashboardBalancesBody').innerHTML = activeRows.length === 0
-        ? '<tr><td colspan="6" class="p-5 text-center text-slate-400">لا توجد تعاملات أو مديونيات مسجلة بعد.</td></tr>'
-        : activeRows.map(c => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="p-2.5 font-bold">${c.name}</td><td class="p-2.5 text-amber-600 dark:text-amber-400 font-bold">${c.sales.toLocaleString()} ج.م</td><td class="p-2.5 text-emerald-600 dark:text-emerald-400 font-bold">${c.paid.toLocaleString()} ج.م</td><td class="p-2.5 font-black ${c.rem > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400'}">${c.rem.toLocaleString()} ج.م</td><td class="p-2.5 font-black ${c.oldRem > 0 ? 'text-pink-600 dark:text-pink-400' : 'text-slate-400'}">${c.oldRem.toLocaleString()} ج.م</td><td class="p-2.5 text-center space-x-1 space-x-reverse whitespace-nowrap"><button onclick="quickCollectPayment('${c.id}')" class="px-2.5 py-1 bg-emerald-600/15 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-400 hover:text-white border border-emerald-500/30 rounded-lg text-[11px] font-bold transition">+ تحصيل</button><button onclick="openClientSheet('${c.id}')" class="px-2.5 py-1 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 rounded-lg text-[11px] font-bold transition">الكشف</button></td></tr>`).join('');
+        ? '<tr><td colspan="6" class="p-5 text-center text-slate-400">لا توجد تعاملات أو أرصدة مسجلة بعد.</td></tr>'
+        : activeRows.map(c => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="p-2.5 font-bold">${c.name}</td><td class="p-2.5 text-amber-600 dark:text-amber-400 font-bold">${c.sales.toLocaleString()} ج.م</td><td class="p-2.5 text-emerald-600 dark:text-emerald-400 font-bold">${c.paid.toLocaleString()} ج.م</td><td class="p-2.5 whitespace-nowrap">${formatNetBalanceBadge(c.rem)}</td><td class="p-2.5 whitespace-nowrap">${formatNetBalanceBadge(c.oldRem)}</td><td class="p-2.5 text-center space-x-1 space-x-reverse whitespace-nowrap"><button onclick="quickCollectPayment('${c.id}')" class="px-2.5 py-1 bg-emerald-600/15 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-400 hover:text-white border border-emerald-500/30 rounded-lg text-[11px] font-bold transition">+ تحصيل</button><button onclick="openClientSheet('${c.id}')" class="px-2.5 py-1 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 rounded-lg text-[11px] font-bold transition">الكشف</button></td></tr>`).join('');
     }
 
     function openAddExpenseModal() {
@@ -1816,14 +1958,18 @@
       });
     }
 
-    function deleteExpense(id) {
-      if (!confirm('هل أنت متأكد من حذف هذا المصروف؟')) return;
+    async function deleteExpense(id) {
+      const target = JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]').find(e => e.id === id);
+      if (!target) return;
+      const ok = await confirmActionWithPassword('تأكيد حذف مصروف', `سيتم حذف المصروف: <b>${target.note}</b> بقيمة <b>${Number(target.amount).toLocaleString()} ج.م</b> بتاريخ ${formatArabicPipeDate(target.date)}.`);
+      if (!ok) return;
       localStorage.setItem(KEY_EXPENSES, JSON.stringify(JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]').filter(e => e.id !== id)));
       cloudRemove(`expenses/${id}`);
+      recordAuditLog('DELETE', 'حذف مصروف', `تم حذف مصروف (${target.note}) بمبلغ (${Number(target.amount).toLocaleString()} ج.م) بتاريخ ${target.date}`, target.siteName);
       refreshAllViews();
     }
 
-    /* جدول المصروفات اليدوي (أحمد أشرف | حماده - أشبه بالإكسيل مع زر إضافة سطر جديد) */
+    /* جدول المصروفات اليدوي (أحمد أشرف | حماده) */
     function getPartyPeriodDate() {
       const end = document.getElementById('partyEndDate')?.value;
       const start = document.getElementById('partyStartDate')?.value;
@@ -1895,11 +2041,16 @@
 
     async function deletePartyOutRow(partyName, rowId, existingId) {
       if (existingId) {
-        const list = JSON.parse(localStorage.getItem(KEY_PARTY_OUT) || '[]').filter(x => x.id !== existingId);
-        localStorage.setItem(KEY_PARTY_OUT, JSON.stringify(list));
+        const list = JSON.parse(localStorage.getItem(KEY_PARTY_OUT) || '[]');
+        const target = list.find(x => x.id === existingId);
+        const ok = await confirmActionWithPassword('تأكيد حذف سطر مصروف', `سيتم حذف السطر الخاص بـ <b>${partyName}</b> (${target ? `${target.dest || '-'} - ${Number(target.amount).toLocaleString()} ج.م` : ''}).`);
+        if (!ok) return;
+        const nextList = list.filter(x => x.id !== existingId);
+        localStorage.setItem(KEY_PARTY_OUT, JSON.stringify(nextList));
         if (fbDb) {
           try { await fbDb.ref(`raed_db/party_out/${existingId}`).remove(); } catch (e) {}
         }
+        recordAuditLog('DELETE', 'حذف سطر مصروفات', `تم حذف سطر لـ (${partyName}) (${target ? `${target.dest} - ${target.amount} ج.م` : existingId})`);
       }
       renderPartiesLedger();
     }
@@ -2060,7 +2211,6 @@
         });
       });
 
-      // تضمين أي عملاء مسجلين في الحركات ولم يكونوا ضمن قائمة العملاء
       allEntries.filter(e => targetSiteIds.has(e.siteId)).forEach(e => {
         const already = clientAggList.some(x => x.siteId === e.siteId && (x.clientId === e.clientId || x.clientName === e.clientName));
         if (already) return;
@@ -2091,7 +2241,8 @@
       const filtered = clientAggList.filter(item => {
         if (searchQ && !item.clientName.toLowerCase().includes(searchQ) && !item.siteName.toLowerCase().includes(searchQ)) return false;
         if (balFilter === 'DEBT' && item.totalRem <= 0) return false;
-        if (balFilter === 'SETTLED' && item.totalRem > 0) return false;
+        if (balFilter === 'CREDIT' && item.totalRem >= 0) return false;
+        if (balFilter === 'SETTLED' && item.totalRem !== 0) return false;
         return true;
       }).sort((a, b) => b.totalRem - a.totalRem || b.periodSales - a.periodSales);
 
@@ -2102,7 +2253,7 @@
       document.getElementById('admClientsCount').innerText = filtered.length.toLocaleString();
       document.getElementById('admClientsPeriodPurchases').innerText = `${sumSales.toLocaleString()} ج.م`;
       document.getElementById('admClientsPeriodPaid').innerText = `${sumPaid.toLocaleString()} ج.م`;
-      document.getElementById('admClientsTotalRemaining').innerText = `${sumTotalRem.toLocaleString()} ج.م`;
+      document.getElementById('admClientsTotalRemaining').innerHTML = formatNetBalanceBadge(sumTotalRem);
 
       if (filtered.length === 0) {
         tbody.innerHTML = '<tr><td colspan="9" class="p-6 text-center text-slate-400">لا توجد بيانات عملاء مطابقة للبحث أو الفلترة المحددة.</td></tr>';
@@ -2118,9 +2269,9 @@
           </td>
           <td class="p-2.5 font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">${item.periodSales.toLocaleString()} ج.م</td>
           <td class="p-2.5 font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${item.periodPaid.toLocaleString()} ج.م</td>
-          <td class="p-2.5 font-bold ${item.periodRem > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400'} whitespace-nowrap">${item.periodRem.toLocaleString()} ج.م</td>
-          <td class="p-2.5 font-bold ${item.oldRem > 0 ? 'text-pink-600 dark:text-pink-400' : 'text-slate-400'} whitespace-nowrap">${item.oldRem.toLocaleString()} ج.م</td>
-          <td class="p-2.5 bg-rose-500/5 font-black ${item.totalRem > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'} whitespace-nowrap">${item.totalRem.toLocaleString()} ج.م</td>
+          <td class="p-2.5 whitespace-nowrap">${formatNetBalanceBadge(item.periodRem)}</td>
+          <td class="p-2.5 whitespace-nowrap">${formatNetBalanceBadge(item.oldRem)}</td>
+          <td class="p-2.5 bg-rose-500/5 whitespace-nowrap">${formatNetBalanceBadge(item.totalRem)}</td>
           <td class="p-2.5 text-slate-600 dark:text-slate-400 whitespace-nowrap">${item.lastDate ? renderDateBadgeHTML(item.lastDate) : '-'}</td>
           <td class="p-2 text-center whitespace-nowrap">
             <button type="button" onclick="openAdminClientPurchasesModal('${item.siteId}', '${item.clientId || ''}', '${encodeURIComponent(item.clientName)}')" class="px-2.5 py-1 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-[11px] font-bold transition">
@@ -2145,7 +2296,6 @@
       const totalPaid = cEntries.reduce((s, e) => s + (Number(e.paid) || 0), 0);
       const totalRem = totalPurchases - totalPaid;
 
-      // حصر إجمالي الأصناف المشتراة للعميل
       const itemSummary = {};
       cEntries.forEach(e => {
         (e.items || []).forEach(it => {
@@ -2172,7 +2322,7 @@
               <td class="p-2 text-slate-800">${formatItemsHorizontalHTML(e.items)}</td>
               <td class="p-2 font-bold text-amber-700 whitespace-nowrap">${(Number(e.total) || 0).toLocaleString()} ج.م</td>
               <td class="p-2 font-bold text-emerald-700 whitespace-nowrap">${(Number(e.paid) || 0).toLocaleString()} ج.م</td>
-              <td class="p-2 font-black text-rose-600 whitespace-nowrap">${(Number(e.remaining) || 0).toLocaleString()} ج.م</td>
+              <td class="p-2 whitespace-nowrap">${formatNetBalanceBadge(e.remaining)}</td>
             </tr>
           `).join('');
 
@@ -2195,8 +2345,8 @@
                 <b class="text-sm font-black text-emerald-700">${totalPaid.toLocaleString()} ج.م</b>
               </div>
               <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200">
-                <span class="text-[10px] text-slate-500 block">إجمالي المتبقي</span>
-                <b class="text-sm font-black text-rose-700">${totalRem.toLocaleString()} ج.م</b>
+                <span class="text-[10px] text-slate-500 block">صافي الرصيد الكلي</span>
+                <div class="text-sm mt-0.5">${formatNetBalanceBadge(totalRem)}</div>
               </div>
             </div>
             <div class="p-2.5 rounded-xl bg-slate-50 border space-y-1.5">
@@ -2206,7 +2356,7 @@
             <div class="max-h-64 overflow-y-auto border rounded-xl">
               <table class="w-full text-right text-xs min-w-[560px]">
                 <thead class="bg-slate-100 text-slate-700 sticky top-0">
-                  <tr><th class="p-2">التاريخ</th><th class="p-2">الأصناف والبيان</th><th class="p-2">الإجمالي</th><th class="p-2">المحصّل</th><th class="p-2">المتبقي</th></tr>
+                  <tr><th class="p-2">التاريخ</th><th class="p-2">الأصناف والبيان</th><th class="p-2">الإجمالي</th><th class="p-2">المحصّل</th><th class="p-2">المتبقي / الدائن</th></tr>
                 </thead>
                 <tbody>${historyRowsHtml}</tbody>
               </table>
@@ -2217,6 +2367,28 @@
         confirmButtonText: 'إغلاق',
         confirmButtonColor: '#d97706'
       });
+    }
+
+    function renderAuditLogTable() {
+      const tbody = document.getElementById('adminAuditLogBody');
+      if (!tbody) return;
+      const typeFilter = document.getElementById('adminAuditTypeFilter')?.value || 'ALL';
+      const logs = JSON.parse(localStorage.getItem(KEY_AUDIT_LOGS) || '[]').filter(l => typeFilter === 'ALL' || l.category === typeFilter);
+      if (logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="p-5 text-center text-slate-400">لا توجد حركات مسجلة في سجل المراجعة بعد.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = logs.slice(0, 80).map(l => {
+        const badge = l.category === 'DELETE'
+          ? '<span class="px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-600 dark:text-rose-400 font-black text-[10px]">حذف</span>'
+          : '<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 font-black text-[10px]">باسورد</span>';
+        return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+          <td class="p-2.5 text-slate-600 dark:text-slate-400 whitespace-nowrap" dir="ltr">${l.date} • ${l.timeText || ''}</td>
+          <td class="p-2.5 font-bold text-slate-900 dark:text-white whitespace-nowrap">${l.actorName}${l.accountantName ? ` <span class="text-cyan-600 dark:text-cyan-400 text-[10px]">(${l.accountantName})</span>` : ''}</td>
+          <td class="p-2.5 whitespace-nowrap">${badge} <span class="font-bold mr-1">${l.actionTitle}</span></td>
+          <td class="p-2.5 text-slate-700 dark:text-slate-300">${l.details}</td>
+        </tr>`;
+      }).join('');
     }
 
     function renderAdminDashboard() {
@@ -2248,8 +2420,8 @@
       document.getElementById('admNetOperatingProfit').innerText = `${gm.netOperatingProfit.toLocaleString()} ج.م`;
       document.getElementById('admTotalSales').innerText = `${gm.sales.toLocaleString()} ج.م`;
       document.getElementById('admTotalCollected').innerText = `${gm.collected.toLocaleString()} ج.م`;
-      document.getElementById('admTotalRemaining').innerText = `${gm.remaining.toLocaleString()} ج.م`;
-      document.getElementById('admTotalOldDebt').innerText = `${gm.oldDebt.toLocaleString()} ج.م`;
+      document.getElementById('admTotalRemaining').innerHTML = formatNetBalanceBadge(gm.remaining);
+      document.getElementById('admTotalOldDebt').innerHTML = formatNetBalanceBadge(gm.oldDebt);
       document.getElementById('admTotalSandCost').innerText = `${gm.sandCostTotal.toLocaleString()} ج.م`;
       document.getElementById('admTotalMonaCost').innerText = `${gm.monaCostTotal.toLocaleString()} ج.م`;
       document.getElementById('admTotalWorkers').innerText = `${gm.workersTotal.toLocaleString()} ج.م`;
@@ -2277,7 +2449,7 @@
           <td class="p-2.5 font-bold text-orange-600 dark:text-orange-400">${sm.expensesTotal.toLocaleString()}</td>
           <td class="p-2.5 font-bold text-purple-600 dark:text-purple-400">${sm.workersTotal.toLocaleString()}</td>
           <td class="p-2.5 bg-teal-500/10 font-black text-teal-700 dark:text-teal-300 text-sm whitespace-nowrap">${sm.dueCashFromAccountant.toLocaleString()} ج.م</td>
-          <td class="p-2.5 font-bold text-rose-600 dark:text-rose-400">${(sm.remaining + sm.oldDebt).toLocaleString()}</td>
+          <td class="p-2.5 whitespace-nowrap">${formatNetBalanceBadge(sm.remaining + sm.oldDebt)}</td>
           <td class="p-2.5 font-black ${sm.netOperatingProfit >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600'}">${sm.netOperatingProfit.toLocaleString()}</td>
           <td class="p-2.5 text-center whitespace-nowrap space-x-1 space-x-reverse">
             <button onclick="openSiteSettlementStatement('${site.id}')" class="px-2.5 py-1 bg-teal-600 hover:bg-teal-500 text-white rounded-lg text-[11px] font-bold transition">⚖️ تقفيل الحساب</button>
@@ -2295,7 +2467,7 @@
         ? '<tr><td colspan="7" class="p-5 text-center text-slate-400">لا توجد حركات مسجلة في هذه الفترة.</td></tr>'
         : filteredEntries.map(e => {
             const siteObj = accounts.find(a => a.id === e.siteId);
-            return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="p-2.5 font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">${siteObj ? siteObj.name : '-'}</td><td class="p-2.5 text-slate-700 dark:text-slate-300 whitespace-nowrap">${renderDateBadgeHTML(e.date)}</td><td class="p-2.5 font-bold whitespace-nowrap">${e.clientName}</td><td class="p-2.5">${formatItemsHorizontalHTML(e.items)}</td><td class="p-2.5 font-bold whitespace-nowrap">${e.total.toLocaleString()}</td><td class="p-2.5 font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${e.paid.toLocaleString()}</td><td class="p-2.5 font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">${e.remaining.toLocaleString()}</td></tr>`;
+            return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="p-2.5 font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">${siteObj ? siteObj.name : '-'}</td><td class="p-2.5 text-slate-700 dark:text-slate-300 whitespace-nowrap">${renderDateBadgeHTML(e.date)}</td><td class="p-2.5 font-bold whitespace-nowrap">${e.clientName}</td><td class="p-2.5">${formatItemsHorizontalHTML(e.items)}</td><td class="p-2.5 font-bold whitespace-nowrap">${e.total.toLocaleString()}</td><td class="p-2.5 font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${e.paid.toLocaleString()}</td><td class="p-2.5 whitespace-nowrap">${formatNetBalanceBadge(e.remaining)}</td></tr>`;
           }).join('');
 
       const periodExpenses = rawAllExpenses.filter(ex => ex.date >= start && ex.date <= end);
@@ -2306,6 +2478,8 @@
             const siteObj = accounts.find(a => a.id === ex.siteId);
             return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="p-2.5 font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">${siteObj ? siteObj.name : (ex.siteName || '-')}</td><td class="p-2.5 text-slate-700 dark:text-slate-300 whitespace-nowrap">${renderDateBadgeHTML(ex.date)}</td><td class="p-2.5 font-bold">${ex.note}</td><td class="p-2.5 font-black text-orange-600 dark:text-orange-400 whitespace-nowrap">${Number(ex.amount).toLocaleString()} ج.م</td></tr>`;
           }).join('');
+
+      renderAuditLogTable();
     }
 
     function openSiteSettlementStatement(siteId) {
@@ -2322,11 +2496,11 @@
       const accInfo = (site.accountantName || '').trim() ? ` (المحاسب: ${site.accountantName})` : '';
       Swal.fire({
         title: `⚖️ كشف تقفيل موقع: ${site.name}${accInfo}`, width: 540,
-        html: `<div class="text-right space-y-2.5 text-xs"><div class="text-center text-slate-500 font-bold pb-1 border-b" dir="ltr">الفترة: ${formatArabicPipeDate(start)} إلى ${formatArabicPipeDate(end)}</div><div class="p-2.5 rounded-xl bg-slate-100 space-y-1.5 text-slate-800"><div class="flex justify-between"><span>(+) إجمالي التحصيل من العملاء:</span><b class="text-emerald-700">${m.collected.toLocaleString()} ج.م</b></div><div class="flex justify-between"><span>(-) توريدات مُسلمة لـ م/ حماده:</span><b class="text-indigo-700">-${m.remitHamada.toLocaleString()} ج.م</b></div><div class="flex justify-between"><span>(-) توريدات مُسلمة لـ أ/ أحمد:</span><b class="text-sky-700">-${m.remitAhmed.toLocaleString()} ج.م</b></div><div class="flex justify-between"><span>(-) مصاريف الموقع:</span><b class="text-orange-700">-${m.expensesTotal.toLocaleString()} ج.م</b></div>${deductWorkers ? `<div class="flex justify-between"><span>(-) بند العمال:</span><b class="text-purple-700">-${m.workersTotal.toLocaleString()} ج.م</b></div>` : ''}</div><div class="p-3 rounded-xl bg-teal-600 text-white flex justify-between items-center font-black text-sm"><span>💰 المستحق لك كاش في يد المحاسب:</span><span>${m.dueCashFromAccountant.toLocaleString()} ج.م</span></div><div class="p-2.5 rounded-xl bg-slate-100 space-y-1.5 text-slate-800"><div class="flex justify-between"><span>(+) متبقي العملاء (الأسبوع الحالي):</span><b class="text-rose-600">${m.remaining.toLocaleString()} ج.م</b></div><div class="flex justify-between"><span>(+) متبقي العملاء (القديم المرحل):</span><b class="text-pink-600">${m.oldDebt.toLocaleString()} ج.م</b></div><div class="flex justify-between border-t pt-1.5 font-black text-amber-800"><span>💎 إجمالي حقك الكلي (كاش + آجل):</span><span>${m.totalOwnerEquity.toLocaleString()} ج.م</span></div></div><div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1 text-slate-800"><div class="flex justify-between"><span>إجمالي مبيعات الموقع:</span><b>${m.sales.toLocaleString()} ج.م</b></div><div class="flex justify-between"><span>(-) تكلفة تشوين الرمل والمون:</span><b>-${(m.sandCostTotal + m.monaCostTotal).toLocaleString()} ج.م</b></div><div class="flex justify-between"><span>(-) المصاريف:</span><b>-${m.expensesTotal.toLocaleString()} ج.م</b></div><div class="flex justify-between border-t border-emerald-200 pt-1 font-black text-emerald-800"><span>📈 صافي ربح الموقع:</span><span>${m.netOperatingProfit.toLocaleString()} ج.م</span></div></div></div>`,
+        html: `<div class="text-right space-y-2.5 text-xs"><div class="text-center text-slate-500 font-bold pb-1 border-b" dir="ltr">الفترة: ${formatArabicPipeDate(start)} إلى ${formatArabicPipeDate(end)}</div><div class="p-2.5 rounded-xl bg-slate-100 space-y-1.5 text-slate-800"><div class="flex justify-between"><span>(+) إجمالي التحصيل من العملاء:</span><b class="text-emerald-700">${m.collected.toLocaleString()} ج.م</b></div><div class="flex justify-between"><span>(-) توريدات مُسلمة لـ م/ حماده:</span><b class="text-indigo-700">-${m.remitHamada.toLocaleString()} ج.م</b></div><div class="flex justify-between"><span>(-) توريدات مُسلمة لـ أ/ أحمد:</span><b class="text-sky-700">-${m.remitAhmed.toLocaleString()} ج.م</b></div><div class="flex justify-between"><span>(-) مصاريف الموقع:</span><b class="text-orange-700">-${m.expensesTotal.toLocaleString()} ج.م</b></div>${deductWorkers ? `<div class="flex justify-between"><span>(-) بند العمال:</span><b class="text-purple-700">-${m.workersTotal.toLocaleString()} ج.م</b></div>` : ''}</div><div class="p-3 rounded-xl bg-teal-600 text-white flex justify-between items-center font-black text-sm"><span>💰 المستحق لك كاش في يد المحاسب:</span><span>${m.dueCashFromAccountant.toLocaleString()} ج.م</span></div><div class="p-2.5 rounded-xl bg-slate-100 space-y-1.5 text-slate-800"><div class="flex justify-between"><span>(+) صافي الأسبوع (متبقي / دائن):</span><b>${m.remaining.toLocaleString()} ج.م</b></div><div class="flex justify-between"><span>(+) الرصيد القديم المرحل:</span><b>${m.oldDebt.toLocaleString()} ج.م</b></div><div class="flex justify-between border-t pt-1.5 font-black text-amber-800"><span>💎 إجمالي حقك الكلي (كاش + صافي العملاء):</span><span>${m.totalOwnerEquity.toLocaleString()} ج.م</span></div></div><div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1 text-slate-800"><div class="flex justify-between"><span>إجمالي مبيعات الموقع:</span><b>${m.sales.toLocaleString()} ج.م</b></div><div class="flex justify-between"><span>(-) تكلفة تشوين الرمل والمون:</span><b>-${(m.sandCostTotal + m.monaCostTotal).toLocaleString()} ج.م</b></div><div class="flex justify-between"><span>(-) المصاريف:</span><b>-${m.expensesTotal.toLocaleString()} ج.م</b></div><div class="flex justify-between border-t border-emerald-200 pt-1 font-black text-emerald-800"><span>📈 صافي ربح الموقع:</span><span>${m.netOperatingProfit.toLocaleString()} ج.م</span></div></div></div>`,
         showCancelButton: true, confirmButtonText: '<i class="fa-brands fa-whatsapp"></i> إرسال التقفيل للمحاسب واتساب', cancelButtonText: 'إغلاق', confirmButtonColor: '#10b981'
       }).then(res => {
         if (res.isConfirmed) {
-          let msg = `*شركة الرائد - كشف تقفيل حساب موقع (${site.name})* ⚖️\n${site.accountantName ? `👷 المحاسب المسؤول: *${site.accountantName}*\n` : ''}📅 من ${formatArabicPipeDate(start)} إلى ${formatArabicPipeDate(end)}\n──────────────────\n✅ إجمالي التحصيل: ${m.collected.toLocaleString()} ج.م\n🤝 توريد م/ حماده: ${m.remitHamada.toLocaleString()} ج.م\n🤝 توريد أ/ أحمد: ${m.remitAhmed.toLocaleString()} ج.م\n🧾 المصاريف: ${m.expensesTotal.toLocaleString()} ج.م\n${deductWorkers ? `👷 العمال: ${m.workersTotal.toLocaleString()} ج.م\n` : ''}──────────────────\n💰 *المستحق للشركة كاش باليد:* ${m.dueCashFromAccountant.toLocaleString()} ج.م\n⚠️ *آجل العملاء (أسبوعي + قديم):* ${(m.remaining + m.oldDebt).toLocaleString()} ج.م\n💎 *إجمالي حق الشركة الكلي:* ${m.totalOwnerEquity.toLocaleString()} ج.م`;
+          let msg = `*شركة الرائد - كشف تقفيل حساب موقع (${site.name})* ⚖️\n${site.accountantName ? `👷 المحاسب المسؤول: *${site.accountantName}*\n` : ''}📅 من ${formatArabicPipeDate(start)} إلى ${formatArabicPipeDate(end)}\n──────────────────\n✅ إجمالي التحصيل: ${m.collected.toLocaleString()} ج.م\n🤝 توريد م/ حماده: ${m.remitHamada.toLocaleString()} ج.م\n🤝 توريد أ/ أحمد: ${m.remitAhmed.toLocaleString()} ج.م\n🧾 المصاريف: ${m.expensesTotal.toLocaleString()} ج.م\n${deductWorkers ? `👷 العمال: ${m.workersTotal.toLocaleString()} ج.م\n` : ''}──────────────────\n💰 *المستحق للشركة كاش باليد:* ${m.dueCashFromAccountant.toLocaleString()} ج.م\n⚠️ *صافي العملاء (أسبوعي + قديم):* ${(m.remaining + m.oldDebt).toLocaleString()} ج.م\n💎 *إجمالي حق الشركة الكلي:* ${m.totalOwnerEquity.toLocaleString()} ج.م`;
           window.open(buildWhatsAppUrl(msg, ''), '_blank');
         }
       });
@@ -2337,14 +2511,152 @@
     function renderClientsGrid() {
       const entries = getMyEntries(), bounds = getCurrentWeekBounds();
       const search = (document.getElementById('clientSearchInput').value || '').trim().toLowerCase();
-      document.getElementById('clientsCardsGrid').innerHTML = getMyClients().filter(c => c.name.toLowerCase().includes(search)).map(c => {
+      const statusFilter = document.getElementById('clientStatusFilter')?.value || 'ALL';
+
+      const cardsData = getMyClients().map(c => {
         const cEntries = entries.filter(e => e.clientId === c.id);
         const weekE = cEntries.filter(e => e.date >= bounds.start && e.date <= bounds.end);
         const oldE = cEntries.filter(e => e.date < bounds.start);
-        const weekBal = weekE.reduce((s, e) => s + e.total, 0) - weekE.reduce((s, e) => s + e.paid, 0);
-        const oldBal = oldE.reduce((s, e) => s + e.total, 0) - oldE.reduce((s, e) => s + e.paid, 0);
-        return `<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-500/50 rounded-2xl p-3.5 flex flex-col justify-between gap-3 shadow-sm transition"><div class="flex justify-between items-start gap-2"><div><h3 class="text-sm font-black text-slate-900 dark:text-white">${c.name}</h3><span class="text-[10px] text-slate-500">${cEntries.length} حركة مسجلة</span></div><button onclick="renameClient('${c.id}')" class="text-slate-400 hover:text-amber-500 text-xs p-1"><i class="fa-solid fa-pen"></i></button></div><div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 dark:bg-slate-950 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800"><div><span class="text-[10px] text-slate-500 block">متبقي الأسبوع:</span><b class="font-black ${weekBal > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">${weekBal.toLocaleString()} ج.م</b></div><div class="border-r border-slate-200 dark:border-slate-800 pr-2"><span class="text-[10px] text-slate-500 block">المتبقي القديم:</span><b class="font-black ${oldBal > 0 ? 'text-pink-600 dark:text-pink-400' : 'text-slate-400'}">${oldBal.toLocaleString()} ج.م</b></div></div><div class="grid grid-cols-3 gap-2"><button onclick="openClientSheet('${c.id}')" class="col-span-2 py-2 bg-amber-600/15 hover:bg-amber-600 text-amber-700 dark:text-amber-400 hover:text-white border border-amber-500/30 rounded-xl text-xs font-bold transition">فتح الكشف</button><button onclick="quickCollectPayment('${c.id}')" class="py-2 bg-emerald-600/15 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-400 hover:text-white border border-emerald-500/30 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1"><i class="fa-solid fa-hand-holding-dollar"></i> تحصيل</button></div></div>`;
-      }).join('');
+        const weekSales = weekE.reduce((s, e) => s + (Number(e.total) || 0), 0);
+        const weekPaid = weekE.reduce((s, e) => s + (Number(e.paid) || 0), 0);
+        const weekBal = weekSales - weekPaid;
+        const oldBal = oldE.reduce((s, e) => s + (Number(e.total) || 0), 0) - oldE.reduce((s, e) => s + (Number(e.paid) || 0), 0);
+        const netTotal = weekBal + oldBal;
+        return { client: c, entriesCount: cEntries.length, weekSales, weekPaid, weekBal, oldBal, netTotal };
+      }).filter(item => {
+        if (search && !item.client.name.toLowerCase().includes(search)) return false;
+        if (statusFilter === 'DEBT' && item.netTotal <= 0) return false;
+        if (statusFilter === 'CREDIT' && item.netTotal >= 0) return false;
+        if (statusFilter === 'SETTLED' && item.netTotal !== 0) return false;
+        return true;
+      });
+
+      const sumWeekSales = cardsData.reduce((s, x) => s + x.weekSales, 0);
+      const sumWeekPaid = cardsData.reduce((s, x) => s + x.weekPaid, 0);
+      const sumNetTotal = cardsData.reduce((s, x) => s + x.netTotal, 0);
+
+      const cntEl = document.getElementById('siteClientsCount');
+      const wsEl = document.getElementById('siteClientsWeekSales');
+      const wpEl = document.getElementById('siteClientsWeekPaid');
+      const nbEl = document.getElementById('siteClientsNetBalance');
+      if (cntEl) cntEl.innerText = cardsData.length.toLocaleString();
+      if (wsEl) wsEl.innerText = `${sumWeekSales.toLocaleString()} ج.م`;
+      if (wpEl) wpEl.innerText = `${sumWeekPaid.toLocaleString()} ج.م`;
+      if (nbEl) nbEl.innerHTML = formatNetBalanceBadge(sumNetTotal);
+
+      document.getElementById('clientsCardsGrid').innerHTML = cardsData.length === 0
+        ? '<div class="col-span-full p-6 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-400">لا توجد نتائج مطابقة للبحث أو الفلتر المحدد.</div>'
+        : cardsData.map(({ client: c, entriesCount, weekSales, weekBal, oldBal, netTotal }) => `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-500/50 rounded-2xl p-3.5 flex flex-col justify-between gap-3 shadow-sm transition">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <h3 class="text-sm font-black text-slate-900 dark:text-white">${c.name}</h3>
+                <span class="text-[10px] text-slate-500">${entriesCount} حركة • مشتريات الأسبوع: <b class="text-amber-600 dark:text-amber-400">${weekSales.toLocaleString()} ج.م</b></span>
+              </div>
+              <button onclick="renameClient('${c.id}')" class="text-slate-400 hover:text-amber-500 text-xs p-1"><i class="fa-solid fa-pen"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 dark:bg-slate-950 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800">
+              <div><span class="text-[10px] text-slate-500 block">صافي الأسبوع:</span><div class="text-[11px] mt-0.5">${formatNetBalanceBadge(weekBal)}</div></div>
+              <div class="border-r border-slate-200 dark:border-slate-800 pr-2"><span class="text-[10px] text-slate-500 block">الرصيد القديم:</span><div class="text-[11px] mt-0.5">${formatNetBalanceBadge(oldBal)}</div></div>
+            </div>
+            <div class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800/80 flex justify-between items-center text-[11px]">
+              <span class="text-slate-500 font-bold">الإجمالي الكلي:</span>
+              ${formatNetBalanceBadge(netTotal, 'خالص (0 ج.م)')}
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="openClientSheet('${c.id}')" class="py-2 bg-amber-600/15 hover:bg-amber-600 text-amber-700 dark:text-amber-400 hover:text-white border border-amber-500/30 rounded-xl text-[11px] font-bold transition">إدخال كشف</button>
+              <button onclick="openSiteClientStatementModal('${c.id}')" class="py-2 bg-cyan-600/15 hover:bg-cyan-600 text-cyan-700 dark:text-cyan-300 hover:text-white border border-cyan-500/30 rounded-xl text-[11px] font-bold transition">مشترياته</button>
+              <button onclick="quickCollectPayment('${c.id}')" class="py-2 bg-emerald-600/15 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-400 hover:text-white border border-emerald-500/30 rounded-xl text-[11px] font-bold transition flex items-center justify-center gap-1"><i class="fa-solid fa-hand-holding-dollar"></i> تحصيل</button>
+            </div>
+          </div>
+        `).join('');
+    }
+
+    function openSiteClientStatementModal(clientId) {
+      const user = getCurrentUser();
+      const client = getMyClients().find(c => c.id === clientId);
+      if (!client || !user) return;
+      const cEntries = getMyEntries().filter(e => e.clientId === clientId);
+      const totalPurchases = cEntries.reduce((s, e) => s + (Number(e.total) || 0), 0);
+      const totalPaid = cEntries.reduce((s, e) => s + (Number(e.paid) || 0), 0);
+      const netBalance = totalPurchases - totalPaid;
+
+      const itemSummary = {};
+      cEntries.forEach(e => {
+        (e.items || []).forEach(it => {
+          const isFix = it.isFixedAmount || it.name === 'العمال' || it.name === 'من العمال';
+          if (!itemSummary[it.name]) itemSummary[it.name] = { qty: 0, total: 0, isFixed: isFix };
+          itemSummary[it.name].qty += Number(it.qty) || 0;
+          itemSummary[it.name].total += Number(it.total) || 0;
+        });
+      });
+
+      const itemsSummaryHtml = Object.keys(itemSummary).length === 0
+        ? '<p class="text-[11px] text-slate-400">لا توجد مشتريات أصناف مسجلة لهذا العميل.</p>'
+        : `<div class="flex flex-wrap gap-1.5">` + Object.entries(itemSummary).map(([name, d]) =>
+            `<span class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-slate-800 text-[11px] font-bold">
+              ${name}: ${d.isFixed ? '' : `<b class="text-amber-700">${d.qty}</b> × `}<b class="text-emerald-700">${d.total.toLocaleString()} ج.م</b>
+            </span>`
+          ).join('') + `</div>`;
+
+      const historyRowsHtml = cEntries.length === 0
+        ? '<tr><td colspan="5" class="p-4 text-center text-slate-400">لا توجد حركات مسجلة لهذا العميل.</td></tr>'
+        : cEntries.map(e => `
+            <tr class="border-b">
+              <td class="p-2 text-slate-700 whitespace-nowrap" dir="ltr">${formatArabicPipeDate(e.date)}</td>
+              <td class="p-2 text-slate-800">${formatItemsHorizontalHTML(e.items)}</td>
+              <td class="p-2 font-bold text-amber-700 whitespace-nowrap">${(Number(e.total) || 0).toLocaleString()} ج.م</td>
+              <td class="p-2 font-bold text-emerald-700 whitespace-nowrap">${(Number(e.paid) || 0).toLocaleString()} ج.م</td>
+              <td class="p-2 whitespace-nowrap">${formatNetBalanceBadge(e.remaining)}</td>
+            </tr>
+          `).join('');
+
+      Swal.fire({
+        title: `📦 مشتريات وكشف حساب: ${client.name}`,
+        width: 740,
+        html: `
+          <div class="text-right space-y-3 text-xs">
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+                <span class="text-[10px] text-slate-500 block">إجمالي المشتريات</span>
+                <b class="text-sm font-black text-amber-700">${totalPurchases.toLocaleString()} ج.م</b>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                <span class="text-[10px] text-slate-500 block">إجمالي المحصّل</span>
+                <b class="text-sm font-black text-emerald-700">${totalPaid.toLocaleString()} ج.م</b>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-100 border">
+                <span class="text-[10px] text-slate-500 block">صافي الرصيد الكلي</span>
+                <div class="text-sm mt-0.5">${formatNetBalanceBadge(netBalance)}</div>
+              </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border space-y-1.5">
+              <span class="font-black text-slate-700 block">📊 ملخص الأصناف المشتراة:</span>
+              ${itemsSummaryHtml}
+            </div>
+            <div class="max-h-60 overflow-y-auto border rounded-xl">
+              <table class="w-full text-right text-xs min-w-[540px]">
+                <thead class="bg-slate-100 text-slate-700 sticky top-0">
+                  <tr><th class="p-2">التاريخ</th><th class="p-2">الأصناف والبيان</th><th class="p-2">الإجمالي</th><th class="p-2">المحصّل</th><th class="p-2">المتبقي / الدائن</th></tr>
+                </thead>
+                <tbody>${historyRowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: '<i class="fa-brands fa-whatsapp"></i> إرسال ملخص الحساب واتساب',
+        cancelButtonText: 'إغلاق',
+        confirmButtonColor: '#16a34a'
+      }).then(res => {
+        if (res.isConfirmed) {
+          const statusLine = netBalance > 0
+            ? `⚠️ *المتبقي المستحق عليه:* ${netBalance.toLocaleString()} ج.م`
+            : (netBalance < 0 ? `✅ *رصيد دائن (زيادة مدفوعة له):* ${Math.abs(netBalance).toLocaleString()} ج.م` : `✅ *الحساب خالص (0 ج.م)*`);
+          const msg = `*شركة الرائد - ملخص حساب عميل* 📋\n📍 الموقع: ${user.name}\n👷 العميل: *${client.name}*\n──────────────\n💰 إجمالي المشتريات: ${totalPurchases.toLocaleString()} ج.م\n✅ إجمالي المحصّل: ${totalPaid.toLocaleString()} ج.م\n${statusLine}`;
+          window.open(buildWhatsAppUrl(msg, ''), '_blank');
+        }
+      });
     }
 
     function addNewClientPrompt() {
@@ -2381,7 +2693,7 @@
       const balance = cEntries.reduce((s, e) => s + e.total, 0) - cEntries.reduce((s, e) => s + e.paid, 0);
       Swal.fire({
         title: `تحصيل دفعة من: ${client.name}`,
-        html: `<div class="text-right space-y-3 text-xs"><div class="p-2.5 rounded-xl bg-slate-100 border flex justify-between"><span>إجمالي الرصيد المتبقي حالياً:</span><b class="text-rose-600 font-black">${balance.toLocaleString()} ج.م</b></div><div><label class="block font-bold mb-1">تاريخ التحصيل:</label><input type="date" id="swal-pay-date" value="${todayStr}" class="w-full border rounded-xl p-2 font-bold text-slate-900"></div><div><label class="block text-emerald-700 font-bold mb-1">المبلغ المحصّل من العميل (ج.م):</label><input type="number" step="any" id="swal-pay-amount" placeholder="اكتب المبلغ..." class="w-full border rounded-xl p-2.5 text-base text-emerald-700 font-black"></div></div>`,
+        html: `<div class="text-right space-y-3 text-xs"><div class="p-2.5 rounded-xl bg-slate-100 border flex justify-between"><span>صافي رصيد العميل حالياً:</span><div>${formatNetBalanceBadge(balance, '0 ج.م')}</div></div><div><label class="block font-bold mb-1">تاريخ التحصيل:</label><input type="date" id="swal-pay-date" value="${todayStr}" class="w-full border rounded-xl p-2 font-bold text-slate-900"></div><div><label class="block text-emerald-700 font-bold mb-1">المبلغ المحصّل من العميل (ج.م):</label><input type="number" step="any" id="swal-pay-amount" placeholder="اكتب المبلغ..." class="w-full border rounded-xl p-2.5 text-base text-emerald-700 font-black"></div></div>`,
         showCancelButton: true, confirmButtonText: '💾 تسجيل التحصيل', cancelButtonText: 'إلغاء', confirmButtonColor: '#10b981',
         preConfirm: () => {
           const amt = parseFloat(document.getElementById('swal-pay-amount').value) || 0;
@@ -2460,7 +2772,7 @@
       grandTotal += (parseFloat(document.getElementById('workersAmount').value) || 0) + (parseFloat(document.getElementById('fromWorkersAmount').value) || 0);
       const paid = parseFloat(document.getElementById('entryPaidAmount').value) || 0;
       document.getElementById('entryLiveTotal').innerText = `${grandTotal.toLocaleString()} ج.م`;
-      document.getElementById('entryLiveRemaining').innerText = `${(grandTotal - paid).toLocaleString()} ج.م`;
+      document.getElementById('entryLiveRemaining').innerHTML = formatNetBalanceBadge(grandTotal - paid);
     }
 
     async function saveClientDailyEntry() {
@@ -2483,359 +2795,260 @@
 
       const paid = parseFloat(document.getElementById('entryPaidAmount').value) || 0;
       const date = document.getElementById('entryDate').value || todayStr;
-      if (validItems.length === 0 && paid <= 0) {
-        Swal.fire({ icon: 'warning', title: 'لا توجد بيانات لحفظها', text: 'اختر صنفاً وأدخل الكمية والسعر أو أدخل مبلغاً محصّلاً.' });
-        return;
-      }
+      if (validItems.length === 0 && paid <= 0) { Swal.fire({ icon: 'warning', title: 'لا توجد بيانات لإدخالها', text: 'اختر صنفاً أو اكتب مبلغ العمال أو المبلغ المحصّل' }); return; }
 
       const client = getMyClients().find(c => c.id === currentClientId);
-      const clientName = client ? client.name : 'عميل';
-      const remaining = grandTotal - paid;
-
-      const confirmRes = await Swal.fire({
-        title: 'تأكيد حفظ الكشف اليومي',
-        html: `
-          <div class="text-right space-y-2 text-xs">
-            <div class="flex justify-between p-2 rounded-lg bg-slate-100 text-slate-800"><span>العميل:</span><b>${clientName}</b></div>
-            <div class="flex justify-between p-2 rounded-lg bg-slate-100 text-slate-800"><span>التاريخ:</span><b dir="ltr">${formatArabicPipeDate(date)}</b></div>
-            <div class="flex justify-between p-2 rounded-lg bg-amber-50 text-slate-800"><span>الإجمالي الكلي:</span><b class="text-amber-700">${grandTotal.toLocaleString()} ج.م</b></div>
-            <div class="flex justify-between p-2 rounded-lg bg-emerald-50 text-slate-800"><span>المبلغ المحصّل:</span><b class="text-emerald-700">${paid.toLocaleString()} ج.م</b></div>
-            <div class="flex justify-between p-2 rounded-lg bg-rose-50 text-slate-800"><span>المتبقي:</span><b class="text-rose-700">${remaining.toLocaleString()} ج.م</b></div>
-            ${!isCloudConnected ? '<p class="text-[11px] text-rose-600 font-bold pt-1">⚠️ تنبيه: الجهاز غير متصل بالسحابة حالياً، سيُحفظ محلياً ويُزامن عند عودة الاتصال.</p>' : ''}
-          </div>
-        `,
-        showCancelButton: true,
-        confirmButtonText: '✅ تأكيد وحفظ البيانات',
-        cancelButtonText: 'مراجعة / إلغاء',
-        confirmButtonColor: '#10b981'
-      });
-
-      if (!confirmRes.isConfirmed) return;
-
-      const newEntry = {
-        id: uid('ENT'),
-        createdAt: Date.now(),
-        siteId: user.id,
-        clientId: currentClientId,
-        clientName,
-        date,
-        items: validItems,
-        total: grandTotal,
-        paid,
-        remaining
-      };
-
+      const newEntry = { id: uid('ENT'), createdAt: Date.now(), siteId: user.id, clientId: currentClientId, clientName: client ? client.name : 'عميل', date, items: validItems, total: grandTotal, paid, remaining: grandTotal - paid };
       const allEntries = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]');
       allEntries.unshift(newEntry);
       localStorage.setItem(KEY_ENTRIES, JSON.stringify(allEntries));
+      if (fbDb) { try { await fbDb.ref(`raed_db/entries/${newEntry.id}`).set(newEntry); } catch (e) {} }
 
-      if (fbDb) {
-        try {
-          await fbDb.ref(`raed_db/entries/${newEntry.id}`).set(newEntry);
-        } catch (err) {
-          console.error('Cloud save failed:', err);
-        }
-      }
-
-      itemRowsCount = 14;
-      buildVerticalInputs();
+      document.getElementById('entryPaidAmount').value = '';
       document.getElementById('workersAmount').value = '';
       document.getElementById('fromWorkersAmount').value = '';
-      document.getElementById('entryPaidAmount').value = '';
+      buildVerticalInputs();
       recalcVerticalTotals();
       renderClientHistory();
       refreshAllViews();
-
-      Swal.fire({
-        icon: 'success',
-        title: isCloudConnected ? 'تم تأكيد الحفظ ومزامنته سحابياً!' : 'تم الحفظ محلياً (بانتظار الاتصال بالسحابة)',
-        timer: 1300,
-        showConfirmButton: false
-      });
+      Swal.fire({ icon: 'success', title: 'تم حفظ الكشف اليومي ومزامنته!', timer: 1200, showConfirmButton: false });
     }
 
     function formatItemsHorizontalHTML(items) {
-      if (!items || items.length === 0) return '<span class="inline-flex items-center gap-1 bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 px-2.5 py-1 rounded-lg font-bold whitespace-nowrap">💵 تحصيل دفعة نقدية</span>';
-      return `<div class="flex flex-wrap gap-1.5 items-center">` + items.map(i => {
-        if (i.isFixedAmount || i.name === 'العمال' || i.name === 'من العمال') {
-          const bc = i.name === 'العمال' ? 'border-purple-500/40 text-purple-700 dark:text-purple-300' : 'border-blue-500/40 text-blue-700 dark:text-blue-300';
-          return `<span class="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-950 border ${bc} px-2.5 py-1 rounded-lg whitespace-nowrap font-bold"><span>${i.name}:</span><span>${Number(i.total).toLocaleString()}</span></span>`;
-        }
-        return `<span class="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 px-2.5 py-1 rounded-lg whitespace-nowrap"><strong class="text-amber-600 dark:text-amber-400">${i.name}:</strong><span>${i.qty} × ${Number(i.price).toLocaleString()}</span><span class="text-slate-400">=</span><strong class="text-emerald-600 dark:text-emerald-400">${Number(i.total).toLocaleString()}</strong></span>`;
+      if (!items || items.length === 0) return '<span class="text-slate-400 italic">تحصيل دفعة نقدية</span>';
+      return `<div class="flex flex-wrap gap-1.5">` + items.map(it => {
+        if (it.name === 'العمال') return `<span class="px-2 py-0.5 rounded-lg bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 font-bold text-[11px] whitespace-nowrap">العمال: <b>${(it.total || 0).toLocaleString()}</b></span>`;
+        if (it.name === 'من العمال') return `<span class="px-2 py-0.5 rounded-lg bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 font-bold text-[11px] whitespace-nowrap">من العمال: <b>${(it.total || 0).toLocaleString()}</b></span>`;
+        return `<span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-[11px] whitespace-nowrap"><b class="text-amber-600 dark:text-amber-400">${it.name}</b>: ${it.qty} × ${Number(it.price).toLocaleString()} = <b class="text-emerald-600 dark:text-emerald-400">${Number(it.total).toLocaleString()}</b></span>`;
       }).join('') + `</div>`;
     }
 
-    function renderClientHistory() {
-      const entries = getMyEntries().filter(e => e.clientId === currentClientId);
-      const bounds = getCurrentWeekBounds();
-      const weekE = entries.filter(e => e.date >= bounds.start && e.date <= bounds.end);
-      const oldE = entries.filter(e => e.date < bounds.start);
-      document.getElementById('modalClientWeekBalance').innerText = `${(weekE.reduce((s, e) => s + e.total, 0) - weekE.reduce((s, e) => s + e.paid, 0)).toLocaleString()} ج.م`;
-      document.getElementById('modalClientOldBalance').innerText = `${(oldE.reduce((s, e) => s + e.total, 0) - oldE.reduce((s, e) => s + e.paid, 0)).toLocaleString()} ج.م`;
-
-      document.getElementById('clientHistoryTableBody').innerHTML = entries.length === 0
-        ? '<tr><td colspan="6" class="p-4 text-center text-slate-400">لا توجد كشوفات مسجلة لهذا العميل بعد.</td></tr>'
-        : entries.map(e => `<tr><td class="p-2 text-slate-700 dark:text-slate-300 whitespace-nowrap">${renderDateBadgeHTML(e.date)}</td><td class="p-2">${formatItemsHorizontalHTML(e.items)}</td><td class="p-2 font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">${e.total.toLocaleString()} ج</td><td class="p-2 font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${e.paid.toLocaleString()} ج</td><td class="p-2 font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">${e.remaining.toLocaleString()} ج</td><td class="p-2 text-center whitespace-nowrap"><div class="inline-flex items-center gap-1.5"><button onclick="openWhatsAppChoice('${e.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> إرسال</button><button onclick="deleteEntry('${e.id}')" class="p-1.5 text-rose-500 hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button></div></td></tr>`).join('');
+    function formatItemsWhatsAppText(items) {
+      if (!items || items.length === 0) return '• تحصيل دفعة نقدية';
+      return items.map(it => (it.isFixedAmount || it.name === 'العمال' || it.name === 'من العمال') ? `• ${it.name}: ${Number(it.total).toLocaleString()} ج.م` : `• ${it.name}: ${it.qty} × ${Number(it.price).toLocaleString()} = ${Number(it.total).toLocaleString()} ج.م`).join('\n');
     }
 
-    function deleteEntry(id) {
-      if (!confirm('هل أنت متأكد من حذف هذا السجل؟')) return;
-      localStorage.setItem(KEY_ENTRIES, JSON.stringify(JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]').filter(e => e.id !== id)));
-      cloudRemove(`entries/${id}`);
+    function sendSingleEntryWhatsApp(entryId) {
+      const entry = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]').find(e => e.id === entryId);
+      if (!entry) return;
+      const user = getCurrentUser();
+      const siteName = user ? user.name : 'الموقع';
+      const accName = (user && user.accountantName) || '';
+      const remVal = Number(entry.remaining) || 0;
+      const balanceLine = remVal > 0
+        ? `⚠️ *المتبقي عليه:* ${remVal.toLocaleString()} ج.م`
+        : (remVal < 0 ? `✅ *رصيد دائن (زيادة مدفوعة له):* ${Math.abs(remVal).toLocaleString()} ج.م` : `✅ *المتبقي: 0 ج.م (خالص)*`);
+      const msg = `*شركة الرائد - كشف حساب عميل* 📋\n📍 الموقع: ${siteName}\n${accName ? `👷 المحاسب: *${accName}*\n` : ''}👷 العميل: *${entry.clientName}*\n📅 التاريخ: ${formatArabicPipeDate(entry.date)}\n──────────────────\n${formatItemsWhatsAppText(entry.items)}\n──────────────────\n💰 *الإجمالي:* ${Number(entry.total).toLocaleString()} ج.م\n✅ *المحصّل:* ${Number(entry.paid).toLocaleString()} ج.م\n${balanceLine}`;
+      window.open(buildWhatsAppUrl(msg, ''), '_blank');
+    }
+
+    function renderClientHistory() {
+      const allEntries = getMyEntries().filter(e => e.clientId === currentClientId), bounds = getCurrentWeekBounds();
+      const weekSales = allEntries.filter(e => e.date >= bounds.start && e.date <= bounds.end).reduce((s, e) => s + e.total, 0);
+      const weekPaid = allEntries.filter(e => e.date >= bounds.start && e.date <= bounds.end).reduce((s, e) => s + e.paid, 0);
+      const oldBal = allEntries.filter(e => e.date < bounds.start).reduce((s, e) => s + e.total, 0) - allEntries.filter(e => e.date < bounds.start).reduce((s, e) => s + e.paid, 0);
+      document.getElementById('modalClientWeekBalance').innerHTML = formatNetBalanceBadge(weekSales - weekPaid, '0');
+      document.getElementById('modalClientOldBalance').innerHTML = formatNetBalanceBadge(oldBal, '0');
+      document.getElementById('clientHistoryTableBody').innerHTML = allEntries.length === 0
+        ? '<tr><td colspan="6" class="p-4 text-center text-slate-400">لا توجد كشوفات سابقة لهذا العميل.</td></tr>'
+        : allEntries.map(e => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="p-2 text-slate-700 dark:text-slate-300 whitespace-nowrap">${renderDateBadgeHTML(e.date)}</td><td class="p-2">${formatItemsHorizontalHTML(e.items)}</td><td class="p-2 font-bold whitespace-nowrap">${e.total.toLocaleString()}</td><td class="p-2 font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${e.paid.toLocaleString()}</td><td class="p-2 whitespace-nowrap">${formatNetBalanceBadge(e.remaining)}</td><td class="p-2 text-center whitespace-nowrap"><div class="inline-flex items-center gap-1.5"><button onclick="sendSingleEntryWhatsApp('${e.id}')" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold"><i class="fa-brands fa-whatsapp"></i></button><button onclick="deleteEntry('${e.id}')" class="p-1 text-rose-500 hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button></div></td></tr>`).join('');
+    }
+
+    async function deleteEntry(entryId) {
+      const target = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]').find(e => e.id === entryId);
+      if (!target) return;
+      const ok = await confirmActionWithPassword('تأكيد حذف حركة عميل', `سيتم حذف حركة العميل <b>${target.clientName}</b> بتاريخ ${formatArabicPipeDate(target.date)} بإجمالي <b>${Number(target.total).toLocaleString()} ج.م</b> ومحصّل <b>${Number(target.paid).toLocaleString()} ج.م</b>.`);
+      if (!ok) return;
+      localStorage.setItem(KEY_ENTRIES, JSON.stringify(JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]').filter(e => e.id !== entryId)));
+      cloudRemove(`entries/${entryId}`);
+      recordAuditLog('DELETE', 'حذف حركة عميل', `تم حذف حركة للعميل (${target.clientName}) بتاريخ ${target.date} (إجمالي: ${target.total} / محصّل: ${target.paid})`, target.siteId);
       if (currentClientId) renderClientHistory();
       refreshAllViews();
     }
 
-    function buildWhatsAppMessage(e, mode) {
-      const user = getCurrentUser();
-      let msg = `*شركة الرائد لتوريدات مواد البناء*\n${user ? `📍 الموقع: ${user.name}\n` : ''}${user && user.accountantName ? `👤 المحاسب: ${user.accountantName}\n` : ''}${mode === 'accounts' ? `📋 *(نسخة الحسابات)*\n` : ''}📅 التاريخ: ${formatArabicPipeDate(e.date)}\n👷 العميل: ${e.clientName}\n──────────────\n`;
-      if (e.items && e.items.length > 0) {
-        if (mode === 'client') {
-          let combinedWorkers = 0, lineIdx = 1;
-          e.items.forEach(i => {
-            if (i.name === 'العمال' || i.name === 'من العمال') combinedWorkers += Number(i.total) || 0;
-            else msg += `${lineIdx++}. ${i.name}: ${i.qty} × ${Number(i.price).toLocaleString()} = ${Number(i.total).toLocaleString()} ج.م\n`;
-          });
-          if (combinedWorkers > 0) msg += `${lineIdx++}. العمال: ${combinedWorkers.toLocaleString()} ج.م\n`;
-        } else {
-          e.items.forEach((i, idx) => {
-            msg += (i.isFixedAmount || i.name === 'العمال' || i.name === 'من العمال')
-              ? `${idx + 1}. ${i.name}: ${Number(i.total).toLocaleString()} ج.م\n`
-              : `${idx + 1}. ${i.name}: ${i.qty} × ${Number(i.price).toLocaleString()} = ${Number(i.total).toLocaleString()} ج.م\n`;
-          });
-        }
-      } else msg += `• 💵 سداد دفعة نقدية من الحساب\n`;
-      msg += `──────────────\n`;
-      if (e.total > 0) msg += `💰 *الإجمالي الكلي:* ${e.total.toLocaleString()} ج.م\n`;
-      msg += `✅ *المحصّل:* ${e.paid.toLocaleString()} ج.م\n`;
-      if (e.total > 0) msg += `⚠️ *المتبقي من اليوم:* ${e.remaining.toLocaleString()} ج.م`;
+    function selectDayFromSixDaysSummary(dayIso) {
+      const dtInput = document.getElementById('dailyFilterDate');
+      if (dtInput) dtInput.value = dayIso;
+      renderDailyTable();
+      document.getElementById('dayTotalSales')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function buildDailyClosingSummaryText(targetDate, user) {
+      const entries = getMyEntries().filter(e => e.date === targetDate);
+      const expenses = getMyExpenses().filter(ex => ex.date === targetDate);
+      const remits = getMyRemittances().filter(r => r.date === targetDate);
+      const daySales = entries.reduce((s, e) => s + (Number(e.total) || 0), 0);
+      const dayPaid = entries.reduce((s, e) => s + (Number(e.paid) || 0), 0);
+      const dayRem = daySales - dayPaid;
+      const dayExp = expenses.reduce((s, ex) => s + (Number(ex.amount) || 0), 0);
+      const dayRemitTotal = remits.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+      const accLine = (user && user.accountantName) ? `👷 المحاسب: *${user.accountantName}*\n` : '';
+      const netLabel = dayRem > 0
+        ? `⚠️ *متبقي اليوم:* ${dayRem.toLocaleString()} ج.م`
+        : (dayRem < 0 ? `✅ *رصيد دائن للعملاء اليوم:* ${Math.abs(dayRem).toLocaleString()} ج.م` : `✅ *متبقي اليوم: 0 ج.م*`);
+
+      let msg = `*شركة الرائد - تقفيل اليوم* 📊\n📍 الموقع: *${user ? user.name : 'الموقع'}*\n${accLine}📅 التاريخ: ${formatArabicPipeDate(targetDate)}\n──────────────────\n💰 *مبيعات اليوم:* ${daySales.toLocaleString()} ج.م\n✅ *المحصّل اليوم:* ${dayPaid.toLocaleString()} ج.م\n${netLabel}\n🧾 *مصروفات اليوم:* ${dayExp.toLocaleString()} ج.م\n🤝 *توريدات اليوم:* ${dayRemitTotal.toLocaleString()} ج.م`;
+
+      if (entries.length > 0) {
+        msg += `\n──────────────────\n*تفاصيل حركات اليوم (${entries.length}):*`;
+        entries.forEach(e => {
+          const rVal = Number(e.remaining) || 0;
+          const rTxt = rVal > 0 ? `متبقي ${rVal.toLocaleString()}` : (rVal < 0 ? `دائن ${Math.abs(rVal).toLocaleString()}` : `خالص 0`);
+          msg += `\n• *${e.clientName}*: إجمالي ${Number(e.total).toLocaleString()} | محصّل ${Number(e.paid).toLocaleString()} | ${rTxt}`;
+        });
+      }
+      if (expenses.length > 0) {
+        msg += `\n──────────────────\n*مصروفات اليوم:*`;
+        expenses.forEach(ex => { msg += `\n• ${ex.note}: ${Number(ex.amount).toLocaleString()} ج.م`; });
+      }
       return msg;
     }
 
-    function openWhatsAppChoice(id) {
-      const e = getMyEntries().find(x => x.id === id);
-      if (!e) return;
-      Swal.fire({
-        title: 'اختر جهة إرسال الفاتورة', text: `العميل: ${e.clientName}`,
-        showDenyButton: true, showCancelButton: true, confirmButtonText: 'إرسال للعميل', denyButtonText: 'إرسال للحسابات', cancelButtonText: 'إلغاء', confirmButtonColor: '#10b981', denyButtonColor: '#3b82f6'
-      }).then(r => {
-        if (r.isConfirmed) window.open(buildWhatsAppUrl(buildWhatsAppMessage(e, 'client'), ''), '_blank');
-        else if (r.isDenied) window.open(buildWhatsAppUrl(buildWhatsAppMessage(e, 'accounts'), ''), '_blank');
-      });
-    }
-
-    function sendDailyClosingToAccounts(targetDate = null) {
+    function sendSpecificDayWhatsApp(dayIso) {
       const user = getCurrentUser();
-      const date = targetDate || document.getElementById('dailyFilterDate').value || todayStr;
-      const dayEntries = getMyEntries().filter(e => e.date === date).slice().reverse();
-      const dayExpenses = getMyExpenses().filter(ex => ex.date === date).slice().reverse();
-      const dayRemits = getMyRemittances().filter(r => r.date === date).slice().reverse();
-
-      if (dayEntries.length === 0 && dayExpenses.length === 0 && dayRemits.length === 0) {
-        Swal.fire({ icon: 'info', title: 'لا توجد حركات في هذا اليوم', text: 'سجّل مبيعات أو تحصيلات أولاً لإرسال التقفيل.' });
-        return;
-      }
-
-      const clientsOrder = [], clientsMap = {};
-      dayEntries.forEach(e => {
-        const key = e.clientId || e.clientName;
-        if (!clientsMap[key]) { clientsMap[key] = { name: e.clientName, lines: [], total: 0, paid: 0, remaining: 0 }; clientsOrder.push(key); }
-        const c = clientsMap[key];
-        c.total += (Number(e.total) || 0);
-        c.paid += (Number(e.paid) || 0);
-        c.remaining += (Number(e.remaining) || 0);
-        if (e.items && e.items.length > 0) {
-          e.items.forEach(i => {
-            if (i.isFixedAmount || i.name === 'العمال' || i.name === 'من العمال') c.lines.push(`• ${i.name}: ${Number(i.total).toLocaleString()} ج.م`);
-            else c.lines.push(`• ${i.name}: ${i.qty} × ${Number(i.price).toLocaleString()} = ${Number(i.total).toLocaleString()} ج.م`);
-          });
-        } else if ((Number(e.paid) || 0) > 0) {
-          c.lines.push(`• 💵 تحصيل دفعة نقدية: ${Number(e.paid).toLocaleString()} ج.م`);
-        }
-      });
-
-      const accLine = (user && user.accountantName) ? `👷 المحاسب: *${user.accountantName}*\n` : '';
-      let msg = `*شركة الرائد - تقفيل اليوم للحسابات* 📋\n📍 الموقع: ${user ? user.name : '-'}\n${accLine}📅 التاريخ: ${formatArabicPipeDate(date)}\n══════════════════\n`;
-      let daySales = 0, dayCollected = 0, dayRemaining = 0;
-
-      clientsOrder.forEach((key, idx) => {
-        const c = clientsMap[key];
-        daySales += c.total; dayCollected += c.paid; dayRemaining += c.remaining;
-        msg += `\n*${idx + 1}) ${c.name}*\n${c.lines.join('\n')}\n💰 الإجمالي: ${c.total.toLocaleString()} ج.م\n✅ المحصّل: ${c.paid.toLocaleString()} ج.م\n⚠️ المتبقي: ${c.remaining.toLocaleString()} ج.م\n──────────────────\n`;
-      });
-
-      let dayExpTotal = 0;
-      if (dayExpenses.length > 0) {
-        msg += `\n*🧾 مصروفات اليوم:*\n`;
-        dayExpenses.forEach(ex => { const amt = Number(ex.amount) || 0; dayExpTotal += amt; msg += `• ${ex.note}: ${amt.toLocaleString()} ج.م\n`; });
-        msg += `──────────────────\n`;
-      }
-
-      let dayRemitTotal = 0;
-      if (dayRemits.length > 0) {
-        msg += `\n*🤝 توريدات اليوم للشركة:*\n`;
-        dayRemits.forEach(r => { const amt = Number(r.amount) || 0; dayRemitTotal += amt; msg += `• ${r.recipient}: ${amt.toLocaleString()} ج.م\n`; });
-        msg += `──────────────────\n`;
-      }
-
-      msg += `\n*📊 ملخص تقفيل اليوم:*\n💰 *إجمالي المبيعات:* ${daySales.toLocaleString()} ج.م\n✅ *إجمالي المحصّل:* ${dayCollected.toLocaleString()} ج.م\n⚠️ *إجمالي المتبقي:* ${dayRemaining.toLocaleString()} ج.م\n`;
-      if (dayExpTotal > 0) msg += `🧾 *مصروفات اليوم:* ${dayExpTotal.toLocaleString()} ج.م\n`;
-      if (dayRemitTotal > 0) msg += `🤝 *توريدات اليوم:* ${dayRemitTotal.toLocaleString()} ج.م\n`;
-      if (dayExpTotal > 0 || dayRemitTotal > 0) msg += `💵 *صافي نقدية اليوم باليد:* ${(dayCollected - dayExpTotal - dayRemitTotal).toLocaleString()} ج.م\n`;
-      msg += `══════════════════`;
-
-      window.open(buildWhatsAppUrl(msg, ''), '_blank');
+      if (!user) return;
+      window.open(buildWhatsAppUrl(buildDailyClosingSummaryText(dayIso, user), ''), '_blank');
     }
 
-    function selectDayInDailyView(dateISO) {
-      const inp = document.getElementById('dailyFilterDate');
-      if (inp) inp.value = dateISO;
-      renderDailyTable();
-    }
-
-    function renderSixDaysSummaryTable(selectedDate) {
-      const tbody = document.getElementById('dailySixDaysSummaryBody');
-      if (!tbody) return;
-
-      const weekBounds = getCurrentWeekBounds();
-      const weekBadge = document.getElementById('dailySixDaysWeekBadge');
-      if (weekBadge) {
-        const satDt = parseISODateLocal(weekBounds.start);
-        const thuDt = parseISODateLocal(weekBounds.end);
-        weekBadge.innerText = `${satDt.getDate()}/${satDt.getMonth() + 1} → ${thuDt.getDate()}/${thuDt.getMonth() + 1}`;
-      }
-
-      const days = getWeekSixDays(weekBounds.start);
-      const entries = getMyEntries();
-      const expenses = getMyExpenses();
-      const remittances = getMyRemittances();
-
-      tbody.innerHTML = days.map(d => {
-        const dEntries = entries.filter(e => e.date === d.iso);
-        const dExpenses = expenses.filter(ex => ex.date === d.iso);
-        const dRemits = remittances.filter(r => r.date === d.iso);
-
-        const sales = dEntries.reduce((s, e) => s + (Number(e.total) || 0), 0);
-        const collected = dEntries.reduce((s, e) => s + (Number(e.paid) || 0), 0);
-        const remaining = sales - collected;
-        const expTotal = dExpenses.reduce((s, ex) => s + (Number(ex.amount) || 0), 0);
-        const remitTotal = dRemits.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-        const hasActivity = dEntries.length > 0 || dExpenses.length > 0 || dRemits.length > 0;
-        const isSelected = d.iso === selectedDate;
-        const isToday = d.iso === todayStr;
-
-        const rowClass = isSelected
-          ? 'bg-amber-500/15 dark:bg-amber-500/20'
-          : 'bg-white dark:bg-slate-950 hover:bg-slate-50 dark:hover:bg-slate-900/60';
-
-        return `
-          <tr class="${rowClass} transition">
-            <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 whitespace-nowrap">
-              <div class="flex items-center gap-1.5">
-                <span class="font-black text-slate-900 dark:text-white">${d.dayName}</span>
-                <span class="text-[11px] text-slate-500 dark:text-slate-400 font-bold" dir="ltr">(${d.shortDate})</span>
-                ${isToday ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[9px] font-black">اليوم</span>' : ''}
-                ${isSelected ? '<span class="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[9px] font-black">محدد</span>' : ''}
-              </div>
-            </td>
-            <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">${sales.toLocaleString()} ج.م</td>
-            <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${collected.toLocaleString()} ج.م</td>
-            <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-black ${remaining > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400'} whitespace-nowrap">${remaining.toLocaleString()} ج.م</td>
-            <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-orange-600 dark:text-orange-400 whitespace-nowrap">${expTotal.toLocaleString()} ج.م</td>
-            <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">${remitTotal.toLocaleString()} ج.م</td>
-            <td class="p-2 text-center whitespace-nowrap">
-              <div class="inline-flex items-center gap-1.5">
-                <button type="button" onclick="selectDayInDailyView('${d.iso}')" class="px-2.5 py-1 bg-slate-200 dark:bg-slate-800 hover:bg-amber-600 text-slate-800 dark:text-slate-200 hover:text-white rounded-lg text-[11px] font-bold transition">عرض</button>
-                ${hasActivity ? `<button type="button" onclick="sendDailyClosingToAccounts('${d.iso}')" title="إرسال تقفيل اليوم واتساب" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold transition"><i class="fa-brands fa-whatsapp"></i></button>` : '<span class="text-slate-300 dark:text-slate-700 text-[10px]">-</span>'}
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
+    function sendDailyClosingToAccounts() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const targetDate = document.getElementById('dailyFilterDate').value || todayStr;
+      window.open(buildWhatsAppUrl(buildDailyClosingSummaryText(targetDate, user), ''), '_blank');
     }
 
     function renderDailyTable() {
-      const date = document.getElementById('dailyFilterDate').value || todayStr;
-      document.getElementById('dailySelectedDateLabel').innerHTML = `التاريخ المحدد للتفاصيل: ${renderDateBadgeHTML(date)}`;
-      renderSixDaysSummaryTable(date);
+      const user = getCurrentUser();
+      const targetDate = document.getElementById('dailyFilterDate').value || todayStr;
+      document.getElementById('dailySelectedDateLabel').innerHTML = `التاريخ المحدد: ${renderDateBadgeHTML(targetDate)}`;
+      updateActiveHeaderAccountantUI(user);
 
-      const dayEntries = getMyEntries().filter(e => e.date === date);
-      let sales = 0, collected = 0, rem = 0;
-      dayEntries.forEach(e => { sales += e.total; collected += e.paid; rem += e.remaining; });
+      const bounds = getCurrentWeekBounds();
+      const sixDays = getWeekSixDays(bounds.start);
+      const weekBadge = document.getElementById('dailySixDaysWeekBadge');
+      if (weekBadge) weekBadge.innerText = `${formatArabicPipeDate(bounds.start)} ← ${formatArabicPipeDate(bounds.end)}`;
+
+      const allEntries = getMyEntries();
+      const allExpenses = getMyExpenses();
+      const allRemits = getMyRemittances();
+
+      const sixDaysBody = document.getElementById('dailySixDaysSummaryBody');
+      if (sixDaysBody) {
+        sixDaysBody.innerHTML = sixDays.map(d => {
+          const dEntries = allEntries.filter(e => e.date === d.iso);
+          const dExp = allExpenses.filter(ex => ex.date === d.iso).reduce((s, ex) => s + (Number(ex.amount) || 0), 0);
+          const dRemit = allRemits.filter(r => r.date === d.iso).reduce((s, r) => s + (Number(r.amount) || 0), 0);
+          const dSales = dEntries.reduce((s, e) => s + (Number(e.total) || 0), 0);
+          const dPaid = dEntries.reduce((s, e) => s + (Number(e.paid) || 0), 0);
+          const dRem = dSales - dPaid;
+          const isSelected = d.iso === targetDate;
+          const isToday = d.iso === todayStr;
+
+          return `
+            <tr class="${isSelected ? 'bg-amber-500/15 font-bold' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}">
+              <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 whitespace-nowrap">
+                <span class="font-black text-slate-900 dark:text-white">${d.dayName}</span>
+                <span class="text-slate-500 dark:text-slate-400 text-[11px] mr-1" dir="ltr">(${d.shortDate})</span>
+                ${isToday ? '<span class="mr-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-black">اليوم</span>' : ''}
+              </td>
+              <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">${dSales.toLocaleString()} ج.م</td>
+              <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${dPaid.toLocaleString()} ج.م</td>
+              <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 whitespace-nowrap">${formatNetBalanceBadge(dRem)}</td>
+              <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-orange-600 dark:text-orange-400 whitespace-nowrap">${dExp.toLocaleString()} ج.م</td>
+              <td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">${dRemit.toLocaleString()} ج.م</td>
+              <td class="p-2 text-center whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <button type="button" onclick="selectDayFromSixDaysSummary('${d.iso}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${isSelected ? 'bg-amber-600 text-white' : 'bg-slate-200 dark:bg-slate-800 hover:bg-amber-600 hover:text-white text-slate-800 dark:text-slate-200'}">عرض</button>
+                  <button type="button" onclick="sendSpecificDayWhatsApp('${d.iso}')" title="إرسال تقفيل هذا اليوم واتساب" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold transition"><i class="fa-brands fa-whatsapp"></i></button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const dayEntries = allEntries.filter(e => e.date === targetDate);
+      const sales = dayEntries.reduce((s, e) => s + e.total, 0), paid = dayEntries.reduce((s, e) => s + e.paid, 0);
       document.getElementById('dayTotalSales').innerText = `${sales.toLocaleString()} ج.م`;
-      document.getElementById('dayTotalCollected').innerText = `${collected.toLocaleString()} ج.م`;
-      document.getElementById('dayTotalRemaining').innerText = `${rem.toLocaleString()} ج.م`;
-
+      document.getElementById('dayTotalCollected').innerText = `${paid.toLocaleString()} ج.م`;
+      document.getElementById('dayTotalRemaining').innerHTML = formatNetBalanceBadge(sales - paid);
       document.getElementById('dailyClosingTableBody').innerHTML = dayEntries.length === 0
-        ? '<tr><td colspan="6" class="p-6 text-center text-slate-400">لا توجد كشوفات مسجلة في هذا التاريخ.</td></tr>'
-        : dayEntries.map(e => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold whitespace-nowrap">${e.clientName}</td><td class="p-2.5 border-l border-slate-200 dark:border-slate-800">${formatItemsHorizontalHTML(e.items)}</td><td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">${e.total.toLocaleString()} ج.م</td><td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${e.paid.toLocaleString()} ج.م</td><td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">${e.remaining.toLocaleString()} ج.م</td><td class="p-2.5 text-center whitespace-nowrap"><div class="inline-flex items-center gap-1.5"><button onclick="openWhatsAppChoice('${e.id}')" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> إرسال</button><button onclick="deleteEntry('${e.id}')" class="p-1.5 text-rose-500 hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button></div></td></tr>`).join('');
+        ? '<tr><td colspan="6" class="p-6 text-center text-slate-400">لا توجد حركات مسجلة في هذا التاريخ.</td></tr>'
+        : dayEntries.map(e => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold whitespace-nowrap">${e.clientName}</td><td class="p-2.5 border-l border-slate-200 dark:border-slate-800">${formatItemsHorizontalHTML(e.items)}</td><td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold whitespace-nowrap">${e.total.toLocaleString()}</td><td class="p-2.5 border-l border-slate-200 dark:border-slate-800 font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${e.paid.toLocaleString()}</td><td class="p-2.5 border-l border-slate-200 dark:border-slate-800 whitespace-nowrap">${formatNetBalanceBadge(e.remaining)}</td><td class="p-2.5 text-center whitespace-nowrap"><div class="inline-flex items-center gap-1.5"><button onclick="sendSingleEntryWhatsApp('${e.id}')" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold"><i class="fa-brands fa-whatsapp"></i></button><button onclick="deleteEntry('${e.id}')" class="p-1 text-rose-500 hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button></div></td></tr>`).join('');
     }
 
     function renderWeeklyView() {
       const start = document.getElementById('weekStart').value, end = document.getElementById('weekEnd').value;
-      document.getElementById('weeklyRangeFormattedLabel').innerHTML = `الفترة: من ${renderDateBadgeHTML(start)} إلى ${renderDateBadgeHTML(end)}`;
+      document.getElementById('weeklyRangeFormattedLabel').innerHTML = `الفترة المحددة: من ${renderDateBadgeHTML(start)} إلى ${renderDateBadgeHTML(end)}`;
+      const entries = getMyEntries().filter(e => e.date >= start && e.date <= end);
       const m = calculatePeriodAndOldDebt(getMyEntries(), getMyExpenses(), getMyRemittances(), start, end, true);
       document.getElementById('weekSalesTotal').innerText = `${m.sales.toLocaleString()} ج.م`;
       document.getElementById('weekCollectedTotal').innerText = `${m.collected.toLocaleString()} ج.م`;
-      document.getElementById('weekRemainingTotal').innerText = `${m.remaining.toLocaleString()} ج.م`;
+      document.getElementById('weekRemainingTotal').innerHTML = formatNetBalanceBadge(m.remaining);
       document.getElementById('weekRemitHamada').innerText = `${m.remitHamada.toLocaleString()} ج.م`;
       document.getElementById('weekRemitAhmed').innerText = `${m.remitAhmed.toLocaleString()} ج.م`;
       document.getElementById('weekCashInHand').innerText = `${m.cashInHand.toLocaleString()} ج.م`;
 
-      const weekEntries = getMyEntries().filter(e => e.date >= start && e.date <= end);
       const itemMap = {};
-      weekEntries.forEach(e => (e.items || []).forEach(it => {
-        if (!itemMap[it.name]) itemMap[it.name] = { qty: 0, total: 0, cost: 0, isFixed: it.isFixedAmount || it.name === 'العمال' || it.name === 'من العمال' };
+      entries.forEach(e => (e.items || []).forEach(it => {
+        if (!itemMap[it.name]) itemMap[it.name] = { qty: 0, total: 0, isFixed: Boolean(it.isFixedAmount), cost: 0 };
         itemMap[it.name].qty += Number(it.qty) || 0;
         itemMap[it.name].total += Number(it.total) || 0;
-        if (!itemMap[it.name].isFixed) itemMap[it.name].cost += (Number(it.qty) || 0) * getMaterialBuyPrice(it.name);
+        if (!it.isFixedAmount && it.name !== 'العمال' && it.name !== 'من العمال') itemMap[it.name].cost += (Number(it.qty) || 0) * getMaterialBuyPrice(it.name);
       }));
-      document.getElementById('weeklyItemsSummary').innerHTML = Object.keys(itemMap).length === 0
-        ? '<tr><td colspan="4" class="p-3 text-center text-slate-400">لا توجد مبيعات في هذه الفترة</td></tr>'
-        : Object.entries(itemMap).map(([n, d]) => `<tr><td class="p-2 font-bold">${n}</td><td class="p-2 text-center text-amber-600 dark:text-amber-400 font-bold">${d.isFixed ? '-' : d.qty}</td><td class="p-2 font-bold">${d.total.toLocaleString()} ج.م</td><td class="p-2 text-cyan-600 dark:text-cyan-400 font-bold">${d.isFixed ? '-' : d.cost.toLocaleString()} ج.م</td></tr>`).join('');
+      const iKeys = Object.keys(itemMap);
+      document.getElementById('weeklyItemsSummary').innerHTML = iKeys.length === 0 ? '<tr><td colspan="4" class="p-3 text-center text-slate-400">لا توجد مبيعات في هذه الفترة</td></tr>' : iKeys.map(k => `<tr><td class="p-2 font-bold">${k}</td><td class="p-2 text-center text-amber-600 dark:text-amber-400 font-bold">${itemMap[k].isFixed ? '-' : itemMap[k].qty}</td><td class="p-2 font-bold">${itemMap[k].total.toLocaleString()}</td><td class="p-2 text-cyan-600 dark:text-cyan-400 font-bold">${itemMap[k].isFixed ? '-' : itemMap[k].cost.toLocaleString()}</td></tr>`).join('');
 
-      const cRows = [];
-      getMyClients().forEach(c => {
-        const ce = weekEntries.filter(e => e.clientId === c.id);
-        const s = ce.reduce((a, b) => a + b.total, 0), p = ce.reduce((a, b) => a + b.paid, 0);
-        if (s > 0 || p > 0) cRows.push(`<tr><td class="p-2 font-bold">${c.name}</td><td class="p-2">${s.toLocaleString()}</td><td class="p-2 text-emerald-600 dark:text-emerald-400">${p.toLocaleString()}</td><td class="p-2 text-rose-600 dark:text-rose-400 font-bold">${(s - p).toLocaleString()}</td></tr>`);
+      const cMap = {};
+      entries.forEach(e => {
+        if (!cMap[e.clientId]) cMap[e.clientId] = { name: e.clientName, sales: 0, paid: 0 };
+        cMap[e.clientId].sales += e.total;
+        cMap[e.clientId].paid += e.paid;
       });
-      document.getElementById('weeklyClientsSummary').innerHTML = cRows.length === 0 ? '<tr><td colspan="4" class="p-3 text-center text-slate-400">لا توجد حركات عملاء</td></tr>' : cRows.join('');
+      const cKeys = Object.keys(cMap);
+      document.getElementById('weeklyClientsSummary').innerHTML = cKeys.length === 0 ? '<tr><td colspan="4" class="p-3 text-center text-slate-400">لا توجد حركات عملاء في هذه الفترة</td></tr>' : cKeys.map(k => `<tr><td class="p-2 font-bold">${cMap[k].name}</td><td class="p-2 text-amber-600 dark:text-amber-400 font-bold">${cMap[k].sales.toLocaleString()}</td><td class="p-2 text-emerald-600 dark:text-emerald-400 font-bold">${cMap[k].paid.toLocaleString()}</td><td class="p-2">${formatNetBalanceBadge(cMap[k].sales - cMap[k].paid)}</td></tr>`).join('');
       renderWeeklyArchives();
     }
 
     function sendWeeklyClosingToAccounts() {
-      const user = getCurrentUser(), start = document.getElementById('weekStart').value, end = document.getElementById('weekEnd').value;
+      const user = getCurrentUser();
+      if (!user) return;
+      const start = document.getElementById('weekStart').value, end = document.getElementById('weekEnd').value;
       const m = calculatePeriodAndOldDebt(getMyEntries(), getMyExpenses(), getMyRemittances(), start, end, true);
-      const accLine = (user && user.accountantName) ? `👷 المحاسب: *${user.accountantName}*\n` : '';
-      let msg = `*شركة الرائد - التقفيل الأسبوعي للحسابات* 📊\n📍 الموقع: ${user ? user.name : '-'}\n${accLine}📅 الفترة: من ${formatArabicPipeDate(start)} إلى ${formatArabicPipeDate(end)}\n══════════════════\n💰 *الإجمالي الأسبوعي:* ${m.sales.toLocaleString()} ج.م\n✅ *إجمالي التحصيل:* ${m.collected.toLocaleString()} ج.م\n⚠️ *المتبقي خلال الأسبوع:* ${m.remaining.toLocaleString()} ج.م\n📌 *المتبقي القديم (مرحل):* ${m.oldDebt.toLocaleString()} ج.م\n──────────────────\n🏗️ *تشوين الرمل:* ${m.sandCostTotal.toLocaleString()} ج.م\n🧱 *تشوين المون:* ${m.monaCostTotal.toLocaleString()} ج.م\n👷 *العمال:* ${m.workersTotal.toLocaleString()} ج.م\n🧾 *المصاريف:* ${m.expensesTotal.toLocaleString()} ج.م\n──────────────────\n🤝 *توريدات م/ حماده:* ${m.remitHamada.toLocaleString()} ج.م\n🤝 *توريدات أ/ أحمد:* ${m.remitAhmed.toLocaleString()} ج.م\n💵 *المتبقي عهدة باليد:* ${m.cashInHand.toLocaleString()} ج.م\n══════════════════`;
+      const accLine = user.accountantName ? `👷 المحاسب: *${user.accountantName}*\n` : '';
+      const msg = `*شركة الرائد - تقفيل الأسبوع (السبت ← الخميس)* 📋\n📍 الموقع: *${user.name}*\n${accLine}📅 الفترة: من ${formatArabicPipeDate(start)} إلى ${formatArabicPipeDate(end)}\n──────────────────\n💰 *الإجمالي الأسبوعي:* ${m.sales.toLocaleString()} ج.م\n✅ *إجمالي التحصيل:* ${m.collected.toLocaleString()} ج.م\n⚠️ *صافي الأسبوع:* ${m.remaining.toLocaleString()} ج.م\n📌 *الرصيد القديم المرحل:* ${m.oldDebt.toLocaleString()} ج.م\n──────────────────\n🤝 *توريد م/ حماده:* ${m.remitHamada.toLocaleString()} ج.م\n🤝 *توريد أ/ أحمد:* ${m.remitAhmed.toLocaleString()} ج.م\n🧾 *المصاريف:* ${m.expensesTotal.toLocaleString()} ج.م\n💵 *المتبقي عهدة باليد:* ${m.cashInHand.toLocaleString()} ج.م`;
       window.open(buildWhatsAppUrl(msg, ''), '_blank');
     }
 
     function saveWeeklyArchive() {
-      const user = getCurrentUser(), start = document.getElementById('weekStart').value, end = document.getElementById('weekEnd').value;
+      const user = getCurrentUser();
+      if (!user) return;
+      const start = document.getElementById('weekStart').value, end = document.getElementById('weekEnd').value;
       const m = calculatePeriodAndOldDebt(getMyEntries(), getMyExpenses(), getMyRemittances(), start, end, true);
-      const newArch = { id: uid('ARCH'), createdAt: Date.now(), siteId: user.id, closingDate: todayStr, start, end, sales: m.sales, collected: m.collected, remaining: m.remaining };
+      const arc = { id: uid('ARC'), createdAt: Date.now(), siteId: user.id, closingDate: todayStr, startDate: start, endDate: end, sales: m.sales, collected: m.collected, remaining: m.remaining, remitHamada: m.remitHamada, remitAhmed: m.remitAhmed, cashInHand: m.cashInHand };
       const all = JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]');
-      all.unshift(newArch);
+      all.unshift(arc);
       localStorage.setItem(KEY_ARCHIVES, JSON.stringify(all));
-      cloudSet(`archives/${newArch.id}`, newArch);
+      cloudSet(`archives/${arc.id}`, arc);
       renderWeeklyArchives();
-      Swal.fire({ icon: 'success', title: 'تم اعتماد وحفظ تقفيل الأسبوع!', timer: 1400, showConfirmButton: false });
+      Swal.fire({ icon: 'success', title: 'تم اعتماد وحفظ تقفيل الأسبوع في الأرشيف!', timer: 1400, showConfirmButton: false });
     }
 
     function renderWeeklyArchives() {
       const user = getCurrentUser();
+      if (!user) return;
       const list = JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]').filter(a => a.siteId === user.id);
-      document.getElementById('weeklyArchivesBody').innerHTML = list.length === 0
-        ? '<tr><td colspan="6" class="p-4 text-center text-slate-400">لا توجد تقفيلات محفوظة بعد.</td></tr>'
-        : list.map(a => `<tr><td class="p-2.5 font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">${renderDateBadgeHTML(a.closingDate)}</td><td class="p-2.5 text-slate-700 dark:text-slate-300 whitespace-nowrap"><span dir="ltr">${formatArabicPipeDate(a.start)} → ${formatArabicPipeDate(a.end)}</span></td><td class="p-2.5 font-bold whitespace-nowrap">${a.sales.toLocaleString()} ج.م</td><td class="p-2.5 font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${a.collected.toLocaleString()} ج.م</td><td class="p-2.5 font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">${a.remaining.toLocaleString()} ج.م</td><td class="p-2.5 text-center"><button onclick="deleteArchive('${a.id}')" class="text-rose-500 hover:text-rose-400"><i class="fa-solid fa-trash-can"></i></button></td></tr>`).join('');
+      document.getElementById('weeklyArchivesBody').innerHTML = list.length === 0 ? '<tr><td colspan="6" class="p-4 text-center text-slate-400">لا توجد تقفيلات أسبوعية محفوظة في الأرشيف بعد.</td></tr>' : list.map(a => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="p-2.5 text-slate-700 dark:text-slate-300 whitespace-nowrap">${renderDateBadgeHTML(a.closingDate)}</td><td class="p-2.5 text-[11px] whitespace-nowrap" dir="ltr">${formatArabicPipeDate(a.startDate)} → ${formatArabicPipeDate(a.endDate)}</td><td class="p-2.5 font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap">${a.sales.toLocaleString()} ج.م</td><td class="p-2.5 font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${a.collected.toLocaleString()} ج.م</td><td class="p-2.5 whitespace-nowrap">${formatNetBalanceBadge(a.remaining)}</td><td class="p-2.5 text-center"><button onclick="deleteArchive('${a.id}')" class="text-rose-500 hover:text-rose-400 p-1"><i class="fa-solid fa-trash-can"></i></button></td></tr>`).join('');
     }
 
-    function deleteArchive(id) {
-      if (!confirm('حذف هذا الأرشيف؟')) return;
+    async function deleteArchive(id) {
+      const target = JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]').find(a => a.id === id);
+      if (!target) return;
+      const ok = await confirmActionWithPassword('تأكيد حذف أرشيف أسبوعي', `سيتم حذف أرشيف التقفيل للفترة من ${formatArabicPipeDate(target.startDate)} إلى ${formatArabicPipeDate(target.endDate)}.`);
+      if (!ok) return;
       localStorage.setItem(KEY_ARCHIVES, JSON.stringify(JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]').filter(a => a.id !== id)));
       cloudRemove(`archives/${id}`);
+      recordAuditLog('DELETE', 'حذف أرشيف أسبوعي', `تم حذف أرشيف التقفيل للفترة (${target.startDate} إلى ${target.endDate})`, target.siteId);
       renderWeeklyArchives();
     }
 
@@ -2844,30 +3057,30 @@
       if (!user) return;
       const wb = XLSX.utils.book_new();
       if (user.role === 'admin') {
+        const start = document.getElementById('adminStartDate').value, end = document.getElementById('adminEndDate').value;
+        const deductWorkers = document.getElementById('deductWorkersFromCashToggle')?.checked ?? true;
         const accounts = JSON.parse(localStorage.getItem(KEY_SITES) || '[]').filter(a => a.role === 'site');
         const allE = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]'), allEx = JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]'), allR = JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]');
-        const start = document.getElementById('adminStartDate').value, end = document.getElementById('adminEndDate').value;
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(accounts.map(s => {
-          const sm = calculatePeriodAndOldDebt(allE.filter(e => e.siteId === s.id), allEx.filter(ex => ex.siteId === s.id), allR.filter(r => r.siteId === s.id), start, end, true);
-          return { 'الموقع': s.name, 'المحاسب': s.accountantName || '-', 'المبيعات': sm.sales, 'التحصيل': sm.collected, 'توريد حماده': sm.remitHamada, 'توريد أحمد': sm.remitAhmed, 'المصاريف': sm.expensesTotal, 'العمال': sm.workersTotal, 'المستحق كاش': sm.dueCashFromAccountant, 'آجل العملاء': sm.remaining + sm.oldDebt, 'صافي الربح': sm.netOperatingProfit };
-        })), 'تقفيل_المواقع');
+          const m = calculatePeriodAndOldDebt(allE.filter(e => e.siteId === s.id), allEx.filter(ex => ex.siteId === s.id), allR.filter(r => r.siteId === s.id), start, end, deductWorkers);
+          return { 'الموقع': s.name, 'المحاسب المسؤول': s.accountantName || '-', 'المبيعات': m.sales, 'التحصيل': m.collected, 'صافي الأسبوع': m.remaining, 'الرصيد القديم': m.oldDebt, 'توريد حماده': m.remitHamada, 'توريد أحمد': m.remitAhmed, 'المصاريف': m.expensesTotal, 'العمال': m.workersTotal, 'المستحق كاش باليد': m.dueCashFromAccountant, 'صافي ربح التشغيل': m.netOperatingProfit };
+        })), 'تقفيل المواقع');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(allE.filter(e => e.date >= start && e.date <= end).map(e => ({ 'الموقع': (accounts.find(a => a.id === e.siteId) || {}).name || '', 'التاريخ': e.date, 'العميل': e.clientName, 'الأصناف': (e.items || []).map(i => `${i.name} (${i.qty}x${i.price}=${i.total})`).join(' | '), 'الإجمالي': e.total, 'المحصّل': e.paid, 'المتبقي / الدائن': e.remaining }))), 'الحركات');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(allEx.filter(ex => ex.date >= start && ex.date <= end).map(ex => ({ 'الموقع': (accounts.find(a => a.id === ex.siteId) || {}).name || ex.siteName || '', 'التاريخ': ex.date, 'البيان': ex.note, 'المبلغ': ex.amount }))), 'المصاريف');
       } else {
-        const rows = [];
-        getMyEntries().forEach(e => {
-          if (!e.items || e.items.length === 0) rows.push({ 'التاريخ': formatArabicPipeDate(e.date), 'العميل': e.clientName, 'النوع': 'تحصيل دفعة', 'الصنف': 'نقدي', 'الكمية': 0, 'السعر': 0, 'الإجمالي': e.total, 'المحصّل': e.paid, 'المتبقي': e.remaining });
-          else e.items.forEach(i => rows.push({ 'التاريخ': formatArabicPipeDate(e.date), 'العميل': e.clientName, 'النوع': i.isFixedAmount ? 'بند عمال' : 'مبيعات', 'الصنف': i.name, 'الكمية': i.qty, 'السعر': i.price, 'الإجمالي': i.total, 'المحصّل': e.paid, 'المتبقي': e.remaining }));
-        });
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ 'ملاحظة': 'لا توجد بيانات' }]), 'حركات_الموقع');
+        const bounds = getCurrentWeekBounds();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(getMyEntries().filter(e => e.date >= bounds.start && e.date <= bounds.end).map(e => ({ 'التاريخ': e.date, 'العميل': e.clientName, 'الأصناف': (e.items || []).map(i => `${i.name} (${i.qty}x${i.price}=${i.total})`).join(' | '), 'الإجمالي': e.total, 'المحصّل': e.paid, 'المتبقي / الدائن': e.remaining }))), 'حركات الأسبوع');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(getMyExpenses().filter(ex => ex.date >= bounds.start && ex.date <= bounds.end).map(ex => ({ 'التاريخ': ex.date, 'البيان': ex.note, 'المبلغ': ex.amount }))), 'مصروفات الأسبوع');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(getMyRemittances().filter(r => r.date >= bounds.start && r.date <= bounds.end).map(r => ({ 'التاريخ': r.date, 'المستلم': r.recipient, 'المبلغ': r.amount, 'ملاحظات': r.note }))), 'التوريدات');
       }
-      XLSX.writeFile(wb, `شركة_الرائد_${user.name}_${todayStr}.xlsx`);
+      XLSX.writeFile(wb, `Raed_${user.username}_${todayStr}.xlsx`);
     }
 
     function downloadFullBackup() {
-      const backup = { exportedAt: new Date().toISOString(), sites: JSON.parse(localStorage.getItem(KEY_SITES) || '[]'), clients: JSON.parse(localStorage.getItem(KEY_CLIENTS) || '[]'), entries: JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]'), expenses: JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]'), party_out: JSON.parse(localStorage.getItem(KEY_PARTY_OUT) || '[]'), remittances: JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]'), archives: JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]'), catalog: getMaterialsCatalog() };
-      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const backup = { exportedAt: new Date().toISOString(), sites: JSON.parse(localStorage.getItem(KEY_SITES) || '[]'), clients: JSON.parse(localStorage.getItem(KEY_CLIENTS) || '[]'), entries: JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]'), expenses: JSON.parse(localStorage.getItem(KEY_EXPENSES) || '[]'), partyOut: JSON.parse(localStorage.getItem(KEY_PARTY_OUT) || '[]'), remittances: JSON.parse(localStorage.getItem(KEY_REMITTANCES) || '[]'), archives: JSON.parse(localStorage.getItem(KEY_ARCHIVES) || '[]'), auditLogs: JSON.parse(localStorage.getItem(KEY_AUDIT_LOGS) || '[]'), catalog: getMaterialsCatalog() };
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `نسخة_احتياطية_الرائد_${todayStr}.json`;
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
+      a.download = `Raed_Backup_${todayStr}.json`;
       a.click();
     }
 
@@ -2875,21 +3088,22 @@
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = e => {
+      reader.onload = async e => {
         try {
           const d = JSON.parse(e.target.result);
-          if (d.sites) localStorage.setItem(KEY_SITES, JSON.stringify(d.sites));
-          if (d.clients) localStorage.setItem(KEY_CLIENTS, JSON.stringify(d.clients));
-          if (d.entries) localStorage.setItem(KEY_ENTRIES, JSON.stringify(d.entries));
-          if (d.expenses) localStorage.setItem(KEY_EXPENSES, JSON.stringify(d.expenses));
-          if (d.party_out) localStorage.setItem(KEY_PARTY_OUT, JSON.stringify(d.party_out));
-          if (d.remittances) localStorage.setItem(KEY_REMITTANCES, JSON.stringify(d.remittances));
-          if (d.archives) localStorage.setItem(KEY_ARCHIVES, JSON.stringify(d.archives));
-          if (d.catalog) localStorage.setItem(KEY_MATERIALS_CATALOG, JSON.stringify(d.catalog));
-          pushAllLocalDataToCloud();
-          refreshAllViews();
-          Swal.fire({ icon: 'success', title: 'تم استرجاع النسخة الاحتياطية ومزامنتها!', timer: 1400, showConfirmButton: false });
-        } catch (err) { Swal.fire({ icon: 'error', title: 'ملف غير صالح' }); }
+          if (!Array.isArray(d.sites) || !Array.isArray(d.entries)) { Swal.fire({ icon: 'error', title: 'ملف نسخة احتياطية غير صالح' }); return; }
+          localStorage.setItem(KEY_SITES, JSON.stringify(d.sites));
+          localStorage.setItem(KEY_CLIENTS, JSON.stringify(d.clients || []));
+          localStorage.setItem(KEY_ENTRIES, JSON.stringify(d.entries || []));
+          localStorage.setItem(KEY_EXPENSES, JSON.stringify(d.expenses || []));
+          localStorage.setItem(KEY_PARTY_OUT, JSON.stringify(d.partyOut || []));
+          localStorage.setItem(KEY_REMITTANCES, JSON.stringify(d.remittances || []));
+          localStorage.setItem(KEY_ARCHIVES, JSON.stringify(d.archives || []));
+          localStorage.setItem(KEY_AUDIT_LOGS, JSON.stringify(d.auditLogs || []));
+          if (Array.isArray(d.catalog) && d.catalog.length > 0) localStorage.setItem(KEY_MATERIALS_CATALOG, JSON.stringify(d.catalog));
+          await pushAllLocalDataToCloud();
+          Swal.fire({ icon: 'success', title: 'تم استرجاع النسخة الاحتياطية ومزامنتها سحابياً!' }).then(() => location.reload());
+        } catch (err) { Swal.fire({ icon: 'error', title: 'تعذر قراءة الملف' }); }
       };
       reader.readAsText(file);
     }
